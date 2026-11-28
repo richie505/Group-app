@@ -58,6 +58,16 @@ class CompleteTest {
         return app
     }
 
+    /** PYQs are filed first in a subsection: answer the ones before [pred] so "new" opens on it. */
+    private fun answerBefore(book: Int, row: Int, sub: Int, pred: (com.appsc.prep.data.Question) -> Boolean): List<String> {
+        val repo = Repository { ctx.assets.open(it) }
+        repo.mcqNotes = true
+        val ids = runBlocking { repo.book(book); repo.mcq(book).subQuestions(row, sub) }.takeWhile { !pred(it) }.map { it.id }
+        val st = ProgressStore(PrefsStorage(ctx))
+        ids.forEach { st.recordAnswer(it, true) }
+        return ids
+    }
+
     private fun shot(name: String, book: Int, content: @androidx.compose.runtime.Composable () -> Unit): AppState {
         val app = AppState(Repository { ctx.assets.open(it) }, ProgressStore(PrefsStorage(ctx)), AndroidPlatform(ctx))
         app.repo.mcqNotes = true
@@ -99,7 +109,8 @@ class CompleteTest {
     /** A 3-statement MCQ: the title fits beside the buttons; one tap on an option answers it (no Check step). */
     /** The book icon of a linked MCQ: the answer, why, and the exact notes line (Veligonda Phase I, 6:14 sub 0). */
     @Test fun bookIconShowsTheLinkedLine() {
-        shot("15_book_icon_linked", 6) { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("sub", 6, 58, 1), "all", "Subsection MCQs", nav) }
+        answerBefore(6, 58, 1) { "India–EFTA" in it.stem }
+        shot("15_book_icon_linked", 6) { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("sub", 6, 58, 1), "new", "Subsection MCQs", nav) }
         rule.onNodeWithText("India–EFTA", substring = true).assertExists()
         rule.onNode(androidx.compose.ui.test.hasContentDescription("Read from the notes")).performClick()
         rule.waitUntil(20_000) { rule.onAllNodes(hasText("The correct answer is", substring = true)).fetchSemanticsNodes().isNotEmpty() }
@@ -107,13 +118,14 @@ class CompleteTest {
     }
 
     @Test fun statementMcqSelectThenCheck() {
-        val app = shot("13_statement_mcq", 4) { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("sub", 4, 24, 3), "all", "Subsection MCQs", nav) }
+        val before = answerBefore(4, 24, 3) { "following statements" in it.stem && "I, II and III" in it.options }
+        val app = shot("13_statement_mcq", 4) { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("sub", 4, 24, 3), "new", "Subsection MCQs", nav) }
         rule.onNodeWithText("following statements", substring = true).assertExists()
         rule.onNodeWithText("I, II and III").performClick()
         rule.waitForIdle()
         assertTrue("no Check step", rule.onAllNodes(hasText("Check answer")).fetchSemanticsNodes().isEmpty())
         rule.onRoot().captureRoboImage("screenshots/complete/14_statement_mcq_checked.png")
-        assertEquals(1, app.store.answers.size)
+        assertEquals(before.size + 1, app.store.answers.size)
     }
 
         @Test fun readFromNotesOpensThePageWithTheAnswer() = runBlocking {
@@ -245,7 +257,7 @@ class CompleteTest {
                 assertEquals("book $b row $ri: MCQ count in the index", repo.index[b - 1].rows[ri].questionCount, qs.size)
             }
         }
-        assertEquals(77838, mcqs)
+        assertEquals(89119, mcqs)
         assertEquals(mcqs, repo.planIds.size)
         assertTrue(repo.merged.keys.all { it in repo.planIds })
         val app = AppState(repo, ProgressStore(PrefsStorage(ctx)), AndroidPlatform(ctx))
@@ -281,7 +293,8 @@ class CompleteTest {
 
         /** From the notes: first only this MCQ's key points (a line for each statement), then the whole page on request. */
     @Test fun fromTheNotesShowsTheKeyPointsOfTheMcq() {
-        val app = shot("15_key_points", 4) { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("sub", 4, 36, 7), "all", "Subsection MCQs", nav) }
+        answerBefore(4, 36, 7) { "Mansarovar" in it.stem && "NOT originates" in it.stem }
+        val app = shot("15_key_points", 4) { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("sub", 4, 36, 7), "new", "Subsection MCQs", nav) }
         val q = runBlocking { app.repo.mcq(4).rows[36]!!.first { "Mansarovar" in it.stem && "NOT originates" in it.stem } }
         val row = runBlocking { app.repo.book(4).rows[36] }
         val keys = com.appsc.prep.data.NotesFinder.keyPoints(q, row, 1)
@@ -291,11 +304,12 @@ class CompleteTest {
         rule.waitForIdle()
         // the notes page is found in the background: wait for it (slow on a loaded machine)
         repeat(20) {
-            if (rule.onAllNodes(hasText("Key points for this MCQ")).fetchSemanticsNodes().isEmpty()) {
+            if (rule.onAllNodes(hasText("Key points for this MCQ") or hasText("From your notes")).fetchSemanticsNodes().isEmpty()) {
                 rule.mainClock.advanceTimeBy(1500); rule.waitForIdle(); Thread.sleep(300)
             }
         }
-        rule.onNodeWithText("Key points for this MCQ").assertExists()
+        // (a linked MCQ heads its checked notes lines "From your notes")
+        assertTrue(rule.onAllNodes(hasText("Key points for this MCQ") or hasText("From your notes")).fetchSemanticsNodes().isNotEmpty())
         rule.onRoot().captureRoboImage("screenshots/complete/15_key_points.png")
         rule.onNodeWithText("Show the whole page ›").performClick()
         rule.waitForIdle()
@@ -561,7 +575,8 @@ class CompleteTest {
         assertEquals("When did man first land on the Moon?", qs.first { it.id == "y4eb66c5caea" }.stem)
         val leaked = qs.filter { q -> q.id.startsWith("y") && Regex("""\*[A-Z].{100,}\s\d{1,3}\.\s+(Which|What|When|Who)""").containsMatchIn(q.stem) }
         assertTrue("pasted explanations: ${leaked.map { it.id }}", leaked.isEmpty())
-        assertTrue("a question over 1,200 characters", qs.none { it.stem.length > 1200 })
+        // (UPSC 2026 case-study and 5-statement questions run to ~1,700 characters)
+        assertTrue("a question over 1,800 characters", qs.none { it.stem.length > 1800 })
     }
 
     @Test fun planMcqFileIsCurrent() {

@@ -92,7 +92,7 @@ class Group2Test {
                 qs.forEach { q -> assertTrue(q.answer in -1 until q.options.size && q.options.size >= 2) }
             }
         }
-        assertEquals(76328, mcqs)
+        assertEquals(87616, mcqs)
         assertEquals(mcqs, repo.planIds.size)
     }
 
@@ -399,7 +399,7 @@ class Group2Test {
         }
         val app = shot("3_statement_mcq") { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("sub", bk, ri, sub), "all", "Section MCQs", nav) }
         rule.onNodeWithText("Consider the following statements", substring = true).assertExists()
-        rule.onNodeWithText("1, 2 and 3").performClick()
+        rule.onNodeWithText("1, 2 and 3").performScrollTo().performClick()
         rule.waitForIdle()
         assertEquals(1, app.store.answers.size)
     }

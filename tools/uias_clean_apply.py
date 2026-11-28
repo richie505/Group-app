@@ -10,6 +10,10 @@ import glob, json, re, subprocess, sys
 # a TNPSC physics question filed under the Gurjara-Pratiharas (no subsection, off-syllabus "x")
 REMOVE = {"y16570ad1079": "misfiled off-syllabus physics question"}
 
+# keys of the source that are plainly wrong (checked): muhurta = 48 minutes; igneous (crystals, b) – sedimentary (soft, a)
+# – metamorphic (altered in place, c); Dinkar–Rashmirathi, Gupt–Bharat-Bharati, Nirala–Ram Ki Shakti Puja, Mahadevi–Neelkanth
+KEYS = {"y014a8db2729": 3, "yadf0d9a2104": 2, "y820f89a6a98": 0}
+
 norm = lambda t: re.sub(r"\n\s*\n+", "\n", t).strip()
 todo = {}
 for l in open("data/uiasclean_todo.jsonl"):
@@ -39,6 +43,8 @@ for app in ("complete", "group1", "group2"):
                     m["subs"][r] = [s for s, _ in keep]
                 ix["books"][b - 1]["rows"][int(r)]["q"] = len(keep)
             for q in m["rows"][r]:
+                if q["id"] in KEYS and q["a"] != KEYS[q["id"]]:
+                    q["a"] = KEYS[q["id"]]; q.pop("k", None)
                 x = fix.get(q["id"])
                 if x and q["id"] in todo and (norm(q["s"]), q["o"]) == todo[q["id"]]:
                     if x.get("o") and len(x["o"]) != len(q["o"]):
@@ -50,3 +56,18 @@ for app in ("complete", "group1", "group2"):
     open(f"{A}/index.json", "w").write(json.dumps(ix, ensure_ascii=False, separators=(",", ":")))
     subprocess.run([sys.executable, "tools/build_plan_mcq.py", A], check=True, capture_output=True)
     print(app, "removed", nr, "repaired", nf)
+
+# Group 2's syllabus screen: each official line's MCQ / PYQ count as shipped
+G = "app/src/group2/assets"
+qs = [q for b in range(1, 7) for L in json.load(open(f"{G}/mcq{b}.json"))["rows"].values() for q in L]
+cnt = {}
+for q in qs:
+    c = cnt.setdefault(q.get("lf"), [0, 0]); c[0] += 1; c[1] += q["id"].startswith("y")
+syl = json.load(open(f"{G}/syllabus.json"))
+for sj in syl["subjects"]:
+    for u in sj["units"]:
+        for ph in u["phrases"]:
+            for lf in ph["leaves"]:
+                lf["q"], lf["pyq"] = cnt.get(lf["code"], [0, 0])
+open(f"{G}/syllabus.json", "w").write(json.dumps(syl, ensure_ascii=False, separators=(",", ":")))
+print("group2 syllabus counts:", sum(v[0] for k, v in cnt.items() if k != "x"), "MCQs on official lines")
