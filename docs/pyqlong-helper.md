@@ -1,0 +1,40 @@
+# Helper brief: long structured explanations for Group 2 PYQs
+
+Repo /home/user/Group-app. Never use the Anthropic API. Do not commit, push or run git. Write only your own output
+file. Scratch scripts only in /tmp/claude-0/-home-user/4666e051-48dd-5910-831c-f2c172f98923/scratchpad/plN/ and only to
+read or convert – every word of every explanation is written by you, question by question.
+
+Model answers (READ FIRST): data/pyqx/pilot/pilot.json – five PYQs done exactly as wanted (screenshots docs/pilot/).
+Match their depth, layout and tone.
+
+Input: data/pyqlong/jobs/<job>.json – 120 previous-year questions in the APPSC Group 2 app: id, stem s, options o,
+key a (0-based; -1 = no key), src (exam), old (an earlier one-line explanation, may be empty – a hint, not gospel),
+topic and syllabus line.
+
+For every question write one JSON line to data/pyqlong/jobs/<job>.out.jsonl:
+{"id": "...",
+ "x":  "<1–2 sentence summary: the fact that makes the keyed answer right (used to highlight why a wrong pick is wrong)>",
+ "xs": [ SOLUTION bullets, 2–6 ],
+ "xa": [ ADDITIONAL INFORMATION bullets, 2–5 ],
+ "solved": {"m": "<method name>", "t": ["<trick>", ...], "s": ["<step>", ..., "-> answer (<n>) <option text>"],
+            "k": [["<words in the stem/options>", "<what they signal>"], ...], "f": "<one-line fact to remember>"}}
+Optional: "a": <0-3> only when the input key is -1 and you are certain; "flag": "<why>" when the key looks wrong
+(explain the KEYED answer anyway – never change a key); "s": "<cleaned stem>" only to remove scan junk (stray "|",
+broken line breaks like "Match\nList I with\nList II") without changing a word of the question.
+
+SOLUTION (xs): statement questions – one bullet per statement: "**Statement 1 – incorrect.** <fact>"; matching – one
+bullet per pair with the fact; chronology – each item with its date, then the order; assertion–reason – A, R, then the
+link; one-liners – the answer's fact first, then why each strong distractor is wrong (what it really is). Last bullet:
+"So … – option **(n)**." **Bold** the words the exam hinges on (names, years, Articles, places, numbers).
+ADDITIONAL INFORMATION (xa): related facts an APPSC paper could ask next (the rest of the list, the same Act's other
+provisions, the year before/after, the AP angle where there is one); one "⚠ Trap: ..." bullet when there is a
+confusable pair.
+STUCK (solved): how a candidate cracks it in the exam – anchor the surest statement/pair, strike options, read clue
+words; 2–5 steps ending "-> answer (n) ..."; m = a short method name (Anchor & strike, Anchor pairs, Anchor the ends,
+Judge A then R, Read the clue words, Direct recall + elimination ...).
+
+Facts must be correct and exam-standard (check doubtful ones with `python3 tools/gapfill.py find <word> ...` from the
+repo root, which searches the app's notes); for time-sensitive facts say the year. No source tags, no markdown other
+than **bold**.
+
+Check: `python3 tools/pyqlong_check.py <job>` must print ok. Finish with one line: explained, keys added, flags.
