@@ -14,7 +14,7 @@ import glob, json, re, subprocess, sys
 sys.path.insert(0, "tools")
 from sklearn.feature_extraction.text import TfidfVectorizer  # noqa: E402
 
-APPS = ("complete", "group1", "group2")
+APPS = ("group2",)   # Group 1 is left as it is
 todo = {}
 for l in open("data/placefix_todo.jsonl"):
     x = json.loads(l); todo[(x["app"], x["id"])] = x
@@ -49,9 +49,26 @@ def tier(q, app):
     return 0 if own else 1
 
 
+def empty_page(sec):
+    b = sec["b"]
+    return len(b) == 1 and b[0].get("k") == "n" and str((b[0].get("x") or [[""]])[0][0]).startswith("No MCQ")
+
+
 for app in APPS:
     A = f"app/src/{app}/assets"
     ix = json.load(open(f"{A}/index.json"))
+    secs_of = {}
+    for b in range(1, 7):
+        for ri, r in enumerate(rr for u in json.load(open(f"{A}/book{b}.json"))["units"] for rr in u["rows"]):
+            secs_of[(b, ri)] = r["secs"]
+
+    def visible(b, r, s):
+        """a hidden (empty) page takes no MCQs: the nearest shown page of the same topic"""
+        secs = secs_of.get((b, r), [])
+        ok = [j for j, x in enumerate(secs) if not empty_page(x)]
+        if s < 0 or not ok or (s < len(secs) and not empty_page(secs[s])):
+            return s
+        return min(ok, key=lambda j: (abs(j - s), j))
     M = {b: json.load(open(f"{A}/mcq{b}.json")) for b in range(1, 7)}
     # 1. moves
     moved = 0
@@ -63,6 +80,8 @@ for app in APPS:
             keep = []
             for q, s in zip(qs, subs):
                 to = moves.get((src_app, q["id"]))
+                if to:
+                    to = (to[0], to[1], visible(*to))
                 if to and (to[0], to[1]) != (b, int(r)) or to and to[2] != s:
                     if app == "complete" and (b, int(r)) != tuple(todo[(src_app, q["id"])]["now"][k] for k in ("book", "row")):
                         keep.append((s, q)); continue   # Complete files it elsewhere: leave
@@ -74,6 +93,9 @@ for app in APPS:
         m = M[b]
         m["rows"].setdefault(str(r), []).extend(qs)
         m["subs"].setdefault(str(r), []).extend([s] * len(qs))
+    for b, m in M.items():
+        for r, subs in m["subs"].items():
+            m["subs"][r] = [visible(b, int(r), x) for x in subs]
     # 2. Group 2 syllabus lines
     relined = 0
     if app == "group2":
