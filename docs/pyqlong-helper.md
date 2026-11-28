@@ -20,7 +20,7 @@ For every question write one JSON line to data/pyqlong/jobs/<job>.out.jsonl:
             "k": [["<words in the stem/options>", "<what they signal>"], ...], "f": "<one-line fact to remember>"}}
 Optional: "a": <0-3> only when the input key is -1 and you are certain; "flag": "<why>" when the key looks wrong
 (explain the KEYED answer anyway – never change a key); "s": "<cleaned stem>" only to remove scan junk (stray "|",
-broken line breaks like "Match\nList I with\nList II") without changing a word of the question.
+broken line breaks like "Match\nList I with\nList II", a stray "42. Ma") without changing or adding a word of the question.
 
 SOLUTION (xs): statement questions – one bullet per statement: "**Statement 1 – incorrect.** <fact>"; matching – one
 bullet per pair with the fact; chronology – each item with its date, then the order; assertion–reason – A, R, then the

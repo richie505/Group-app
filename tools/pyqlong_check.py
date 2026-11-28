@@ -31,8 +31,12 @@ for j in jobs:
         if not all(isinstance(k, list) and len(k) == 2 for k in so.get("k", [])): pr.append(f"{i}: k must be [words, signal] pairs")
         if "a" in o and (q["a"] >= 0 or not isinstance(o["a"], int) or not 0 <= o["a"] < len(q["o"])):
             pr.append(f"{i}: 'a' only for a question without a key")
-        if "s" in o and re.sub(r"\W", "", o["s"]).lower() != re.sub(r"[\W|]", "", q["s"]).lower():
-            pr.append(f"{i}: cleaned stem changes the words")
+        if "s" in o:
+            # a cleaned stem may only DROP scan junk (stray characters, "42. Ma"): its words in order, at most 25 letters less
+            a, b = re.sub(r"\W", "", o["s"]).lower(), re.sub(r"\W", "", q["s"]).lower()
+            it = iter(b)
+            if not all(ch in it for ch in a) or len(b) - len(a) > 25:
+                pr.append(f"{i}: cleaned stem changes the words")
     bad += bool(pr)
     print(j, "ok" if not pr else pr[:5], f"({len(out)}/{len(src)})")
 print("problems:", bad)
