@@ -341,7 +341,9 @@ class Group2Test {
         val answer = mq.answer
         // the subsection also holds notes MCQs: answer them first so "new" opens on the worked PYQ
         val app0 = AppState(repo, ProgressStore(PrefsStorage(ctx)), AndroidPlatform(ctx))
-        listOf("f0f791115fe35", "cp5b62f81bb432", "cpf2972849e383").forEach { app0.store.recordAnswer(it, true) }
+        // (and the PYQs filed before it)
+        val before = runBlocking { repo.mcq(3).subQuestions(17, 8) }.map { it.id }.takeWhile { it != q }
+        (listOf("f0f791115fe35", "cp5b62f81bb432", "cpf2972849e383") + before).forEach { app0.store.recordAnswer(it, true) }
         val app = shot("5_stuck", app0) { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("sub", 3, 17, 8), "new", "Subsection MCQs", nav) }
         rule.waitUntil(30_000) { rule.onAllNodes(hasText("Urban Infrastructure Development Fund", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         rule.onNode(hasText("Stuck? Show the answer and the trick")).performScrollTo().performClick()
@@ -362,7 +364,17 @@ class Group2Test {
 
     /** Every notes MCQ says it follows APPSC's pattern, with its type. */
     @Test fun notesMcqShowsPatternTag() {
-        shot("7_pattern_tag") { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("sub", 3, 17, 8), "all", "Subsection MCQs", nav) }
+        // a subsection whose first MCQ is a notes MCQ (PYQs are filed first in most subsections)
+        val (bk, ri, sub) = runBlocking {
+            (1..6).firstNotNullOf { b ->
+                repo.book(b)
+                val m = repo.mcq(b)
+                m.rows.keys.sorted().flatMap { r -> (0 until 40).map { r to it } }.firstOrNull { (r, s) ->
+                    m.subQuestions(r, s).firstOrNull()?.tags?.any { it.startsWith("pattern:") } == true
+                }?.let { Triple(b, it.first, it.second) }
+            }
+        }
+        shot("7_pattern_tag") { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("sub", bk, ri, sub), "all", "Subsection MCQs", nav) }
         rule.waitUntil(30_000) { rule.onAllNodes(hasText("APPSC pattern · ", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         com.github.takahirom.roborazzi.captureScreenRoboImage("screenshots/group2/7_pattern_tag.png")
     }
@@ -381,7 +393,7 @@ class Group2Test {
                 repo.book(b)
                 val m = repo.mcq(b)
                 m.rows.keys.sorted().flatMap { r -> (0 until 40).map { r to it } }.firstOrNull { (r, s) ->
-                    m.subQuestions(r, s).firstOrNull()?.let { "Consider the following statements" in it.stem && "1, 2 and 3" in it.options } == true
+                    m.subQuestions(r, s).firstOrNull()?.let { "Consider the following statements" in it.stem && "1, 2 and 3" in it.options && it.answer >= 0 } == true
                 }?.let { Triple(b, it.first, it.second) }
             }
         }
@@ -407,7 +419,7 @@ class Group2Test {
         shot("8_matching_table") { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("sub", bk, ri, sub), "all", "Section MCQs", nav) }
         // the two list headings (with their titles), side by side
         assertEquals(2, rule.onAllNodesWithText("List I", substring = true).fetchSemanticsNodes().count { it.config.toString().contains("List I") })
-        assertEquals(4, rule.onAllNodesWithText("(a) – (", substring = true).fetchSemanticsNodes().size)
+        assertEquals(4, rule.onAllNodesWithText(") – (", substring = true).fetchSemanticsNodes().size)
     }
 
     @Test fun matchLayoutParses() {
