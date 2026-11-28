@@ -28,6 +28,10 @@ for f in sorted(glob.glob("data/placefix_[0-9].jsonl")):
             moves[(x["app"], x["id"])] = (c["book"], c["row"], c["sub"])
 
 
+if "--sort-only" in sys.argv:   # order (and syllabus counts) only: no re-filing
+    moves = {}
+
+
 def year(src):
     ys = re.findall(r"(19\d\d|20\d\d)", src or "")
     return max(map(int, ys)) if ys else 0
