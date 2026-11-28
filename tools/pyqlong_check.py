@@ -2,7 +2,7 @@
     python3 tools/pyqlong_check.py [job ...]   (default: every job with an output)"""
 import glob, json, os, re, sys
 
-jobs = sys.argv[1:] or sorted(os.path.basename(f)[:-11] for f in glob.glob("data/pyqlong/jobs/*.out.jsonl"))
+jobs = sys.argv[1:] or sorted(os.path.basename(f)[:-len(".out.jsonl")] for f in glob.glob("data/pyqlong/jobs/*.out.jsonl"))
 bad = 0
 for j in jobs:
     src = {q["id"]: q for q in json.load(open(f"data/pyqlong/jobs/{j}.json"))}

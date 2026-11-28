@@ -7,7 +7,7 @@ import glob, json, os, subprocess, sys
 G = "app/src/group2/assets"
 ok = set()
 for f in sorted(glob.glob("data/pyqlong/jobs/*.out.jsonl")):
-    j = os.path.basename(f)[:-11]
+    j = os.path.basename(f)[:-len(".out.jsonl")]
     r = subprocess.run([sys.executable, "tools/pyqlong_check.py", j], capture_output=True, text=True).stdout
     if f"{j} ok" in r:
         ok.add(j)
