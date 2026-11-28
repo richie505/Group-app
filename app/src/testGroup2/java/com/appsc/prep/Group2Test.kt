@@ -92,7 +92,7 @@ class Group2Test {
                 qs.forEach { q -> assertTrue(q.answer in -1 until q.options.size && q.options.size >= 2) }
             }
         }
-        assertEquals(87616, mcqs)
+        assertEquals(87572, mcqs)
         assertEquals(mcqs, repo.planIds.size)
     }
 
@@ -139,7 +139,7 @@ class Group2Test {
         val study = p.days.filter { it.type == "study" }.flatMap { d -> d.rows.map { it.book to it.row } }
         // every listed section once (one is hidden: nothing in it is in the Group 2 syllabus, tools/group2_fit.py)
         val listed = (1..6).sumOf { b -> repo.index[b - 1].rows.count { !it.hidden } }
-        assertEquals(828, listed)  // (Current Affairs: one topic per subject, the period topics folded in, tools/g2_ca_merge.py)
+        assertEquals(608, listed)  // (Current Affairs by subject, tools/g2_ca_merge.py; only the topics the syllabus needs, tools/g2_topic_fit.py)
         assertEquals(listed, study.size)
         assertEquals(listed, study.toSet().size)
         assertEquals(12, p.days.count { it.type == "mock" })  // 5 Screening, 6 Mains, the Prelims day
