@@ -44,7 +44,8 @@ class PilotExplanationShots {
     private fun pilot(name: String, b: Int, r: Int, s: Int, id: String) {
         val app = AppState(Repository { ctx.assets.open(it) }, ProgressStore(PrefsStorage(ctx)), AndroidPlatform(ctx))
         app.repo.mcqNotes = true
-        val q = runBlocking { app.repo.book(b); app.repo.mcq(b).rows.values.flatten().first { it.id == id } }
+        // the subsection quiz opens on its first question: that is the one answered (id names the question it was chosen for)
+        val q = runBlocking { app.repo.book(b); app.repo.mcq(b).subQuestions(r, s).let { qs -> qs.firstOrNull { it.id == id }?.takeIf { qs.first() == it } ?: qs.first() } }
         rule.setContent { PrepTheme { CompositionLocalProvider(LocalApp provides app) { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("sub", b, r, s), "all", "PYQs", nav) } } }
         rule.waitForIdle(); rule.mainClock.advanceTimeBy(1000); rule.waitForIdle()
         rule.onNode(hasText("Stuck? Show the answer and the trick")).performScrollTo().performClick()
@@ -56,8 +57,8 @@ class PilotExplanationShots {
     }
 
     @Test fun statements() = pilot("1_statements_ndc", 3, 43, 5, "y8825d17315f")
-    @Test fun matching() = pilot("2_matching_devarashtra", 4, 74, 2, "y9b28bfc044d")
-    @Test fun chronology() = pilot("3_chronology_franchise", 6, 86, 24, "y1b03f324d09")
-    @Test fun currentAffairs() = pilot("4_current_quad", 6, 6, 29, "ydbe1f0775ad")
-    @Test fun assertionReason() = pilot("5_ar_diamond", 1, 4, 10, "y90dbcb1b455")
+    @Test fun matching() = pilot("2_matching_devarashtra", 1, 10, 1, "y9b28bfc044d")
+    @Test fun chronology() = pilot("3_chronology_franchise", 2, 140, 0, "y1b03f324d09")
+    @Test fun currentAffairs() = pilot("4_current_quad", 6, 6, 57, "ydbe1f0775ad")
+    @Test fun assertionReason() = pilot("5_ar_diamond", 5, 18, 1, "y90dbcb1b455")
 }

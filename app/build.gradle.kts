@@ -14,8 +14,8 @@ android {
         applicationId = "com.appsc.prep"
         minSdk = 26
         targetSdk = 35
-        versionCode = 230
-        versionName = "4.08"
+        versionCode = 231
+        versionName = "4.09"
     }
 
     signingConfigs {
