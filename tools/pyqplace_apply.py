@@ -6,9 +6,9 @@ import glob, json, os, subprocess, sys
 
 G = "app/src/group2/assets"
 to = {}
-for f in sorted(glob.glob("data/pyqplace/p*.out.jsonl")):
+for f in sorted(glob.glob("data/pyqplace/p*.out.jsonl") + glob.glob("data/pyqsub/s*.out.jsonl")):
     j = os.path.basename(f)[:-len(".out.jsonl")]
-    if "ok" not in subprocess.run([sys.executable, "tools/pyqplace_check.py", j], capture_output=True, text=True).stdout:
+    if "ok" not in subprocess.run([sys.executable, "tools/pyqplace_check.py", "--dir", os.path.dirname(f), j], capture_output=True, text=True).stdout:
         print(j, "fails the check – skipped"); continue
     for l in open(f):
         if l.strip():
