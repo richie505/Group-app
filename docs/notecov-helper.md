@@ -27,6 +27,6 @@ Write one line per subsection, in input order, to `data/notecov/cNNN.out.jsonl` 
 
     {"sub":"1:2:0","facts":7,"covered":5,"new":[{"s":"…?","o":["…","…","…","…"],"a":2,"x":"…","xa":["…"]}]}
 
-Write it with a small script if you like, but every judgement and every MCQ must be your own.
+Keep any scratch files in your own folder /tmp/claude-0/-home-user/4666e051-48dd-5910-831c-f2c172f98923/scratchpad/cNNN/ (never touch other files there). Write it with a small script if you like, but every judgement and every MCQ must be your own.
 When done run `python3 tools/notecov.py check cNNN` (must print "ok"). Final report: ONE short line –
 subsections, facts, covered, new MCQs.

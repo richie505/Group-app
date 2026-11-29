@@ -1,0 +1,1 @@
+- 1:135:1 PYQ says Naoroji first Indian to contest a House of Commons election; notes say Lal Mohan Ghose (1885). Review key.
