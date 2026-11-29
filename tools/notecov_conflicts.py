@@ -175,7 +175,9 @@ def apply():
             if q.get("rl"):
                 q["tg"] = sorted(set(q.get("tg", [])) | {"disputed"})
                 if o.get("mcq_x"):
-                    q["xa"] = (q.get("xa", "") + "\n\nDisputed: " + o["mcq_x"]).strip()
+                    xa = q.get("xa") or []
+                    xa = xa if isinstance(xa, list) else [xa]
+                    q["xa"] = xa + ["⚠ Disputed: " + o["mcq_x"]]
                 cnt["disputed"] += 1
             else:
                 fx = o["mcq_fix"]
