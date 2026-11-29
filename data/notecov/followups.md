@@ -1,2 +1,3 @@
 - 1:135:1 PYQ says Naoroji first Indian to contest a House of Commons election; notes say Lal Mohan Ghose (1885). Review key.
 - 1:221:0 Permanent Settlement: notes said zamindars 1/10, govt 9/10 — fixed to 1/11 and 10/11 (notes + new MCQ).
+- 2:49:3 SAPTA: signed 1993 (Dhaka), in force 1995 — both right; notes could say both.
