@@ -4,3 +4,6 @@
 - 2:57:2 Chamber of Princes: PYQ 1920 vs notes 1919 (provided by GoI Act 1919, set up Feb 1921) — check PYQ key / notes wording.
 - 2:58:1 Third reading: app MCQ 17–26 Nov 1949 vs notes 14 Nov start — align.
 - 2:64:2 Preamble: PYQ says enacted before rest of Constitution; notes say after (correct: adopted last). Check PYQ key.
+
+- 4.11 conflict 180: cp026a0b86bad5 (NIDM Southern Campus Kondapalli) needs the same fix as cp7f7c1a31b315 -> Kondapavuluru.
+- 4.11 low-confidence verdicts (k3): 177, 206, 207, 224, 226.
