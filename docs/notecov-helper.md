@@ -13,7 +13,8 @@ For EVERY subsection:
    schemes and their features, ⚠ Trap / Exam angle lines, table rows that pair a thing with its key detail.
    Not trivia. Short notes have fewer (2–4); long ones more (up to ~12).
 2. A fact is **covered** when an MCQ already on the subsection (Q or PYQ) tests it, from any angle.
-3. For each uncovered very important fact, write **one new MCQ** (at most 8 per subsection):
+3. If the notes and an existing MCQ disagree on a fact, do NOT write a new MCQ for it; add it to `"conflict":["short description"]` on that subsection's line instead.
+4. For each uncovered very important fact, write **one new MCQ** (at most 8 per subsection):
    - Its answer must be stated in this subsection's notes. Do not use outside facts; do not contradict the notes.
    - Group 2 paper style: mostly direct one-liners; some "Consider the following statements … Which is/are
      correct?" (options like "1 only / 2 only / Both 1 and 2 / Neither 1 nor 2") or matching where the notes
