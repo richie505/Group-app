@@ -20,7 +20,7 @@ for f in sorted(glob.glob("data/pyqrepair/r*.out.jsonl")):
 solved = json.load(open(f"{G}/solved.json"))
 ix = json.load(open(f"{G}/index.json"))
 cnt = {"key": 0, "text": 0, "fact": 0, "remove": 0}
-log = []
+log, kept = [], []
 for b in range(1, 7):
     p = f"{G}/mcq{b}.json"
     m = json.load(open(p))
@@ -29,6 +29,9 @@ for b in range(1, 7):
         keep = []
         for q, s in zip(qs, subs):
             o = fix.get(q["id"])
+            appsc = len(q["id"]) > 1 and q["id"][1].isupper()   # APPSC's own papers (yG.., yM.., yP.., yQ..)
+            if o and o["fix"] == "remove" and appsc and not any(w in o["why"].lower() for w in ("knew it", "placeholder")):
+                kept.append([q["id"], o["why"]]); o = None   # an APPSC PYQ stays for the owner to decide
             if o and o["fix"] == "remove":
                 cnt["remove"] += 1; solved.pop(q["id"], None); log.append([q["id"], "remove", o["why"]]); continue
             if o:
@@ -51,4 +54,5 @@ for b in range(1, 7):
 open(f"{G}/solved.json", "w").write(json.dumps(solved, ensure_ascii=False, separators=(",", ":")))
 open(f"{G}/index.json", "w").write(json.dumps(ix, ensure_ascii=False, separators=(",", ":")))
 json.dump(log, open("data/pyqrepair/applied.json", "w"), ensure_ascii=False, indent=0)
-print(cnt)
+json.dump(kept, open("data/pyqrepair/appsc_kept.json", "w"), ensure_ascii=False, indent=0)
+print(cnt, "APPSC removals kept for review:", len(kept))
