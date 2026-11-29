@@ -36,7 +36,7 @@ for b, m in books.items():
 for bb, rr, kk, q in moving:
     m, r = books[bb], str(rr)
     m["rows"].setdefault(r, []).append(q)
-    if ix["books"][bb - 1]["rows"][rr].get("sub"):
+    if m["subs"].get(r) is not None or kk > 0 or ix["books"][bb - 1]["rows"][rr].get("sub"):
         m["subs"].setdefault(r, [0] * (len(m["rows"][r]) - 1)).append(max(kk, 0))
 for b, m in books.items():
     for r, qs in m["rows"].items(): ix["books"][b - 1]["rows"][int(r)]["q"] = len(qs)
