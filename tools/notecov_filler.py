@@ -1,12 +1,15 @@
-"""Replace filler "None of the above" / "Neither" wrong options in the notes-coverage MCQs (4.11).
+"""Make "Neither / None of the above" a real answer in the notes-coverage MCQs (4.11).
 
-Input  data/notecov/filler/fN.jsonl: {"id","s","o","a","x","replace":[option indexes to replace]}
-Output data/notecov/filler/fN.out.jsonl: {"id","o":[4 options]} -- only the `replace` indexes change.
+Input  data/notecov/filler/fN.jsonl, one MCQ per line with "task":
+  both_false: a two-statement set; rewrite the stem so BOTH statements are false -> key "Neither 1 nor 2"
+              (index "neither"). Output {"id","s","x"} (options and key fixed by the tool).
+  replace:    a filler None/Neither option at indexes "replace"; output {"id","o"} with only those changed.
+Output data/notecov/filler/fN.out.jsonl.
 
     python3 tools/notecov_filler.py check fN
     python3 tools/notecov_filler.py apply
 """
-import glob, json, os, sys
+import glob, json, os, re, sys
 
 D = "data/notecov/filler"
 A = "app/src/group2/assets"
@@ -28,17 +31,29 @@ def check(n):
         except Exception as e:
             errs.append(f"line {ln}: {e}")
             continue
-        opts = o.get("o")
-        if not isinstance(opts, list) or len(opts) != 4 or len({x.strip().lower() for x in opts}) != 4:
-            errs.append(f"{o['id']}: need 4 distinct options")
-            continue
-        for i in range(4):
-            if i in q["replace"]:
-                if opts[i].startswith(FILL) or not opts[i].strip():
-                    errs.append(f"{o['id']}: option {i} still a filler")
-            elif opts[i] != q["o"][i]:
-                errs.append(f"{o['id']}: option {i} must not change")
-        out[o["id"]] = opts
+        if q["task"] == "both_false":
+            s, x = o.get("s", ""), o.get("x", "")
+            if not (re.search(r"(?m)^\s*1\.", s) and re.search(r"(?m)^\s*2\.", s)):
+                errs.append(f"{o['id']}: stem needs statements '1.' and '2.' on their own lines")
+                continue
+            if s.strip() == q["s"].strip():
+                errs.append(f"{o['id']}: stem unchanged")
+                continue
+            if len(x) < 40:
+                errs.append(f"{o['id']}: explanation must say why each statement is false")
+                continue
+            out[o["id"]] = {"s": s, "x": x, "a": q["neither"]}
+        else:
+            opts = o.get("o")
+            if not isinstance(opts, list) or len(opts) != 4 or len({v.strip().lower() for v in opts}) != 4:
+                errs.append(f"{o['id']}: need 4 distinct options")
+                continue
+            bad = [i for i in range(4) if (i in q["replace"] and (opts[i].startswith(FILL) or not opts[i].strip()))
+                   or (i not in q["replace"] and opts[i] != q["o"][i])]
+            if bad:
+                errs.append(f"{o['id']}: options {bad} wrong (replace only {q['replace']})")
+                continue
+            out[o["id"]] = {"o": opts}
     miss = set(src) - set(out)
     if miss:
         errs.append(f"{len(miss)} ids missing, e.g. {sorted(miss)[:3]}")
@@ -61,10 +76,11 @@ def apply():
         for qs in m["rows"].values():
             for q in qs:
                 if q["id"] in new:
-                    q["o"] = new[q["id"]]
+                    q.update(new[q["id"]])
+                    q.pop("xs", None)
                     done += 1
         open(p, "w").write(json.dumps(m, ensure_ascii=False, separators=(",", ":")))
-    print(f"replaced fillers in {done} MCQs")
+    print(f"updated {done} MCQs")
 
 
 if __name__ == "__main__":
