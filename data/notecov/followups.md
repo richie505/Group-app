@@ -3,3 +3,4 @@
 - 2:49:3 SAPTA: signed 1993 (Dhaka), in force 1995 — both right; notes could say both.
 - 2:57:2 Chamber of Princes: PYQ 1920 vs notes 1919 (provided by GoI Act 1919, set up Feb 1921) — check PYQ key / notes wording.
 - 2:58:1 Third reading: app MCQ 17–26 Nov 1949 vs notes 14 Nov start — align.
+- 2:64:2 Preamble: PYQ says enacted before rest of Constitution; notes say after (correct: adopted last). Check PYQ key.
