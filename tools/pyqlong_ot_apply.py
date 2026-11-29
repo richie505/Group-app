@@ -3,7 +3,8 @@ and re-file the misfiled ones.
   removed – triage "out" / "drop" (data/pyqlong/triage), helper "drop" fields (jobs/*.out.jsonl), and the ids on
             "drop" or "duplicate"/"dedupe" lines of data/pyqlong/misfit.txt (for a duplicate the first id is kept)
   re-filed – triage "move" ("to") and helper "misfit": the PYQ goes to the topic / subsection (hidden, beyond-syllabus topics included) whose title is
-            closest (TF-IDF) to the target named, with the question's own stem as a tie-breaker
+            closest (TF-IDF) to the target named, with the question's own stem as a tie-breaker; one whose closest
+            topic is hidden (beyond the Group 2 syllabus) is taken out
 Then run tools/pyqlong_handfix.py and tools/place_and_sort.py. Re-runnable (a re-filed PYQ already in place stays).
     python3 tools/pyqlong_ot_apply.py"""
 import glob, json, re
@@ -62,6 +63,13 @@ for bb, rr, kk, q in moved:
     m["rows"].setdefault(r, []).append(q)
     if ix["books"][bb - 1]["rows"][rr].get("sub"):
         m["subs"].setdefault(r, [0] * (len(m["rows"][r]) - 1)).append(max(kk, 0))
+hidden = 0   # a PYQ whose closest topic is a hidden (beyond the Group 2 syllabus) one leaves the app
+for b, m in books.items():
+    for r in list(m["rows"]):
+        if ix["books"][b - 1]["rows"][int(r)].get("hide") and m["rows"][r]:
+            hidden += len(m["rows"][r]); drop.update(q["id"] for q in m["rows"][r])
+            m["rows"][r] = []
+            if m["subs"].get(r) is not None: m["subs"][r] = []
 for b, m in books.items():
     for r, qs in m["rows"].items(): ix["books"][b - 1]["rows"][int(r)]["q"] = len(qs)
     open(f"{G}/mcq{b}.json", "w").write(json.dumps(m, ensure_ascii=False, separators=(",", ":")))
@@ -71,4 +79,4 @@ for i in drop: solved.pop(i, None)
 open(f"{G}/solved.json", "w").write(json.dumps(solved, ensure_ascii=False, separators=(",", ":")))
 json.dump([[q["id"], bb, rr, kk, target[q["id"]]] for bb, rr, kk, q in moved],
           open("data/pyqlong/refiled.json", "w"), ensure_ascii=False, indent=0)
-print(f"removed {gone} (of {len(drop)} listed), re-filed {len(moved)} (of {len(target)} named)")
+print(f"beyond-syllabus topic {hidden}, removed {gone} (of {len(drop)} listed), re-filed {len(moved)} (of {len(target)} named)")
