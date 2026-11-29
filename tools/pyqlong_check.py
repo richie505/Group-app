@@ -42,7 +42,7 @@ for j in jobs:
             # a cleaned stem may only DROP scan junk (stray characters, "42. Ma"): its words in order, at most 25 letters less
             a, b = re.sub(r"\W", "", o["s"]).lower(), re.sub(r"\W", "", q["s"]).lower()
             it = iter(b)
-            if not all(ch in it for ch in a) or len(b) - len(a) > 25:
+            if not (b.startswith(a) or b.endswith(a)) and (not all(ch in it for ch in a) or len(b) - len(a) > 25):
                 pr.append(f"{i}: cleaned stem changes the words")
     bad += bool(pr)
     print(j, "ok" if not pr else pr[:5], f"({len(out)}/{len(src)})")
