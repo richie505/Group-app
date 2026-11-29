@@ -22,6 +22,8 @@ Optional: "a": <0-3> only when the input key is -1 and you are certain; "flag": 
 (explain the KEYED answer anyway – never change a key); "now": <n> ONLY when the key was right when the paper was set but the fact has since changed (seats, counts, office-holders, "presently"/"at present" questions) and option n is today's answer – then explain option n as the answer (say the year it changed and what the paper's key was), and end the steps "-> answer (n) ..."; "s": "<cleaned stem>" only to remove scan junk (stray "|",
 broken line breaks like "Match\nList I with\nList II", a stray "42. Ma") without changing or adding a word of the question; "o": [<all options, cleaned>] the same way, only to drop scan junk inside an option (a stray "58", "92 APPSC PYQS", a section header such as "SECTION-C ENVIRONMENT…" tacked on the end – any length when it is cut off the end) – same number of options, same order, no word changed (the final step then quotes the cleaned option).
 
+Also optional: "misfit": "<the topic it belongs to>" when the question has nothing to do with its "topic" (e.g. an Uttarakhand-districts question filed under Andhra pre-history); "drop": "<why>" for a maths / reasoning / English-language question (a numerical sum, a series, a grammar item) – the app carries none. Explain both as usual.
+
 SOLUTION (xs): statement questions – one bullet per statement: "**Statement 1 – incorrect.** <fact>"; matching – one
 bullet per pair with the fact; chronology – each item with its date, then the order; assertion–reason – A, R, then the
 link; one-liners – the answer's fact first, then why each strong distractor is wrong (what it really is). Last bullet:
