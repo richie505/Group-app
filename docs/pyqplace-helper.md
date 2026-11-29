@@ -17,5 +17,5 @@ For EVERY question decide where a Group 2 student would look for it, and write o
                                              (the same as `now` when it is already right)
 
 Pick by what the question actually tests (its answer), not by a shared word. Choose the most specific subsection.
-If no topic in the list fits at all (beyond the Group 2 syllabus), write `{"id": "...", "to": "none"}`.
+Use `{"id": "...", "to": "none"}` only when the question is plainly outside the Group 2 syllabus (nothing in the list is even close); otherwise take the nearest topic.
 When done run `python3 tools/pyqplace_check.py pNN` (must print "ok") and report how many you kept, moved, and "none".
