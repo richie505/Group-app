@@ -1,15 +1,16 @@
 """Put checked long explanations (data/pyqlong/jobs/*.out.jsonl that pass tools/pyqlong_check.py) into Group 2:
 x (summary), xs (solution), xa (additional information), solved.json (the "Stuck?" worked method), a key where there
 was none, a stem cleaned of scan junk (only where it still equals the input). Re-runnable.
-    python3 tools/pyqlong_import.py"""
+    python3 tools/pyqlong_import.py [g2 ap ...]"""
 import glob, json, os, subprocess, sys
 
 G = "app/src/group2/assets"
 ok = set()
+ONLY = tuple(sys.argv[1:])   # job-name prefixes to import (default: all)
 for f in sorted(glob.glob("data/pyqlong/jobs/*.out.jsonl")):
     j = os.path.basename(f)[:-len(".out.jsonl")]
     r = subprocess.run([sys.executable, "tools/pyqlong_check.py", j], capture_output=True, text=True).stdout
-    if f"{j} ok" in r:
+    if f"{j} ok" in r and (not ONLY or j.startswith(ONLY)):
         ok.add(j)
 got, inp = {}, {}
 for j in ok:
