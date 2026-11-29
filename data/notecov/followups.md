@@ -1,3 +1,5 @@
 - 1:135:1 PYQ says Naoroji first Indian to contest a House of Commons election; notes say Lal Mohan Ghose (1885). Review key.
 - 1:221:0 Permanent Settlement: notes said zamindars 1/10, govt 9/10 — fixed to 1/11 and 10/11 (notes + new MCQ).
 - 2:49:3 SAPTA: signed 1993 (Dhaka), in force 1995 — both right; notes could say both.
+- 2:57:2 Chamber of Princes: PYQ 1920 vs notes 1919 (provided by GoI Act 1919, set up Feb 1921) — check PYQ key / notes wording.
+- 2:58:1 Third reading: app MCQ 17–26 Nov 1949 vs notes 14 Nov start — align.
