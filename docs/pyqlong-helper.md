@@ -19,7 +19,7 @@ For every question write one JSON line to data/pyqlong/jobs/<job>.out.jsonl:
  "solved": {"m": "<method name>", "t": ["<trick>", ...], "s": ["<step>", ..., "-> answer (<n>) <option text>"],
             "k": [["<words in the stem/options>", "<what they signal>"], ...], "f": "<one-line fact to remember>"}}
 Optional: "a": <0-3> only when the input key is -1 and you are certain; "flag": "<why>" when the key looks wrong
-(explain the KEYED answer anyway – never change a key); "s": "<cleaned stem>" only to remove scan junk (stray "|",
+(explain the KEYED answer anyway – never change a key); "now": <n> ONLY when the key was right when the paper was set but the fact has since changed (seats, counts, office-holders, "presently"/"at present" questions) and option n is today's answer – then explain option n as the answer (say the year it changed and what the paper's key was), and end the steps "-> answer (n) ..."; "s": "<cleaned stem>" only to remove scan junk (stray "|",
 broken line breaks like "Match\nList I with\nList II", a stray "42. Ma") without changing or adding a word of the question.
 
 SOLUTION (xs): statement questions – one bullet per statement: "**Statement 1 – incorrect.** <fact>"; matching – one

@@ -34,6 +34,8 @@ for b in range(1, 7):
             n += 1
             if "a" in o and q["a"] < 0:
                 q["a"] = o["a"]; q.pop("k", None); keys += 1
+            if "now" in o and q["a"] >= 0 and o["now"] != q["a"]:
+                q["a"] = o["now"]; keys += 1   # outdated key: the latest answer
             if o.get("s") and q["s"] == inp[q["id"]]["s"]:
                 q["s"] = o["s"]; stems += 1
             if o.get("flag"):

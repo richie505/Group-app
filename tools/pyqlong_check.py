@@ -31,6 +31,8 @@ for j in jobs:
         if not all(isinstance(k, list) and len(k) == 2 for k in so.get("k", [])): pr.append(f"{i}: k must be [words, signal] pairs")
         if "a" in o and (q["a"] >= 0 or not isinstance(o["a"], int) or not 0 <= o["a"] < len(q["o"])):
             pr.append(f"{i}: 'a' only for a question without a key")
+        if "now" in o and (q["a"] < 0 or not isinstance(o["now"], int) or not 0 <= o["now"] < len(q["o"]) or o["now"] == q["a"]):
+            pr.append(f"{i}: 'now' must be another option of a keyed question")
         if "s" in o:
             # a cleaned stem may only DROP scan junk (stray characters, "42. Ma"): its words in order, at most 25 letters less
             a, b = re.sub(r"\W", "", o["s"]).lower(), re.sub(r"\W", "", q["s"]).lower()
