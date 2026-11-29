@@ -33,6 +33,11 @@ for j in jobs:
             pr.append(f"{i}: 'a' only for a question without a key")
         if "now" in o and (q["a"] < 0 or not isinstance(o["now"], int) or not 0 <= o["now"] < len(q["o"]) or o["now"] == q["a"]):
             pr.append(f"{i}: 'now' must be another option of a keyed question")
+        if "o" in o:
+            dropped = lambda a, b: (lambda it: all(ch in it for ch in a))(iter(b)) and len(b) - len(a) <= 25
+            W = lambda s: re.sub(r"\W", "", s).lower()
+            if not isinstance(o["o"], list) or len(o["o"]) != len(q["o"]) or not all(dropped(W(x), W(y)) for x, y in zip(o["o"], q["o"])):
+                pr.append(f"{i}: cleaned options must keep every word (only junk dropped)")
         if "s" in o:
             # a cleaned stem may only DROP scan junk (stray characters, "42. Ma"): its words in order, at most 25 letters less
             a, b = re.sub(r"\W", "", o["s"]).lower(), re.sub(r"\W", "", q["s"]).lower()
