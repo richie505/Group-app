@@ -7,3 +7,4 @@
 
 - 4.11 conflict 180: cp026a0b86bad5 (NIDM Southern Campus Kondapalli) needs the same fix as cp7f7c1a31b315 -> Kondapavuluru.
 - 4.11 low-confidence verdicts (k3): 177, 206, 207, 224, 226.
+- 4.11 low-confidence verdicts (k0): 40, 46, 52, 55, 56.
