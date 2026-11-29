@@ -7,7 +7,7 @@ import glob, json, os, subprocess, sys
 
 G = "app/src/group2/assets"
 fix, inp = {}, {}
-for f in sorted(glob.glob("data/pyqrepair/r*.out.jsonl")):
+for f in sorted(glob.glob("data/pyqrepair/r*.out.jsonl") + glob.glob("data/pyqrepair/u*.out.jsonl")):
     j = os.path.basename(f)[:-len(".out.jsonl")]
     if "ok" not in subprocess.run([sys.executable, "tools/pyqrepair_check.py", j], capture_output=True, text=True).stdout:
         print(j, "fails the check – skipped"); continue
