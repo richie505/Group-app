@@ -8,3 +8,4 @@
 - 4.11 conflict 180: cp026a0b86bad5 (NIDM Southern Campus Kondapalli) needs the same fix as cp7f7c1a31b315 -> Kondapavuluru.
 - 4.11 low-confidence verdicts (k3): 177, 206, 207, 224, 226.
 - 4.11 low-confidence verdicts (k0): 40, 46, 52, 55, 56.
+- Mind maps: Kanneganti Hanumanthu death date differs in the notes - 26 Feb 1922 (1:157) vs 22 Feb 1922 (1:162); widely cited date is 22 Feb 1922. Fix 1:157 notes + outline.
