@@ -430,7 +430,7 @@ class Group2Test {
         assertEquals(4, rule.onAllNodesWithText(") – (", substring = true).fetchSemanticsNodes().size)
     }
 
-    @Test fun matchLayoutParses() {
+    @Test fun matchLayoutParses() = runBlocking {
         val m = com.appsc.prep.data.MatchLayout.parse(
             "Match List I (Monument) with List II (Place):\nList I (Monument)\na. Char Minar\nb. Akbar's Tomb\nc. Humayun's Tomb\nd. Taj Mahal\n" +
                 "List II (Place)\ni. Delhi\nii. Agra\niii. Hyderabad\niv. Sikandara\nSelect the correct answer using the codes given below:")!!
@@ -445,6 +445,13 @@ class Group2Test {
         val g = com.appsc.prep.data.MatchLayout.parse("Match the following: List-I (Cave)\na. Undavalli\nb. Mogalrajapuram\nc. Bhairavakonda List-II (Feature)\n1. Eight caves\n2. Four storeys\n3. Five caves Select the correct answer using the code given below:")!!
         assertEquals(3, g.left.size); assertEquals("Five caves", g.right[2].second); assertEquals("Cave", g.leftTitle)
         assertEquals(null, com.appsc.prep.data.MatchLayout.parse("Which of the following is correct?"))
+        // "|" column separators of the source tables are not shown in the items
+        val p = com.appsc.prep.data.MatchLayout.parse("Match\nList I with\nList II:\nList I |\nList II\na. Jogalthambi | i. Nashik (Maharashtra)\nb. Devbarnak | ii. Bijapur (Karnataka)\nc. Devarashtra | iii. Vishakhapattnam (Andhra Pradesh)\nd. Pattadakal | iv. Shahabad (Bihar)\nChoose the correct answer from the options given below:")!!
+        assertEquals(listOf("Jogalthambi", "Devbarnak", "Devarashtra", "Pattadakal"), p.left.map { it.second })
+        val withBar = (1..6).flatMap { b -> repo.mcq(b).rows.values.flatten() }.mapNotNull { q ->
+            com.appsc.prep.data.MatchLayout.parse(q.stem, q.options)?.takeIf { l -> (l.left + l.right).any { it.second.startsWith("|") || it.second.endsWith("|") } }?.let { q.id }
+        }
+        assertTrue("items still showing '|': ${withBar.take(5)}", withBar.isEmpty())
     }
 
     @Test fun everyMatchingMcqGetsTheTable() = runBlocking {

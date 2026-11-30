@@ -64,8 +64,8 @@ data class MatchLayout(
         }
 
         private fun clean(t: String) = t.replace(Regex("""\s+"""), " ").trim()
-            .replace(Regex("""\s*[-–—:;,]+$"""), "").trim()
-            .replace(Regex("""^[-–—:;,]+\s*"""), "").trim()
+            .replace(Regex("""\s*[-–—:;,|]+$"""), "").trim()
+            .replace(Regex("""^[-–—:;,|]+\s*"""), "").trim()
 
         /** [options] lets a list without "List I / List II" headings count, when the options are matching codes. */
         fun parse(stem: String, options: List<String> = emptyList()): MatchLayout? {
