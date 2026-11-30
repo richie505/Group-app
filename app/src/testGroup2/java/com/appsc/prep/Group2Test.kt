@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import com.appsc.prep.data.ProgressStore
+import com.appsc.prep.data.McqPattern as P
 import com.appsc.prep.data.Repository
 import com.appsc.prep.platform.AndroidPlatform
 import com.appsc.prep.platform.PrefsStorage
@@ -262,6 +263,40 @@ class Group2Test {
         shot("topic_page_vishnukundins") { com.appsc.prep.ui.screens.SectionScreen(1, 189, nav) }
     }
 
+    /** Patterns read from the question: the app's MCQs and the PYQs are sorted the same way. */
+    @Test fun mcqPatternsFromTheQuestion() {
+        assertEquals(P.STATEMENTS, P.classify("Consider the following statements:\n1. A is B.\n2. C is D.\nWhich of the statements given above is/are correct?", listOf("1 only", "2 only", "Both 1 and 2", "Neither 1 nor 2")))
+        assertEquals(P.STATEMENTS, P.classify("Which of the following is/are not biographies?\nI. Dipavamsa\nII. Harshacharita", listOf("Only I", "II and III Only", "I and II", "None")))
+        assertEquals(P.PAIRS, P.classify("Consider the following pairs:\n1. X – Y\n2. Z – W\nWhich of the pairs given above is/are correctly matched?", listOf("1 only", "2 only", "Both", "Neither")))
+        assertEquals(P.MATCH, P.classify("Match List I with List II", listOf("a-i, b-ii, c-iii, d-iv", "a-ii, b-i, c-iii, d-iv", "a-iv, b-iii, c-ii, d-i", "a-iii, b-iv, c-i, d-ii")))
+        assertEquals(P.AR, P.classify("Assertion (A): X.\nReason (R): Y.", listOf("Both A and R are true", "A true R false", "A false R true", "Both false")))
+        assertEquals(P.ORDER, P.classify("Arrange the following in chronological order:\n1. A\n2. B", listOf("1, 2", "2, 1", "1 only", "2 only")))
+        assertEquals(P.DIRECT, P.classify("Who founded the Satavahana dynasty?", listOf("Simuka", "Satakarni", "Hala", "Gautamiputra")))
+        assertEquals(Triple("row", "pyq", P.STATEMENTS), P.splitKind("row~pyq~s"))
+        assertEquals(Triple("row", "all", null), P.splitKind("row"))
+    }
+
+    /** A section's MCQs on one card, filtered by source (all / app MCQs / PYQs) and by pattern. */
+    @Test fun sectionMcqsFilterBySourceAndPattern() {
+        val m = runBlocking { repo.book(1); repo.mcq(1) }
+        val r = m.rows.keys.sorted().first { r ->
+            val qs = m.rows[r]!!
+            qs.any { !it.id.startsWith("y") } && qs.count { it.id.startsWith("y") && P.of(it) == P.STATEMENTS } >= 2
+        }
+        val pyqSt = m.rows[r]!!.count { it.id.startsWith("y") && P.of(it) == P.STATEMENTS }
+        shot("section_filters") { com.appsc.prep.ui.screens.SectionScreen(1, r, nav) }
+        rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Section MCQs"))
+        rule.onNodeWithText("All patterns").assertExists()
+        rule.onNodeWithText("PYQs").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("Section PYQs").assertExists()
+        rule.onNodeWithText("Statements").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("Section PYQs · Statements").assertExists()
+        rule.onNodeWithText("$pyqSt PYQs", substring = true).assertExists()
+        rule.onRoot().captureRoboImage("screenshots/group2/section_filters_pyq_statements.png")
+    }
+
     @Test fun syllabusScreen() {
         runBlocking { repo.leafOf() }
         shot("5_syllabus") { com.appsc.prep.ui.screens.SyllabusScreen(nav) }
@@ -383,7 +418,7 @@ class Group2Test {
             }
         }
         shot("7_pattern_tag") { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("sub", bk, ri, sub), "all", "Subsection MCQs", nav) }
-        rule.waitUntil(30_000) { rule.onAllNodes(hasText("APPSC pattern · ", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(30_000) { rule.onAllNodes(hasText("Pattern · ", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         com.github.takahirom.roborazzi.captureScreenRoboImage("screenshots/group2/7_pattern_tag.png")
     }
 

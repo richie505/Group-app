@@ -3,6 +3,9 @@ package com.appsc.prep.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -577,20 +580,54 @@ fun pyqDepth(qs: List<com.appsc.prep.data.Question>): String {
     return listOfNotNull("APPSC $a".takeIf { a > 0 }, "UPSC $u".takeIf { u > 0 }, "other PSCs $o".takeIf { o > 0 }).joinToString(" · ")
 }
 
-/** A subsection's or section's MCQs as two cards: the app's own MCQs, then the PYQs (with where they were asked). */
+/**
+ * One practice card for a set of MCQs, filtered by where they come from (all / the app's own MCQs / PYQs) and by
+ * paper pattern ([com.appsc.prep.data.McqPattern]: direct, statements, pairs, match, assertion–reason, order).
+ * Each chip shows how many questions it holds; the card's sets (unattempted, incorrect, practise, review) follow
+ * the chips. A quiz opened from a filter has the kind "row~pyq~s" (see [com.appsc.prep.data.McqPattern.splitKind]).
+ */
 @Composable
 fun SplitPracticeCards(
     qs: List<com.appsc.prep.data.Question>,
     what: String,
     title: String,
-    kind: String, // "sub" or "row"
+    kind: String, // "sub", "row" or "day"
+    allSubtitle: String? = null,
     onQuiz: (kind: String, mode: String) -> Unit,
 ) {
     val store = LocalApp.current.store
-    val own = qs.filterNot(::isPyq)
-    val pyq = qs.filter(::isPyq)
-    @Composable
-    fun card(part: List<com.appsc.prep.data.Question>, label: String, sub: String, k: String) {
+    var chosen by androidx.compose.runtime.saveable.rememberSaveable(kind, title) { androidx.compose.runtime.mutableStateOf("all") }
+    var pat by androidx.compose.runtime.saveable.rememberSaveable(kind, title) { androidx.compose.runtime.mutableStateOf("") }
+    val own = androidx.compose.runtime.remember(qs) { qs.count { !isPyq(it) } }
+    val pyqs = qs.size - own
+    val src = if (own == 0 && chosen == "app" || pyqs == 0 && chosen == "pyq") "all" else chosen
+    val bySrc = androidx.compose.runtime.remember(qs, src) { com.appsc.prep.data.McqPattern.filter(qs, src, null, ::isPyq) }
+    val counts = androidx.compose.runtime.remember(bySrc) { bySrc.groupingBy { com.appsc.prep.data.McqPattern.of(it) }.eachCount() }
+    val p = com.appsc.prep.data.McqPattern.byCode(pat)?.takeIf { (counts[it] ?: 0) > 0 }
+    val part = androidx.compose.runtime.remember(bySrc, p) { if (p == null) bySrc else bySrc.filter { com.appsc.prep.data.McqPattern.of(it) == p } }
+    Column {
+        if (own > 0 && pyqs > 0) {
+            FilterRow {
+                FilterPill("All", qs.size, src == "all") { chosen = "all" }
+                FilterPill("App MCQs", own, src == "app") { chosen = "app" }
+                FilterPill("PYQs", pyqs, src == "pyq") { chosen = "pyq" }
+            }
+            Spacer(Modifier.height(6.dp))
+        }
+        if (counts.size > 1) {
+            FilterRow {
+                FilterPill("All patterns", bySrc.size, p == null) { pat = "" }
+                for (pt in com.appsc.prep.data.McqPattern.entries) counts[pt]?.let { n ->
+                    FilterPill(pt.label, n, p == pt) { pat = pt.code }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+        }
+        val k = if (src == "all" && p == null) kind else "$kind~$src~${p?.code ?: ""}"
+        val label = "$what " + when (src) { "app" -> "app MCQs"; "pyq" -> "PYQs"; else -> "MCQs" } + (p?.let { " · ${it.label}" } ?: "")
+        val pq = part.filter(::isPyq)
+        val sub = if (src == "all" && p == null && allSubtitle != null) allSubtitle
+        else "${part.size} ${if (src == "pyq") "PYQs" else "questions"}" + (if (pq.isNotEmpty()) " · ${pyqDepth(pq)}" else "") + " · $title"
         val ids = part.map { it.id }
         val stats = store.quizStats(ids)
         PracticeCard(
@@ -603,7 +640,29 @@ fun SplitPracticeCards(
             onSet = { mode -> onQuiz(k, mode) },
         )
     }
-    if (own.isNotEmpty()) card(own, "$what app MCQs", "${own.size} MCQs · $title", kind + "app")
-    if (own.isNotEmpty() && pyq.isNotEmpty()) Spacer(Modifier.height(10.dp))
-    if (pyq.isNotEmpty()) card(pyq, "$what PYQs", "${pyq.size} PYQs · ${pyqDepth(pyq)}", kind + "pyq")
+}
+
+@Composable
+private fun FilterRow(content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        content = content,
+    )
+}
+
+@Composable
+private fun FilterPill(label: String, count: Int, on: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .clip(RoundedCornerShape(50))
+            .background(if (on) C.Accent else C.Chip)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = if (on) Color.White else C.Ink), maxLines = 1, softWrap = false)
+        Spacer(Modifier.width(6.dp))
+        Text("$count", style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium, color = if (on) Color.White.copy(alpha = 0.85f) else C.Muted), maxLines = 1)
+    }
 }

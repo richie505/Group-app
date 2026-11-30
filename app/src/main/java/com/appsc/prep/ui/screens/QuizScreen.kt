@@ -92,13 +92,15 @@ data class QuizSource(val kind: String, val book: Int, val index: Int, val sub: 
 @Composable
 fun rememberPool(src: QuizSource): List<Question>? {
     val app = LocalApp.current
+    // "row~pyq~s": the section's PYQs of one pattern ([com.appsc.prep.data.McqPattern])
+    val (baseKind, fSrc, fPat) = com.appsc.prep.data.McqPattern.splitKind(src.kind)
     val pool by produceState<List<Question>?>(null, src) {
-        value = when (src.kind) {
+        val all: List<Question> = when (baseKind) {
             "row" -> app.repo.mcq(src.book).rows[src.index] ?: emptyList()
             "sub" -> app.repo.mcq(src.book).subQuestions(src.index, src.sub)
             // the app's own MCQs or the past-paper questions (ids "y") of a subsection / section, apart
-            "subapp", "subpyq" -> app.repo.mcq(src.book).subQuestions(src.index, src.sub).filter { com.appsc.prep.ui.components.isPyq(it) == (src.kind == "subpyq") }
-            "rowapp", "rowpyq" -> (app.repo.mcq(src.book).rows[src.index] ?: emptyList()).filter { com.appsc.prep.ui.components.isPyq(it) == (src.kind == "rowpyq") }
+            "subapp", "subpyq" -> app.repo.mcq(src.book).subQuestions(src.index, src.sub).filter { com.appsc.prep.ui.components.isPyq(it) == (baseKind == "subpyq") }
+            "rowapp", "rowpyq" -> (app.repo.mcq(src.book).rows[src.index] ?: emptyList()).filter { com.appsc.prep.ui.components.isPyq(it) == (baseKind == "rowpyq") }
             "unit" -> app.repo.mcq(src.book).units[src.index] ?: emptyList()
             "due" -> duePool(app, src.index)
             // the MCQs of the notes pages marked read, in book order
@@ -106,7 +108,7 @@ fun rememberPool(src: QuizSource): List<Question>? {
             // Group 2: an official syllabus leaf's MCQs (all / PYQs / Group 2 PYQs), across every section that has them
             "leaf", "leafpyq", "leafg2" -> app.repo.syllabus?.leaves?.getOrNull(src.index)?.let { l ->
                 app.repo.index.flatMap { b -> app.repo.mcqWhere(b.id) { it.leaf == l.code } }
-                    .filter { q -> src.kind == "leaf" || (com.appsc.prep.ui.components.isPyq(q) && (src.kind == "leafpyq" || q.tier == "g2")) }
+                    .filter { q -> baseKind == "leaf" || (com.appsc.prep.ui.components.isPyq(q) && (baseKind == "leafpyq" || q.tier == "g2")) }
             } ?: emptyList()
             // Group 2: a full official paper, in the paper's order
             "paper" -> app.repo.syllabus?.papers?.getOrNull(src.index)?.let { questions(app, it.ids) } ?: emptyList()
@@ -125,9 +127,11 @@ fun rememberPool(src: QuizSource): List<Question>? {
                 val share = if (app.repo.plan.spread) spreadIds(app, day.n) else null
                 (share?.let { questions(app, it) }
                     ?: day.rows.flatMap { r -> app.repo.mcq(r.book).rows[r.row] ?: emptyList() }.filter { seen.add(it.id) })
-                    .filter { src.kind == "day" || com.appsc.prep.ui.components.isPyq(it) == (src.kind == "daypyq") }
+                    .filter { baseKind == "day" || com.appsc.prep.ui.components.isPyq(it) == (baseKind == "daypyq") }
             }
         }
+        value = if (fSrc == "all" && fPat == null) all
+        else com.appsc.prep.data.McqPattern.filter(all, fSrc, fPat) { com.appsc.prep.ui.components.isPyq(it) }
     }
     return pool
 }
@@ -411,6 +415,7 @@ internal fun QuizRound(
                                 q.kind == 'u' -> Tag("No key", C.MedSoft, C.Med)
                             }
                             if (q.source.isNotBlank()) Tag(q.source)
+                            if (q.kind != 'f') Tag("Pattern · " + com.appsc.prep.data.McqPattern.of(q).label, C.ExamBg, C.ExamInk)
                             for (tg in q.tags) when (tg) {
                                 "outdated" -> Tag("⚠ Outdated", C.HighSoft, C.High)
                                 "added" -> Tag("Option added", C.AccentSoft, C.Accent)
@@ -418,7 +423,7 @@ internal fun QuizRound(
                                 "updated" -> Tag("Updated to latest", C.GreenSoft, C.Green)
                                 "repaired" -> Tag("Repaired from the paper", C.AccentSoft, C.Accent)
                                 "optgen" -> Tag("Options written by the app", C.MedSoft, C.Med)
-                                else -> if (tg.startsWith("pattern:")) Tag("APPSC pattern · " + tg.substringAfter(':'), C.ExamBg, C.ExamInk)
+                                else -> {}
                             }
                             if (q.id in edits) Tag("Corrected by you", C.GreenSoft, C.Green)
                         }
@@ -1071,14 +1076,15 @@ private fun ReviewList(
                         }
                         if (q.appsc) Tag("APPSC", C.ExamBg, C.ExamInk)
                         if (q.source.isNotBlank()) Tag(q.source)
-                        for (tg in q.tags) when (tg) {
+                        if (q.kind != 'f') Tag("Pattern · " + com.appsc.prep.data.McqPattern.of(q).label, C.ExamBg, C.ExamInk)
+                            for (tg in q.tags) when (tg) {
                             "outdated" -> Tag("⚠ Outdated", C.HighSoft, C.High)
                             "added" -> Tag("Option added", C.AccentSoft, C.Accent)
                             "disputed" -> Tag("Disputed", C.MedSoft, C.Med)
                                 "updated" -> Tag("Updated to latest", C.GreenSoft, C.Green)
                                 "repaired" -> Tag("Repaired from the paper", C.AccentSoft, C.Accent)
                                 "optgen" -> Tag("Options written by the app", C.MedSoft, C.Med)
-                                else -> if (tg.startsWith("pattern:")) Tag("APPSC pattern · " + tg.substringAfter(':'), C.ExamBg, C.ExamInk)
+                                else -> {}
                         }
                     }
                     Spacer(Modifier.height(8.dp))

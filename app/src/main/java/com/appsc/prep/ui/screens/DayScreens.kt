@@ -523,22 +523,14 @@ private fun DayPracticeCard(day: PlanDay, nav: Nav) {
     // the day's questions, to count what is left to try and what was got wrong
     val pool = rememberPool(QuizSource("day", 0, day.n))
     val ids = pool?.map { it.id }
-    val sets = pool?.let { practiceSets(it, app.store.answers, app.store.seen) }
-    val stats = ids?.let { app.store.quizStats(it) }
     SectionHeader("MCQ practice")
-    PracticeCard(
-        title = "Today's MCQs",
-        subtitle = if (share != null) "${ids?.size ?: total} questions: today's even share (any left from earlier topics, then today's)"
-        else "${ids?.size ?: total} questions on today's sections",
-        attempted = stats?.let { Triple(it.first, it.second, ids.size) },
-        onStart = { nav.quiz("day", 0, day.n) },
-        sets = sets,
-        onSet = { mode -> nav.quiz("day", 0, day.n, mode) },
-    )
-    // the same, the app's own MCQs and the past-paper questions apart (with where the PYQs were asked)
+    // one card: all of today's MCQs, or only the app's / the PYQs, of any one paper pattern
     if (pool != null) {
-        Spacer(Modifier.height(10.dp))
-        com.appsc.prep.ui.components.SplitPracticeCards(pool, "Today's", "today's sections", "day") { k, mode ->
+        com.appsc.prep.ui.components.SplitPracticeCards(
+            pool, "Today's", "today's sections", "day",
+            allSubtitle = if (share != null) "${ids?.size ?: total} questions: today's even share (any left from earlier topics, then today's)"
+            else "${ids?.size ?: total} questions on today's sections",
+        ) { k, mode ->
             nav.quiz(k, 0, day.n, mode)
         }
     }

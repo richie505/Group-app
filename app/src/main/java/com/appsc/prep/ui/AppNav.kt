@@ -126,7 +126,8 @@ fun AppNavHost(nav: NavHostController, actions: Nav) {
             val a = it.arguments!!
             val app = com.appsc.prep.ui.components.LocalApp.current
             val src = QuizSource(a.getString("k")!!, a.getInt("b"), a.getInt("i"), a.getInt("s"))
-            val title = when (src.kind) {
+            val (baseKind, fSrc, fPat) = com.appsc.prep.data.McqPattern.splitKind(src.kind)
+            val baseTitle = when (baseKind) {
                 "day" -> "Day ${src.index} MCQs"
                 "dayapp" -> "Day ${src.index}: app MCQs"
                 "daypyq" -> "Day ${src.index}: PYQs"
@@ -141,11 +142,12 @@ fun AppNavHost(nav: NavHostController, actions: Nav) {
                 "session" -> "Session ${src.index}"
                 "read" -> "From the notes you've read"
                 "leaf", "leafpyq", "leafg2" -> app.repo.syllabus?.leaves?.getOrNull(src.index)?.let { l ->
-                    "${l.code}" + when (src.kind) { "leafpyq" -> " · PYQs"; "leafg2" -> " · Group 2 PYQs"; else -> " · MCQs" }
+                    "${l.code}" + when (baseKind) { "leafpyq" -> " · PYQs"; "leafg2" -> " · Group 2 PYQs"; else -> " · MCQs" }
                 } ?: "Syllabus MCQs"
                 "paper" -> app.repo.syllabus?.papers?.getOrNull(src.index)?.name ?: "Official paper"
                 else -> "MCQ Practice"
             }
+            val title = baseTitle + when (fSrc) { "app" -> " · app MCQs"; "pyq" -> " · PYQs"; else -> "" } + (fPat?.let { " · ${it.label}" } ?: "")
             QuizScreen(src, a.getString("m")!!, title, actions)
         }
         composable(

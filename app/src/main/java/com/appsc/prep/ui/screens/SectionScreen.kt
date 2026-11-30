@@ -264,21 +264,9 @@ fun SectionScreen(bookId: Int, rowIndex: Int, nav: Nav, day: Int = 0) {
             if ((info?.questionCount ?: 0) > 0) {
                 item {
                     SectionHeader("Practice after reading")
-                    val ids = mcq?.rows?.get(rowIndex)?.map { it.id }
-                    val stats = ids?.let { app.store.quizStats(it) }
-                    PracticeCard(
-                        title = "All section MCQs",
-                        subtitle = "${info!!.questionCount} questions · all in one go",
-                        attempted = stats?.let { Triple(it.first, it.second, ids.size) },
-                        onStart = { nav.quiz("row", bookId, rowIndex) },
-                        onWrong = { nav.quiz("row", bookId, rowIndex, "wrong") },
-                        sets = mcq?.rows?.get(rowIndex)?.let { practiceSets(it, app.store.answers, app.store.seen) },
-                        onSet = { mode -> nav.quiz("row", bookId, rowIndex, mode) },
-                    )
-                    // the same, the app's own MCQs and the past-paper questions apart
+                    // one card: all of the section's MCQs, or only the app's / the PYQs, of any one paper pattern
                     mcq?.rows?.get(rowIndex)?.let { qs ->
-                        Spacer(Modifier.height(10.dp))
-                        com.appsc.prep.ui.components.SplitPracticeCards(qs, "Section", info.title, "row") { k, mode ->
+                        com.appsc.prep.ui.components.SplitPracticeCards(qs, "Section", info!!.title, "row") { k, mode ->
                             nav.quiz(k, bookId, rowIndex, mode)
                         }
                     }

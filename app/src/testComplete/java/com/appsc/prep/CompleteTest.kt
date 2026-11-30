@@ -562,8 +562,12 @@ class CompleteTest {
         val pyqs = m.subQuestions(r, sx).count { it.id.startsWith("y") }
         rule.setContent { PrepTheme { CompositionLocalProvider(LocalApp provides app) { ReaderScreen(4, r, sx, nav) } } }
         rule.waitForIdle()
-        rule.onNode(androidx.compose.ui.test.hasScrollAction()).performScrollToNode(hasText("This subsection's PYQs"))
-        rule.onNodeWithText("This subsection's app MCQs").assertExists()
+        // one card, filtered by source: All / App MCQs / PYQs
+        rule.onNode(androidx.compose.ui.test.hasScrollAction()).performScrollToNode(hasText("This subsection's MCQs"))
+        rule.onNodeWithText("App MCQs").assertExists()
+        rule.onNodeWithText("PYQs").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("This subsection's PYQs").assertExists()
         rule.onNodeWithText("$pyqs PYQs", substring = true).assertExists()
         rule.onRoot().captureRoboImage("screenshots/complete/17_subsection_app_mcqs_and_pyqs.png")
     }
@@ -612,7 +616,9 @@ class CompleteTest {
         runBlocking { day.rows.forEach { app.repo.mcq(it.book); app.repo.book(it.book) } }
         rule.setContent { PrepTheme { CompositionLocalProvider(LocalApp provides app) { com.appsc.prep.ui.screens.DayScreen(day.n, nav) } } }
         rule.waitForIdle()
-        rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Today's PYQs"))
+        rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Today's MCQs"))
+        rule.waitForIdle()
+        rule.onNodeWithText("App MCQs").performClick()
         rule.waitForIdle()
         rule.onNodeWithText("Today's app MCQs").assertExists()
         rule.onRoot().captureRoboImage("screenshots/complete/18_day_app_mcqs_and_pyqs.png")
