@@ -333,6 +333,14 @@ class Group2Test {
         assertTrue("None / Neither is a real key ($noneKey of $noneHave)", noneKey > 0.15 * noneHave)
     }
 
+    /** Statements, pairs and match lists sit on their own lines, never run together in one paragraph. */
+    @Test fun statementsOnTheirOwnLines() = runBlocking {
+        val inline = Regex("""(?:^|[\s:])1[.)]\s.+?\s2[.)]\s""", RegexOption.DOT_MATCHES_ALL)
+        val bad = (1..6).flatMap { b -> repo.mcq(b).rows.values.flatten() }
+            .filter { !it.stem.trim().contains('\n') && inline.containsMatchIn(it.stem) }
+        assertTrue("inline statements: ${bad.take(5).map { it.id }}", bad.isEmpty())
+    }
+
     /** "Stuck?": one tap shows the answer and its worked trick; like "From the notes", the pick then counts as a normal answer. */
     @Test fun stuckShowsAnswerAndTrick() {
         assertTrue(repo.solved.size >= 600)
