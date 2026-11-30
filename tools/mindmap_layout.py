@@ -128,6 +128,12 @@ def build(outline):
     return [{"elements": e} for e in pages]
 
 
+
+def cover(subject):
+    """A syllabus subject's first page: the subject -> its units -> their syllabus topics."""
+    branches = [{"t": f"{u['code']} {u['title']}"[:42], "facts": [ph["text"][:118] for ph in u["phrases"]][:9]} for u in subject["units"]]
+    return mind_map(subject["title"], branches, f"APPSC Group 2 · {subject['stage']} · {subject['paper']} · {subject['marks']} marks")
+
 if __name__ == "__main__":
     o = json.load(open(sys.argv[1]))
     json.dump(build(o), open(sys.argv[2], "w"), ensure_ascii=False)
