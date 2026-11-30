@@ -105,7 +105,8 @@ def check(j, quiet=False):
         print(j, "bad json:", e)
         return False
     if out is None:
-        print(j, "missing output")
+        if not quiet:
+            print(j, "missing output")
         return False
     pages = facts = 0
     for u in want:
@@ -159,6 +160,11 @@ def outlines():
     return {k: [o for _, o in sorted(v, key=lambda x: x[0])] for k, v in got.items()}
 
 
+def short(t, n):
+    """t cut at a word boundary to at most n characters."""
+    return t if len(t) <= n else t[:n].rsplit(" ", 1)[0].rstrip(",;:-–") + " ..."
+
+
 def scenes():
     sys.path.insert(0, os.path.dirname(__file__))
     from mindmap_layout import mind_map, cover
@@ -181,7 +187,7 @@ def scenes():
                         t = ix["books"][b - 1]["rows"][r]["title"]
                         if t not in titles:
                             titles.append(t)
-                branches.append({"t": ph["text"][:80], "facts": titles[:9]})
+                branches.append({"t": short(ph["text"], 75), "facts": titles[:9]})
             for k in range(0, len(branches), 7):
                 plan.append(([s["title"], u["title"]], mind_map(u["title"], branches[k:k + 7], f"{s['stage']} · {s['title']} · syllabus unit {u['code']}")))
             for ph in u["phrases"]:

@@ -131,7 +131,7 @@ def build(outline):
 
 def cover(subject):
     """A syllabus subject's first page: the subject -> its units -> their syllabus topics."""
-    branches = [{"t": f"{u['code']} {u['title']}"[:42], "facts": [ph["text"][:118] for ph in u["phrases"]][:9]} for u in subject["units"]]
+    branches = [{"t": f"{u['code']} {u['title']}"[:42], "facts": [ph["text"] if len(ph["text"]) <= 118 else ph["text"][:118].rsplit(" ", 1)[0] + " ..." for ph in u["phrases"]][:9]} for u in subject["units"]]
     return mind_map(subject["title"], branches, f"APPSC Group 2 · {subject['stage']} · {subject['paper']} · {subject['marks']} marks")
 
 if __name__ == "__main__":
