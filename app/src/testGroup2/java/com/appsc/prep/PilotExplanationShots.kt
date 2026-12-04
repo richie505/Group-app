@@ -59,6 +59,6 @@ class PilotExplanationShots {
     @Test fun statements() = pilot("1_statements_ndc", 3, 43, 5, "y8825d17315f")
     @Test fun matching() = pilot("2_matching_devarashtra", 1, 10, 1, "y9b28bfc044d")
     @Test fun chronology() = pilot("3_chronology_franchise", 2, 140, 0, "y1b03f324d09")
-    @Test fun currentAffairs() = pilot("4_current_quad", 6, 6, 57, "ydbe1f0775ad")
+    @Test fun currentAffairs() = pilot("4_current_quad", 6, 6, 4, "ydbe1f0775ad")
     @Test fun assertionReason() = pilot("5_ar_diamond", 5, 18, 1, "y90dbcb1b455")
 }
