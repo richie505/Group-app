@@ -306,6 +306,26 @@ class Group2Test {
             }
         }
         assertTrue("the Gaddis match PYQ", gaddis)
+        assertEquals("Only 1 and 2", S.romans("Only I and II"))
+        assertEquals("Statements 2 and 4 are correct", S.romans("Statements II and IV are correct"))
+        assertEquals("1, 2 and 3", S.romans("I, II and III"))
+        assertEquals("Both 1 and 2", S.romans("Both (i) and (ii)"))
+        assertEquals("I think Charles V and Akbar", S.romans("I think Charles V and Akbar"))
+        assertEquals("Pulakesin the Second and World War 2", S.romans("Pulakesin II and World War II"))
+    }
+
+    /** What the voice is given, for a look: data/speech_samples.txt. */
+    @Test fun speechSamples() = runBlocking {
+        val S = com.appsc.prep.data.McqSpeech
+        val out = StringBuilder()
+        var n = 0
+        for (b in 1..6) for (q in repo.parseMcqTree(b).rows.values.flatten()) {
+            n++
+            if (n % 1900 != 0 && !("Gaddis" in q.stem && "Jarawas" in q.stem)) continue
+            out.append("== ").append(q.id).append("\n")
+            S.parts(q, 1, 228, withOptions = false).forEach { out.append("  ").append(it).append("\n") }
+        }
+        java.io.File("build/speech_samples.txt").writeText(out.toString())
     }
 
     /** Review all with the listen card. */
