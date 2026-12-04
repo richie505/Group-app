@@ -277,7 +277,7 @@
 | **MAPS** | Army's **first fully solar-powered UAV** – NewSpace Research (Bengaluru) |
 | **Nagastra-2** | Loitering munition – Solar Defence and Aerospace, **Nagpur** |
 | Vayu Baan | IAF's first helicopter-launched drone system |
-| **FWD 200B** | India's first indigenous **bomber UAV** ; payload 100 kg |
+| **FWD 200B** | India's first indigenous **bomber UAV**; payload 100 kg |
 | Kaal Bhairav | Flying Wedge AI combat aircraft – to be built in **Portugal** |
 | **Bhairav** | Army's drone-centric combat force |
 | Baaz Battalions | Army drone units for ISR |
@@ -519,7 +519,7 @@
 | Fact | Key detail |
 | Launched | **April 2015**; by **DST + MeitY**; implemented by **C-DAC, Pune** and **IISc, Bengaluru** |
 | Status (Sep 2026) | **40 supercomputers**, 68 petaFLOPS |
-| **PARAM 8000** | C-DAC, **1991** – India's first |
+| **PARAM 8000** | C-DAC, **1991** – 1 gigaflop |
 | **PARAM Rudra** | 3.1 petaflop indigenous supercomputer at **IIT Madras** (8 Jan 2026); indigenous **Rudra** servers |
 | PARAM Pragya | AI supercomputer of IIT Delhi, **Sonipat** (Aug 2026) |
 | PARAM Shavak | "Supercomputing-in-a-box" |
@@ -556,7 +556,7 @@
 | Outcome | **New Delhi Declaration on AI Impact** – India + **88** countries/organisations at adoption (92 by mid-2026) |
 | **MANAV Vision** | Announced by PM Modi – human-centric AI governance |
 | Challenges | AI for ALL, AI by HER, **YUVAi** (ages 13–21) |
-> Sutras are People, Planet, Progress – not "Planning" or "Prosperity". The Charter for the Democratic Diffusion of AI is voluntary and non-binding.
+> Sutras are People, Planet, Progress – not "Planning". The Charter for the Democratic Diffusion of AI is voluntary and non-binding.
 ## Missions and events
 | Fact | Key detail |
 | **IndiaAI Mission** | **7 March 2024**; **₹10,371.92 crore**; 5 years; **MeitY**; 38,000+ GPUs |
@@ -566,15 +566,15 @@
 | **ESTIC 2026** | Bharat Mandapam, 27–29 Oct; inaugurated by the PM |
 | Cybertech Asia 2027 | First in India – **Mumbai**, 17–18 March 2027 |
 | AI in curriculum | From **Class 3**, academic year 2026-27 |
-| Bletchley Declaration | Global declaration on cooperation for AI safety |
+| Bletchley Declaration | Declaration to boost global cooperation on artificial intelligence |
 ## AI platforms – who launched what
 | Platform | By | What it does |
 | **BharatGen** | **IIT Bombay** (DST-supported) | Sovereign multilingual LLM; **Param-2** covers all **22** scheduled languages |
-| **BHASHINI** (July 2022) | **MeitY** | BHASHa INterface for India – language translation |
+| **BHASHINI** (July 2022) | **MeitY** | BHASHa INterface for India – AI language platform |
 | **SAHI** | Health Ministry (J.P. Nadda), 17 Feb 2026 | Strategy for AI in Healthcare for India |
 | **BODH** | IIT Kanpur + National Health Authority | Benchmarking platform for health AI |
 | **SabhaSaar** | Ministry of Panchayati Raj | AI minutes of **Gram Sabha** meetings |
-| **AIKosh** | IndiaAI | National repository of datasets and AI models |
+| **AIKosh** | – | National repository of datasets and AI models |
 | VoicERA | MeitY (Bhashini division) | Open-source voice AI stack |
 | Adi Vaani | – | AI for **tribal languages** |
 | **'Sanskriti'** | **Ministry of Culture** | AI search across ~65 culture portals |
@@ -592,7 +592,7 @@
 | **LLM** | Large Language Model – search, health care, software development, translation |
 | GPT | Generative Pre-trained Transformer; **ChatGPT** – OpenAI, 30 Nov 2022 |
 | Vibe coding | Describing software in natural language; AI writes most of the code |
-| Agentic AI | AI agents acting on their own (Moltbook is a platform only for AI agents) |
+| Agentic AI | Moltbook – a platform exclusively for AI agents |
 | Zero-day vulnerability | Flaw unknown to developers, no patch yet |
 | Neuro-symbolic AI | Neural networks + rule-based reasoning |
 
@@ -622,7 +622,7 @@
 | Cyber Kushti 2026 | NIELIT, 15 Aug 2026 |
 | Fortytwo Labs (Pune) | **Ci2** – India's first cryptographic algorithm with C-SAFE recognition |
 | NM-ICPS | National Mission on Interdisciplinary Cyber-Physical Systems – **DST**; 25 hubs |
-| TiHAN, IIT Hyderabad | India's first testbed for autonomous navigation |
+| TiHAN, IIT Hyderabad | India's first proving ground for autonomous navigation |
 | Additive manufacturing | = **3D printing**; national strategy by MeitY (Feb 2022) |
 ## Digital firsts and "who launched it"
 | Item | Key detail |
@@ -708,7 +708,7 @@
 | Cubes given to | Ukraine (2024), Maldives (July 2025), Sri Lanka (Dec 2025), **Kyrgyzstan** (April 2026) |
 | **2nd AIIMS Oncology Conclave 2025** | **AIIMS Jhajjar** (National Cancer Institute) |
 | Next Generation Sequencing facility | **Hyderabad** |
-| **ADR-PvPI 2.0** app | Drug side-effect reporting – Indian Pharmacopoeia Commission (21 Sep 2026) |
+| **ADR-PvPI 2.0** app | Pharmacovigilance app – Indian Pharmacopoeia Commission (21 Sep 2026) |
 | **NPPA** | Capped trade margins at **30%** for **137** anti-cancer medicines (from 9 Nov 2026); NPPA set up 1997 |
 | CDSCO | Drug regulator, headed by the **DCGI** |
 | BPaL patent | Indian Patent Office rejected the TB Alliance application (6 Nov 2026) |
@@ -720,7 +720,7 @@
 ### Diseases and Public Health
 ## Diseases in news
 | Disease | Cause / carrier | News |
-| **Nipah** | Virus; **fruit bats** (flying fox) | Case at **Kozhikode, Kerala**, June 2026; first Kerala outbreak 2018 |
+| **Nipah** | Virus; **Indian flying fox bat** | Case at **Kozhikode, Kerala**, June 2026; first Kerala outbreak 2018 |
 | **Ebola** | Virus; named after the **Ebola River (DR Congo)** | Outbreak in DR Congo and Uganda; WHO declared a **PHEIC** (May 2026); Andhra Pradesh stepped up precautions |
 | **PAM** ("brain-eating amoeba") | ***Naegleria fowleri*** | Cases in Kozhikode; enters through the **nose**, not by drinking |
 | Shamonda virus | Livestock virus | **France** – first human case (Oct 2026) |
@@ -790,7 +790,6 @@
 | **Indian Brain Atlas (IBA 100)** | **IIIT Hyderabad** |
 | **DHARANI** – first 3D high-resolution **foetal brain** images in the world | **IIT Madras** (Sudha Gopalakrishnan Brain Centre) |
 | ANCHOR – 3D brainstem atlas | IIT Madras |
-| **ARTSENS** | IIT Madras – non-invasive device for artery (vascular) health |
 | **'Kadam'** prosthetic knee; **'Arise'** standing wheelchair | **IIT Madras** |
 | **HemoQR** – smartphone haemoglobin test | IIT Kharagpur |
 | Low-cost anaemia / sickle cell device | IIT Bombay |
@@ -831,7 +830,7 @@
 | **First geothermal wells** | **Puga Valley, Ladakh** (July 2026) – ONGC Energy Centre |
 | First indigenous Iron–Air battery pilot | **NTPC Simhadri, Visakhapatnam** |
 | Helium | Atomic number **2**; noble gas; used in MRI magnets and quantum computers |
-| Sodium-ion battery | Cheaper, safer alternative to lithium-ion; Li-ion anode = **graphite** |
+| Sodium-ion battery | Lower thermal-runaway risk than lithium-ion; Li-ion anode = **graphite** |
 | **Rare-earth elements** | **17** = 15 lanthanides + scandium + yttrium; used in magnets and flat-screen phosphors; **China** leads; India's reserves 6.9 million tonnes |
 | EV types | BEV – battery only; HEV – hybrid; FCEV – fuel cell (hydrogen) |
 ## Weather and earth science
@@ -891,7 +890,7 @@
 - SKOCH Gold: DRDO's **D4 Counter-Drone System** and Dharashakti EW system.
 
 ### MOVE 54: Important days from defence and health
-- **Navy Day** 4 December; **Army Day** 15 January; **Coast Guard Day** 1 February; Air Force Day 8 October.
+- **Navy Day** 4 December; **Army Day** 15 January; **Coast Guard Day** 1 February.
 - **National Space Day** 23 August; **World TB Day** 24 March; World Stroke Day 29 October; World Schizophrenia Day 24 May.
 
 ### MOVE 60: Defence and science chiefs
