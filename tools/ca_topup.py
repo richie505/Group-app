@@ -1,0 +1,211 @@
+#!/usr/bin/env python3
+"""Group 2 Current Affairs top-up: the news since the app's notes stop, verified, placed on the topic pages, with MCQs.
+Runbook: docs/catopup.md.
+
+    python3 tools/ca_topup.py start [YYYY-MM-DD]   new round from the day after `covered_to` to the given day (default today):
+                                                    data/catopup/<round>/ with the three helper briefs for its dates
+    python3 tools/ca_topup.py placejobs <round>     after research + verification: pa..pg_in.md (verified items + current pages)
+    python3 tools/ca_topup.py check <round> <job>   validates new_<job>.out.jsonl
+    python3 tools/ca_topup.py apply <round>         adds the news and MCQs to book6 / mcq6 / index / notelinks, moves `covered_to`
+
+State: data/catopup/state.json {"covered_to": "2026-12-04", "rounds": [...]}.
+"""
+import datetime, glob, hashlib, json, os, re, sys
+sys.path.insert(0, os.path.dirname(__file__))
+import cag2
+from notecov import md
+
+G = os.environ.get("G2_ASSETS", "app/src/group2/assets")
+D = "data/catopup"
+STATE = f"{D}/state.json"
+HEADS = ["international", "national", "ap"]
+GROUPS = {"pa": [6, 12, 18], "pb": [24, 28, 35], "pc": [42, 48], "pd": [54, 60], "pe": [67, 73, 79, 86], "pf": [96, 103], "pg": [109, 115]}
+J = lambda p: json.load(open(p))
+W = lambda p, d: open(p, "w").write(json.dumps(d, ensure_ascii=False, separators=(",", ":")))
+
+
+def nice(d):
+    return f"{d.day} {d.strftime('%b %Y')}"
+
+
+def span(rnd):
+    a, b = (datetime.date.fromisoformat(x) for x in rnd.split("_"))
+    return a, b, (f"{a.day} {a.strftime('%b')} - {nice(b)}" if a.year == b.year else f"{nice(a)} - {nice(b)}")
+
+
+def start():
+    st = J(STATE)
+    a = datetime.date.fromisoformat(st["covered_to"]) + datetime.timedelta(days=1)
+    b = datetime.date.fromisoformat(sys.argv[2]) if len(sys.argv) > 2 else datetime.date.today()
+    if b < a:
+        raise SystemExit(f"nothing to add: the notes already cover up to {st['covered_to']}")
+    rnd = f"{a}_{b}"
+    os.makedirs(f"{D}/{rnd}", exist_ok=True)
+    _, _, label = span(rnd)
+    for name in ("news", "verify", "place"):
+        t = open(f"docs/catopup-{name}-helper.md").read()
+        t = t.replace("{FROM}", nice(a)).replace("{TO}", nice(b)).replace("{SPAN}", label).replace("{ROUND}", rnd)
+        open(f"{D}/{rnd}/{name}-helper.md", "w").write(t)
+    print(f"round {rnd} ({label}): briefs in {D}/{rnd}/")
+    print("next: 3 research helpers (international, national, ap) -> 3 verify helpers -> placejobs -> 7 place helpers -> apply")
+
+
+def items(rnd):
+    out = []
+    for h in HEADS:
+        for f in sorted(glob.glob(f"{D}/{rnd}/news_{h}*.verified.jsonl")):
+            out += [json.loads(l) for l in open(f) if l.strip()]
+    return out
+
+
+def book_rows():
+    bk = J(f"{G}/book6.json")
+    return bk, [r for u in bk["units"] for r in u["rows"]]
+
+
+def placejobs(rnd):
+    its = items(rnd)
+    _, rows = book_rows()
+    for j, rs in GROUPS.items():
+        mine = [o for o in its if int(o["row"]) in rs]
+        out = [f"# News placement job {j}: sections {rs}", "", "## Verified news items", ""]
+        for n, o in enumerate(mine):
+            out.append(f"[{n}] section {o['row']} | {o.get('date', '')} | {o.get('topic', '')} | {o['title']}")
+            out += [f"    - {x}" for x in o["facts"]]
+        for r in rs:
+            out += ["", f"## Section {r}: current pages", ""]
+            for s in rows[r]["secs"]:
+                out += [f"### {s['t']}", md(s["b"]), ""]
+        open(f"{D}/{rnd}/{j}_in.md", "w").write("\n".join(out) + "\n")
+        json.dump(len(mine), open(f"{D}/{rnd}/{j}.n.json", "w"))
+        print(j, len(mine), "items")
+
+
+def read(rnd, j):
+    n = J(f"{D}/{rnd}/{j}.n.json")
+    _, _, label = span(rnd)
+    errs, seen, lines, pos, keys = [], set(), [], [0, 0, 0, 0], set()
+    p = f"{D}/{rnd}/new_{j}.out.jsonl"
+    if n == 0:
+        return [], []
+    if not os.path.exists(p):
+        return [], ["no output"]
+    for ln, line in enumerate(open(p), 1):
+        if not line.strip():
+            continue
+        try:
+            o = json.loads(line)
+        except Exception:
+            errs.append(f"line {ln}: bad json"); continue
+        if "skip" in o:
+            seen.update(o["skip"] if isinstance(o["skip"], list) else [o["skip"]])
+            if not o.get("why"):
+                errs.append(f"line {ln}: skip without why")
+            continue
+        if int(o.get("row", -1)) not in GROUPS[j]:
+            errs.append(f"line {ln}: row {o.get('row')} not in job"); continue
+        if not o.get("sub") or len(o["sub"]) > 60:
+            errs.append(f"line {ln}: sub title missing or > 60 chars")
+        if re.search(r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* 20\d\d|^Latest", o.get("sub", "")):
+            errs.append(f"line {ln}: a page is named by its topic, not by a date")
+        if (o["row"], o["sub"]) in keys:
+            errs.append(f"line {ln}: second line for the same page")
+        keys.add((o["row"], o["sub"]))
+        seen.update(o.get("items", []))
+        mdt = o.get("md", "")
+        if not mdt.lstrip().startswith(f"## Update: {label}"):
+            errs.append(f"line {ln}: md must start with '## Update: {label}'")
+        if "###" in mdt or re.search(r"(?m)^# ", mdt) or re.search(r"(?m)^\|[\s:|-]+\|\s*$", mdt):
+            errs.append(f"line {ln}: md has # / ### lines or a table separator row")
+        if len(o.get("mcqs", [])) < len(o.get("items", [])) or not o.get("items"):
+            errs.append(f"line {ln}: no items, or fewer MCQs than items")
+        for q in o.get("mcqs", []):
+            ok = isinstance(q.get("o"), list) and len(q["o"]) == 4 and len({x.strip().lower() for x in q["o"]}) == 4
+            if not ok or q.get("a") not in (0, 1, 2, 3) or not q.get("s") or not q.get("x"):
+                errs.append(f"line {ln}: MCQ needs s, 4 distinct options, a 0-3 and x: {str(q.get('s'))[:40]}")
+            elif any(re.search(r"all of the above|none of the above", x, re.I) for x in q["o"]):
+                errs.append(f"line {ln}: all/none of the above")
+            else:
+                pos[q["a"]] += 1
+        lines.append(o)
+    miss = [k for k in range(n) if k not in seen]
+    if miss:
+        errs.append(f"items neither placed nor skipped: {miss}")
+    if sum(pos) >= 20 and max(pos) > 0.4 * sum(pos):
+        errs.append(f"answer positions unbalanced {pos}")
+    return lines, errs
+
+
+def check(rnd, j):
+    lines, errs = read(rnd, j)
+    print(j, "ok" if not errs else "FAIL", f"({len(lines)} page lines, {sum(len(o['mcqs']) for o in lines)} MCQs)", *errs[:12], sep="\n  " if errs else " ")
+    return not errs
+
+
+def apply(rnd):
+    st = J(STATE)
+    if rnd in st.get("rounds", []):
+        raise SystemExit(f"{rnd} is already applied")
+    todo = []
+    for j in GROUPS:
+        lines, errs = read(rnd, j)
+        if errs:
+            raise SystemExit(f"{j} does not pass")
+        todo += lines
+    bk, rows = book_rows()
+    m, ix, nl = J(f"{G}/mcq6.json"), J(f"{G}/index.json"), J(f"{G}/notelinks.json")
+    have = {q["id"] for v in m["rows"].values() for q in v}
+    pages = mcqs = newp = 0
+    for o in todo:
+        row = int(o["row"])
+        tmp = f"{D}/.tmp.md"
+        open(tmp, "w").write("### x\n" + o["md"].strip() + "\n")
+        blocks = cag2.parse(tmp)[1][0][1]
+        os.remove(tmp)
+        secs = rows[row]["secs"]
+        k = next((i for i, s in enumerate(secs) if s["t"] == o["sub"]), None)
+        if k is None:
+            secs.append({"t": o["sub"], "badges": [], "b": [], "p": 1, "rk": 1}); k = len(secs) - 1; newp += 1
+        first = len(secs[k]["b"])
+        secs[k]["b"] += blocks
+        pages += 1
+        lf = next((q.get("lf") for q in m["rows"][str(row)] if q.get("lf")), "x")
+        for q in o["mcqs"]:
+            qid = "nd" + hashlib.md5((o["sub"] + q["s"]).encode()).hexdigest()[:10]
+            if qid in have:
+                continue
+            have.add(qid)
+            m["rows"][str(row)].append({"id": qid, "s": q["s"], "o": q["o"], "a": q["a"], "x": q["x"], "rs": "one-liner", "tg": ["pattern:Direct"], "lf": lf})
+            m["subs"][str(row)].append(k)
+            # the notes line that states the answer: the best word match among the lines just added
+            ans = set(re.findall(r"[a-z0-9]+", str(q["o"][q["a"]]).lower()))
+            best, bs = None, 0
+            for bi in range(first, len(secs[k]["b"])):
+                b = secs[k]["b"][bi]
+                cands = [(f"{bi}.{ri}", " ".join("".join(x[0] for x in c) for c in r)) for ri, r in enumerate(b["r"])] if b["k"] == "t" else \
+                    ([] if b["k"] == "h" else [(str(bi), "".join(x[0] for x in b.get("x", [])))])
+                for ref, t in cands:
+                    sc = len(ans & set(re.findall(r"[a-z0-9]+", t.lower())))
+                    if sc > bs:
+                        best, bs = ref, sc
+            if best:
+                nl[qid] = [f"6:{row}:{k}:{best}"]
+            mcqs += 1
+        ir = ix["books"][5]["rows"][row]
+        ir["n"], ir["q"] = len(secs), len(m["rows"][str(row)])
+    W(f"{G}/book6.json", bk); W(f"{G}/mcq6.json", m); W(f"{G}/index.json", ix); W(f"{G}/notelinks.json", nl)
+    b = span(rnd)[1]
+    st["covered_to"] = str(b); st.setdefault("rounds", []).append(rnd)
+    json.dump(st, open(STATE, "w"), indent=1)
+    ed = J(f"{G}/edition.json"); ed["caUpTo"] = nice(b); W(f"{G}/edition.json", ed)
+    total = sum(len(v) for bb in range(1, 7) for v in J(f"{G}/mcq{bb}.json")["rows"].values())
+    print(f"round {rnd}: news added to {pages} pages ({newp} new), {mcqs} MCQs; notes now cover up to {nice(b)}; MCQs in the app: {total}")
+    print("next: place_and_sort.py --sort-only; build_plan_mcq.py; set the MCQ count in Group2Test.kt; version; test; build")
+
+
+if __name__ == "__main__":
+    c = sys.argv[1]
+    if c == "start": start()
+    elif c == "placejobs": placejobs(sys.argv[2])
+    elif c == "check": sys.exit(0 if check(sys.argv[2], sys.argv[3]) else 1)
+    elif c == "apply": apply(sys.argv[2])

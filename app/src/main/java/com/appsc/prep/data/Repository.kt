@@ -262,6 +262,9 @@ class Repository(private val open: (String) -> InputStream) {
     val revision: Boolean by lazy { edition != null && (edition!!["edition"] as? JsonPrimitive)?.content !in setOf("complete", "oneliner", "reader") }
 
     /** APPSC Reader: the full notes for reading only (no MCQs), with simple meanings (simple.json) and markers. */
+    /** Group 2: the day the Current Affairs notes cover up to ("4 Dec 2026"; tools/ca_topup.py moves it), or null. */
+    val caUpTo: String? by lazy { (edition?.get("caUpTo") as? JsonPrimitive)?.content }
+
     val reader: Boolean by lazy { (edition?.get("edition") as? JsonPrimitive)?.content == "reader" }
 
     /** APPSC Complete (the three apps in one) or APPSC One-liners (its MCQs as one-liners): the MCQs tab and due MCQs. */

@@ -1,0 +1,21 @@
+# Current Affairs top-up (Group 2 app): runbook
+
+The notes cover news up to `covered_to` in `data/catopup/state.json`. A round adds everything since then.
+
+1. `python3 tools/ca_topup.py start` (or `start YYYY-MM-DD`) - makes `data/catopup/<round>/` with the three briefs
+   for the round's dates. If it says there is nothing to add, stop.
+2. Research: 3 helpers (web search), one per head - "Read data/catopup/<round>/news-helper.md and follow it. Your
+   head is International | National | Andhra Pradesh; write news_international.jsonl | news_national.jsonl |
+   news_ap.jsonl in that folder."
+3. Verify: 3 helpers - "Read data/catopup/<round>/verify-helper.md ... your job is news_<head>" (split a file
+   of more than 45 items into _a / _b first). Andhra Pradesh items get the same second-source check.
+4. `python3 tools/ca_topup.py placejobs <round>` then one helper per job that has items (pa..pg) with
+   `place-helper.md`; each ends with `ca_topup.py check <round> <job>` printing ok.
+5. `python3 tools/ca_topup.py apply <round>`; `python3 tools/place_and_sort.py --sort-only`;
+   `python3 tools/build_plan_mcq.py app/src/group2/assets`; set the MCQ total it printed in
+   `app/src/testGroup2/java/com/appsc/prep/Group2Test.kt`; bump versionCode / versionName in
+   `app/build.gradle.kts`; run the Group 2 tests; build the release APK into `apks/`; commit and push; send the
+   APK with the count of items added, MCQs added and items dropped as unverified.
+
+Rules: Group 2 exam level only (one-fact headline items); nothing goes in on one source; pages are named by
+topic, never by date; helpers never use the Anthropic API and never run git.

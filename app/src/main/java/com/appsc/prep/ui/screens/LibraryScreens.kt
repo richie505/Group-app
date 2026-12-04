@@ -272,6 +272,13 @@ fun BookScreen(id: Int, nav: Nav) {
             item {
                 Column(Modifier.padding(20.dp)) {
                     Text(b.title, style = TextStyle(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, color = Color.Black))
+                    if (id == 6) app.repo.caUpTo?.let {
+                        Text(
+                            "Covers news up to $it · new items sit under \"Update\" at the end of each topic page",
+                            style = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, color = C.Green, fontWeight = FontWeight.Medium),
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
+                    }
                     Spacer(Modifier.height(10.dp))
                     val done = bookDone(b)
                     Row(verticalAlignment = Alignment.CenterVertically) {
