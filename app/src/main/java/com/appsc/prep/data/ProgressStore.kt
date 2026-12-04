@@ -228,6 +228,15 @@ class ProgressStore(private val prefs: Storage) {
     var speechRate by mutableFloatStateOf(prefs.getFloat(KEY_RATE, 1f))
         private set
 
+    /** A section opens in its short revision notes (true, the default) or its full notes. */
+    var shortNotes by mutableStateOf(prefs.getString(KEY_SHORT_NOTES) != "0")
+        private set
+
+    fun changeShortNotes(on: Boolean) {
+        shortNotes = on
+        prefs.putString(KEY_SHORT_NOTES, if (on) "1" else "0")
+    }
+
     /** Review all read aloud: with the explanation (true) or only the question and its answer. */
     var listenExplain by mutableStateOf(prefs.getString(KEY_LISTEN_EXPLAIN) != "0")
         private set
@@ -801,6 +810,7 @@ class ProgressStore(private val prefs: Storage) {
         const val KEY_MISSED = "missed"
         const val KEY_GAME = "game"
         const val KEY_LISTEN_EXPLAIN = "listen_explain"
+        const val KEY_SHORT_NOTES = "short_notes"
         const val KEY_BADGES = "game_badges"
         const val KEY_IDS = "ids_version"
         const val KEY_ADDED = "added_notes"

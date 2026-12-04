@@ -1,5 +1,12 @@
 package com.appsc.prep.ui.screens
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -81,6 +88,11 @@ fun SectionScreen(bookId: Int, rowIndex: Int, nav: Nav, day: Int = 0) {
         val shown = (0 until core).filter { !row.secs[it].empty }
         val done = shown.count { app.store.isDone(subsectionId(bookId, rowIndex, it)) }
         val firstUnread = shown.firstOrNull { !app.store.isDone(subsectionId(bookId, rowIndex, it)) } ?: shown.firstOrNull() ?: 0
+        // Group 2: the section's short revision notes, shown first; one tap for the full notes (pages)
+        val short by produceState<List<com.appsc.prep.data.Block>?>(null, bookId, rowIndex) {
+            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { app.repo.shortNotes["$bookId:$rowIndex"] }
+        }
+        val shortMode = short != null && app.store.shortNotes
         PageList(Modifier.fillMaxSize()) {
             item {
                 Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
@@ -126,8 +138,29 @@ fun SectionScreen(bookId: Int, rowIndex: Int, nav: Nav, day: Int = 0) {
                         Spacer(Modifier.width(10.dp))
                         Text("$done / ${shown.size} ${LocalApp.current.doneWord}", style = TextStyle(fontSize = 12.sp, color = C.Muted))
                     }
-                    Spacer(Modifier.height(14.dp))
-                    Button(
+                    if (short != null) {
+                        Spacer(Modifier.height(14.dp))
+                        Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min).clip(RoundedCornerShape(10.dp)).border(1.dp, C.Accent, RoundedCornerShape(10.dp))) {
+                            val words = remember(short) {
+                                short!!.sumOf { b ->
+                                    when (b) {
+                                        is com.appsc.prep.data.TextBlock -> b.runs.sumOf { r -> r.text.split(' ').size }
+                                        is com.appsc.prep.data.TableBlock -> (b.rows + listOf(b.head)).sumOf { row -> row.sumOf { c -> c.sumOf { r -> r.text.split(' ').size } } }
+                                    }
+                                }
+                            }
+                            listOf(true to "Short notes · ${(words / 180).coerceAtLeast(1)} min", false to "Full notes · ${shown.size} pages").forEach { (on, label) ->
+                                val sel = app.store.shortNotes == on
+                                Box(
+                                    Modifier.weight(1f).fillMaxHeight().background(if (sel) C.Accent else Color.White)
+                                        .clickable { app.store.changeShortNotes(on) }.padding(vertical = 10.dp, horizontal = 6.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) { Text(label, style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = if (sel) Color.White else C.Accent), maxLines = 1) }
+                            }
+                        }
+                    }
+                    if (!shortMode) Spacer(Modifier.height(14.dp))
+                    if (!shortMode) Button(
                         onClick = { (if (day > 0) nav.dayRead(bookId, rowIndex, firstUnread, day) else nav.read(bookId, rowIndex, firstUnread)) },
                         modifier = Modifier.fillMaxWidth().height(48.dp),
                         shape = RoundedCornerShape(12.dp),
@@ -160,9 +193,33 @@ fun SectionScreen(bookId: Int, rowIndex: Int, nav: Nav, day: Int = 0) {
                     }
                 }
                 HorizontalDivider(color = C.Line)
-                SectionHeader(if (app.repo.reader) "Full notes · ${shown.size} pages" else "Subsections (${shown.size})")
+                if (!shortMode) SectionHeader(if (app.repo.reader) "Full notes · ${shown.size} pages" else "Subsections (${shown.size})")
             }
-            itemsIndexed(row.secs) { i, s ->
+            if (shortMode) {
+                val blocks = short!!
+                items(blocks.size) { k ->
+                    Column(Modifier.padding(horizontal = 20.dp)) { com.appsc.prep.ui.components.BlockView(blocks[k], app.store.textScale) }
+                }
+                item {
+                    Column(Modifier.padding(horizontal = 20.dp, vertical = 18.dp)) {
+                        val allDone = shown.isNotEmpty() && done >= shown.size
+                        Button(
+                            onClick = { shown.forEach { app.store.setDone(subsectionId(bookId, rowIndex, it), !allDone) } },
+                            modifier = Modifier.fillMaxWidth().height(46.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = if (allDone) C.Green else C.Accent),
+                        ) { Text(if (allDone) "✓ Section revised" else "Mark this section revised", style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold)) }
+                        Spacer(Modifier.height(8.dp))
+                        OutlinedButton(
+                            onClick = { app.store.changeShortNotes(false) },
+                            modifier = Modifier.fillMaxWidth().height(46.dp),
+                            shape = RoundedCornerShape(12.dp),
+                        ) { Text("Open the full notes (${shown.size} pages)", style = TextStyle(fontSize = 14.sp, color = C.Accent)) }
+                    }
+                    HorizontalDivider(color = C.Line)
+                }
+            }
+            if (!shortMode) itemsIndexed(row.secs) { i, s ->
                 if (s.empty) return@itemsIndexed
                 Column {
                     val id = subsectionId(bookId, rowIndex, i)

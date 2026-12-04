@@ -579,6 +579,12 @@ class Repository(private val caPackText: () -> String? = { null }, private val o
         return book.rows.values.flatten().filter(keep)
     }
 
+    /** Group 2: each section's short revision notes ("book:row" -> blocks; tools/revnotes.py asset). Empty elsewhere. */
+    val shortNotes: Map<String, List<Block>> by lazy {
+        runCatching { readJson("revnotes.json").jsonObject.mapValues { (_, v) -> v.jsonArray.map { parseBlock(it.jsonObject) } } }
+            .getOrDefault(emptyMap())
+    }
+
     /** Every section MCQ's id by book, and the ids with no official key: read once (book by book), then kept. */
     @Volatile private var idCache: Pair<Map<Int, List<String>>, Set<String>>? = null
     suspend fun mcqIds(): Pair<Map<Int, List<String>>, Set<String>> {

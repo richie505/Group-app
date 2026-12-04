@@ -375,9 +375,69 @@ def pdf(out="data/revnotes/pdf"):
         print(os.path.basename(target), (r.stdout or r.stderr).strip()[-300:])
 
 
+def runs_of(t):
+    """**bold** / *italic* -> the app's runs [[text, flags]] (1 bold, 2 italic)."""
+    out = []
+    for part in re.split(r"(\*\*.+?\*\*|(?<![\w*])\*[^*\n]+?\*(?![\w*]))", str(t)):
+        if not part:
+            continue
+        if part.startswith("**") and part.endswith("**") and len(part) > 4:
+            out.append([part[2:-2], 1])
+        elif part.startswith("*") and part.endswith("*") and len(part) > 2:
+            out.append([part[1:-1], 2])
+        else:
+            out.append([part, 0])
+    return out or [["", 0]]
+
+
+def app_blocks(blocks):
+    """Revision-notes blocks -> the app's note blocks (diagrams as text: a flow line, a timeline table, a list)."""
+    out = []
+    for bl in blocks:
+        if "h" in bl:
+            out.append({"k": "h", "x": runs_of(bl["h"])})
+        elif "ul" in bl:
+            for it in bl["ul"]:
+                if isinstance(it, str):
+                    out.append({"k": "b", "x": runs_of(it)})
+                else:
+                    out.append({"k": "b", "x": runs_of(it.get("t", ""))})
+                    out += [{"k": "s", "x": runs_of(x)} for x in it.get("sub", [])]
+        elif "trap" in bl:
+            out.append({"k": "T", "x": runs_of(bl["trap"])})
+        elif "table" in bl:
+            t = bl["table"]
+            out.append({"k": "t", "h": [runs_of(h) for h in t["head"]], "r": [[runs_of(c) for c in r] for r in t["rows"]]})
+        elif "diagram" in bl:
+            d = bl["diagram"]
+            if d["type"] == "flow":
+                out.append({"k": "a", "x": [[d["title"] + ": ", 1], [" → ".join(d["steps"]), 0]]})
+            elif d["type"] == "timeline":
+                out.append({"k": "t", "h": [[["Date", 1]], [[d["title"], 1]]], "r": [[[[e[0], 1]], runs_of(e[1])] for e in d["events"]]})
+            else:
+                out.append({"k": "b", "x": [[d["title"] + ": ", 1], [d.get("root", ""), 0]]})
+                for br in d.get("branches", []):
+                    out.append({"k": "s", "x": [[br["t"], 1]] + ([[": " + "; ".join(br.get("items", [])), 0]] if br.get("items") else [])})
+    return out
+
+
+def asset():
+    """app/src/group2/assets/revnotes.json: {"b:r": blocks} - the app's short notes for each section."""
+    got = {}
+    for f in glob.glob(f"{D}/*.secs.json"):
+        j = os.path.basename(f)[:-10]
+        if not dense(j) and check(j, quiet=True):
+            got.update(load(j))
+    out = {k: app_blocks(v["blocks"]) for k, v in got.items()}
+    W = lambda p, d: open(p, "w").write(json.dumps(d, ensure_ascii=False, separators=(",", ":")))
+    W(f"{G}/revnotes.json", out)
+    print(len(out), "sections ->", f"{G}/revnotes.json", round(os.path.getsize(f"{G}/revnotes.json") / 1e6, 2), "MB")
+
+
 if __name__ == "__main__":
     c = sys.argv[1]
     if c == "export": export(sys.argv[2], sys.argv[3:] or None)
     elif c == "check": sys.exit(0 if all([check(j) for j in sys.argv[2:]]) else 1)
     elif c == "build": build(sys.argv[2:] or None)
     elif c == "pdf": pdf(*sys.argv[2:])
+    elif c == "asset": asset()

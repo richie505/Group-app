@@ -443,6 +443,19 @@ class Group2Test {
         rule.onRoot().captureRoboImage("screenshots/group2/14_explanation_listen.png")
     }
 
+    /** Short notes: every section the syllabus lists has them, with headings; a section opens in them by default. */
+    @Test fun shortNotesForEverySection() {
+        val notes = repo.shortNotes
+        val listed = repo.syllabus!!.leaves.flatMap { it.rows }.toSet()
+        val missing = listed.filter { (b, r) -> notes["$b:$r"].isNullOrEmpty() }
+        assertTrue("sections without short notes: ${missing.take(5)}", missing.isEmpty())
+        assertTrue(notes.values.all { bs -> bs.any { it is com.appsc.prep.data.TextBlock && it.kind == 'h' } })
+        runBlocking { repo.book(3); repo.mcq(3) }
+        rule.setContent { com.appsc.prep.ui.theme.PrepTheme { androidx.compose.runtime.CompositionLocalProvider(com.appsc.prep.ui.components.LocalApp provides AppState(repo, ProgressStore(PrefsStorage(ctx)), AndroidPlatform(ctx))) { com.appsc.prep.ui.screens.SectionScreen(3, 17, nav) } } }
+        rule.waitUntil(20_000) { rule.onAllNodes(hasText("Short notes", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        rule.onRoot().captureRoboImage("screenshots/group2/15_section_short_notes.png")
+    }
+
     /** A linked notes line reads as a sentence: a table row with its column names, not bare cells under a header row. */
     @Test fun notesLinesReadAsSentences() {
         fun r(t: String) = listOf(com.appsc.prep.data.Run(t, 0))
