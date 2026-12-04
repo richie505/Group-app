@@ -128,6 +128,7 @@ fun TodayScreen(nav: Nav) {
                     app.repo.appName,
                     style = TextStyle(fontSize = 26.sp, fontWeight = FontWeight.Bold, color = C.Ink),
                 )
+                if (!app.repo.reader) com.appsc.prep.ui.components.GameCard(Modifier.padding(top = 12.dp))
                 val log = app.store.dayLog(today)
                 if (!log.empty) {
                     Text(

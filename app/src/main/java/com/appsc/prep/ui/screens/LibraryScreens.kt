@@ -409,6 +409,7 @@ fun ProgressScreen(nav: Nav) {
                     }
                 }
             }
+            if (!app.repo.reader) item(key = "game") { com.appsc.prep.ui.components.GameCard(Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp)) }
             if (!app.repo.reader) item(key = "mcq-left") { McqLeft(nav) }
             if (!app.repo.reader) item { HorizontalDivider(color = C.Line) }
             item {
@@ -467,6 +468,11 @@ fun ProgressScreen(nav: Nav) {
                     Spacer(Modifier.height(8.dp))
                     ProgressLine(d / b.subsectionTotal.coerceAtLeast(1).toFloat(), color = bookColors[(b.id - 1) % 6])
                 }
+            }
+            if (!app.repo.reader) item(key = "trophies") {
+                HorizontalDivider(color = C.Line)
+                SectionHeader("Badges")
+                com.appsc.prep.ui.components.TrophyShelf(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 16.dp))
             }
             item { HorizontalDivider(color = C.Line); BackupCard() }
             if (!app.repo.reader) item { HorizontalDivider(color = C.Line); EditsCard() }

@@ -3,6 +3,7 @@
 package com.appsc.prep.ui.screens
 
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.outlined.Headphones
@@ -76,6 +77,7 @@ import com.appsc.prep.ui.components.McqSearchSheet
 import com.appsc.prep.data.Techniques
 import com.appsc.prep.data.needsPractice
 import com.appsc.prep.ui.components.Loading
+import com.appsc.prep.ui.components.GameFeedback
 import com.appsc.prep.ui.components.PageList
 import com.appsc.prep.ui.components.DictionaryArea
 import com.appsc.prep.ui.components.LocalApp
@@ -318,6 +320,8 @@ fun QuizScreen(src: QuizSource, mode: String, title: String, nav: Nav) {
                     shown = shown,
                     onGoogleExplain = { explaining = true; searching = true },
                 )
+                // the game layer: burst and points for a right answer, banner for a level or badge
+                GameFeedback()
             }
         }
     }
@@ -397,6 +401,7 @@ internal fun QuizRound(
                     modifier = Modifier.weight(1f),
                 )
                 val score = set.indices.count { set[it].scored && picks[it] >= 0 && picks[it] == set[it].answer }
+                com.appsc.prep.ui.components.ComboChip()
                 Text("Score $score", style = TextStyle(fontSize = 13.sp, color = C.Muted))
             }
             Spacer(Modifier.height(6.dp))
@@ -509,10 +514,24 @@ private fun OptionCard(i: Int, text: String, picked: Int, answer: Int, onClick: 
         answered && isPicked -> Triple(C.HighSoft, C.High, C.High)
         else -> Triple(Color.White, C.Line, C.Ink)
     }
+    // answered just now: the wrong pick shakes, the right option pulses (not when an answered MCQ is shown again)
+    val wasAnswered = remember { answered }
+    val shake = remember { androidx.compose.animation.core.Animatable(0f) }
+    val pulse = remember { androidx.compose.animation.core.Animatable(1f) }
+    LaunchedEffect(answered) {
+        if (!answered || wasAnswered) return@LaunchedEffect
+        if (isPicked && !isAnswer && answer >= 0) {
+            for (x in listOf(-10f, 9f, -7f, 5f, -3f, 0f)) shake.animateTo(x, androidx.compose.animation.core.tween(45))
+        } else if (isAnswer) {
+            pulse.animateTo(1.04f, androidx.compose.animation.core.tween(120))
+            pulse.animateTo(1f, androidx.compose.animation.core.tween(160))
+        }
+    }
     Row(
         Modifier
             .padding(vertical = 5.dp)
             .fillMaxWidth()
+            .graphicsLayer { translationX = shake.value * density; scaleX = pulse.value; scaleY = pulse.value }
             .clip(RoundedCornerShape(12.dp))
             .border(1.5.dp, border, RoundedCornerShape(12.dp))
             .background(bg)

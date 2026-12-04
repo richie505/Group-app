@@ -358,6 +358,53 @@ class Group2Test {
         }
     }
 
+    /** The game layer: points, combo, levels and badges from answers; what was done before it counts. */
+    @Test fun gamePointsCombosAndBadges() {
+        val G = com.appsc.prep.data.Game
+        assertEquals(1, G.levelOf(0)); assertEquals(1, G.levelOf(399)); assertEquals(2, G.levelOf(400)); assertEquals(3, G.levelOf(1200))
+        assertEquals("Aspirant", G.rank(1)); assertEquals("Learner", G.rank(6))
+        assertEquals(15, G.points(correct = true, firstTry = true, solvedBefore = false, combo = 1))
+        assertEquals(25, G.points(correct = true, firstTry = true, solvedBefore = false, combo = 40))
+        assertEquals(10, G.points(correct = true, firstTry = false, solvedBefore = false, combo = 1))
+        assertEquals(2, G.points(correct = true, firstTry = true, solvedBefore = true, combo = 5))
+        assertEquals(0, G.points(correct = false, firstTry = true, solvedBefore = false, combo = 0))
+        val mem = object : com.appsc.prep.data.Storage {
+            val sets = HashMap<String, Set<String>>(); val strs = HashMap<String, String>()
+            override fun getStringSet(key: String) = sets[key].orEmpty()
+            override fun getString(key: String) = strs[key]
+            override fun getFloat(key: String, default: Float) = default
+            override fun putStringSet(key: String, value: Set<String>) { sets[key] = value }
+            override fun putString(key: String, value: String) { strs[key] = value }
+            override fun putFloat(key: String, value: Float) {}
+        }
+        // 99 MCQs answered right before the game existed: 990 XP, no badge yet
+        mem.sets["answers"] = (1..99).map { "old$it:1" }.toSet()
+        val store = ProgressStore(mem)
+        assertEquals(990, store.xp); assertTrue(store.badges.isEmpty())
+        store.recordAnswer("q1", true)
+        assertEquals(990 + 15, store.xp); assertEquals(1, store.combo)
+        assertEquals(listOf("a100"), store.lastGain!!.badges.map { it.id })
+        store.recordAnswer("q2", true)
+        assertEquals(990 + 15 + 16, store.xp); assertEquals(2, store.combo)
+        store.recordAnswer("q3", false)
+        assertEquals(0, store.combo); assertEquals(2, store.bestCombo); assertEquals(0, store.lastGain!!.points)
+        store.recordAnswer("q3", true) // right on a retry: no first-try bonus
+        assertEquals(990 + 15 + 16 + 10, store.xp)
+        store.recordAnswer("q1", true) // solved before: revision points only
+        assertEquals(990 + 15 + 16 + 10 + 2, store.xp)
+        for (i in 1..8) store.recordAnswer("r$i", true)
+        assertEquals(10, store.combo); assertTrue("c10" in store.badges)
+        // kept across a restart
+        val again = ProgressStore(mem)
+        assertEquals(store.xp, again.xp); assertEquals(10, again.bestCombo); assertEquals(store.badges, again.badges)
+    }
+
+    @Test fun gameShots() {
+        val store = ProgressStore(PrefsStorage(ctx))
+        for (i in 1..130) store.recordAnswer("g$i", i % 9 != 0)
+        shot("12_game_progress", AppState(repo, store, AndroidPlatform(ctx))) { com.appsc.prep.ui.screens.ProgressScreen(nav) }
+    }
+
     /** A linked notes line reads as a sentence: a table row with its column names, not bare cells under a header row. */
     @Test fun notesLinesReadAsSentences() {
         fun r(t: String) = listOf(com.appsc.prep.data.Run(t, 0))

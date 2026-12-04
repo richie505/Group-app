@@ -335,7 +335,65 @@ class ProgressStore(private val prefs: Storage) {
     fun doneCount(book: Int, row: Int, total: Int): Int =
         (0 until total).count { subsectionId(book, row, it).let { id -> id in done || id in skip } }
 
+    // ---- the game layer ([Game]): points, combo, badges ----
+
+    /** Points so far. Before the game existed: 10 for every MCQ already answered right. */
+    var xp by mutableStateOf(0)
+        private set
+    /** Right answers in a row now, and the longest run so far. */
+    var combo by mutableStateOf(0)
+        private set
+    var bestCombo by mutableStateOf(0)
+        private set
+    /** Ids of the badges unlocked. */
+    var badges by mutableStateOf(emptySet<String>())
+        private set
+    /** The latest answer's reward, for the quiz to show; null until an answer is given in this run of the app. */
+    var lastGain by mutableStateOf<Game.Gain?>(null)
+        private set
+
+    fun gameStats() = Game.Stats(
+        answered = answers.size, right = answers.count { it.value }, pyqs = answers.keys.count { it.startsWith("y") },
+        bestCombo = bestCombo, streak = streak(), level = Game.levelOf(xp), pagesRead = done.size,
+    )
+
+    private fun saveGame() {
+        prefs.putString(KEY_GAME, "$xp|$combo|$bestCombo")
+        prefs.putStringSet(KEY_BADGES, badges)
+    }
+
+    private fun loadGame() {
+        val saved = prefs.getString(KEY_GAME)?.split('|')?.mapNotNull { it.toIntOrNull() }
+        if (saved != null && saved.size == 3) {
+            xp = saved[0]; combo = saved[1]; bestCombo = saved[2]
+            badges = prefs.getStringSet(KEY_BADGES).toSet()
+        } else {
+            // first run with the game: what was already done counts, and its badges come without fanfare
+            xp = answers.count { it.value } * 10
+            badges = gameStats().let { st -> Game.BADGES.filter { it.earned(st) }.map { it.id }.toSet() }
+            saveGame()
+        }
+    }
+
+    init { loadGame() }
+
+    private fun finishReward(correct: Boolean, pts: Int, levelBefore: Int) {
+        val st = gameStats()
+        val fresh = Game.BADGES.filter { it.id !in badges && it.earned(st) }
+        if (fresh.isNotEmpty()) badges = badges + fresh.map { it.id }
+        val level = Game.levelOf(xp)
+        lastGain = Game.Gain((lastGain?.seq ?: 0) + 1, correct, pts, combo, if (level > levelBefore) level else 0, fresh)
+        saveGame()
+    }
+
     fun recordAnswer(questionId: String, correct: Boolean) {
+        val solvedBefore = answers[questionId] == true
+        val firstTry = questionId !in answers && questionId !in seen && questionId !in missed
+        val levelBefore = Game.levelOf(xp)
+        combo = if (correct) combo + 1 else 0
+        if (combo > bestCombo) bestCombo = combo
+        val pts = Game.points(correct, firstTry, solvedBefore, combo)
+        xp += pts
         logToday { it.copy(mcqs = it.mcqs + 1, correct = it.correct + if (correct) 1 else 0) }
         practising?.let { spendToday(it, Spent(mcqs = 1)) }
         answers = answers + (questionId to correct)
@@ -346,6 +404,7 @@ class ProgressStore(private val prefs: Storage) {
             prefs.putStringSet(KEY_MISSED, missed)
         }
         markActive()
+        finishReward(correct, pts, levelBefore)
     }
 
     /** [viewed]: the answer was shown before picking (not an MCQ without a key, which can only be practised). */
@@ -731,6 +790,8 @@ class ProgressStore(private val prefs: Storage) {
         const val KEY_HIST = "mcq_hist"
         const val KEY_NOTES_MODE = "notes_mode"
         const val KEY_MISSED = "missed"
+        const val KEY_GAME = "game"
+        const val KEY_BADGES = "game_badges"
         const val KEY_IDS = "ids_version"
         const val KEY_ADDED = "added_notes"
         const val KEY_EDITS = "mcq_edits"
