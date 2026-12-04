@@ -18,6 +18,7 @@ from notecov import md
 G = os.environ.get("G2_ASSETS", "app/src/group2/assets")
 D = "data/catopup"
 STATE = f"{D}/state.json"
+PACK = f"{D}/ca_update.json"
 HEADS = ["international", "national", "ap"]
 GROUPS = {"pa": [6, 12, 18], "pb": [24, 28, 35], "pc": [42, 48], "pd": [54, 60], "pe": [67, 73, 79, 86], "pf": [96, 103], "pg": [109, 115]}
 J = lambda p: json.load(open(p))
@@ -156,6 +157,7 @@ def apply(rnd):
     m, ix, nl = J(f"{G}/mcq6.json"), J(f"{G}/index.json"), J(f"{G}/notelinks.json")
     have = {q["id"] for v in m["rows"].values() for q in v}
     pages = mcqs = newp = 0
+    adds = []
     for o in todo:
         row = int(o["row"])
         tmp = f"{D}/.tmp.md"
@@ -170,11 +172,13 @@ def apply(rnd):
         secs[k]["b"] += blocks
         pages += 1
         lf = next((q.get("lf") for q in m["rows"][str(row)] if q.get("lf")), "x")
+        new_ids = []
         for q in o["mcqs"]:
             qid = "nd" + hashlib.md5((o["sub"] + q["s"]).encode()).hexdigest()[:10]
             if qid in have:
                 continue
             have.add(qid)
+            new_ids.append(qid)
             m["rows"][str(row)].append({"id": qid, "s": q["s"], "o": q["o"], "a": q["a"], "x": q["x"], "rs": "one-liner", "tg": ["pattern:Direct"], "lf": lf})
             m["subs"][str(row)].append(k)
             # the notes line that states the answer: the best word match among the lines just added
@@ -191,13 +195,19 @@ def apply(rnd):
             if best:
                 nl[qid] = [f"6:{row}:{k}:{best}"]
             mcqs += 1
+        adds.append({"row": row, "sub": o["sub"], "b": blocks, "mcqs": [x for x in m["rows"][str(row)] if x["id"] in new_ids],
+                     "links": {i: nl[i] for i in new_ids if i in nl}})
         ir = ix["books"][5]["rows"][row]
         ir["n"], ir["q"] = len(secs), len(m["rows"][str(row)])
     W(f"{G}/book6.json", bk); W(f"{G}/mcq6.json", m); W(f"{G}/index.json", ix); W(f"{G}/notelinks.json", nl)
     b = span(rnd)[1]
     st["covered_to"] = str(b); st.setdefault("rounds", []).append(rnd)
     json.dump(st, open(STATE, "w"), indent=1)
-    ed = J(f"{G}/edition.json"); ed["caUpTo"] = nice(b); W(f"{G}/edition.json", ed)
+    ed = J(f"{G}/edition.json"); ed["caUpTo"] = nice(b); ed["caIso"] = str(b); W(f"{G}/edition.json", ed)
+    # the pack installed apps download (app/.../platform/CaUpdater.kt): every round so far; an app takes the ones newer than itself
+    pack = J(PACK) if os.path.exists(PACK) else {"rounds": []}
+    pack["rounds"].append({"to": str(b), "label": nice(b), "adds": adds})
+    W(PACK, pack)
     total = sum(len(v) for bb in range(1, 7) for v in J(f"{G}/mcq{bb}.json")["rows"].values())
     print(f"round {rnd}: news added to {pages} pages ({newp} new), {mcqs} MCQs; notes now cover up to {nice(b)}; MCQs in the app: {total}")
     print("next: place_and_sort.py --sort-only; build_plan_mcq.py; set the MCQ count in Group2Test.kt; version; test; build")

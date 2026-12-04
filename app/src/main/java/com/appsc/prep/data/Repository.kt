@@ -18,10 +18,107 @@ import java.io.InputStream
 import java.time.LocalDate
 
 /** Loads the bundled notes and plan from assets ([open] reads one by name). Books are loaded lazily and cached. */
-class Repository(private val open: (String) -> InputStream) {
+class Repository(private val caPackText: () -> String? = { null }, private val open: (String) -> InputStream) {
+
+    // ---- Current Affairs top-up downloaded by the app (tools/ca_topup.py publishes data/catopup/ca_update.json) ----
+
+    /** One page's additions of a top-up round: blocks for the page titled [sub] of book 6's [row], and its MCQs. */
+    private class CaAdd(val row: Int, val sub: String, val blocks: List<JsonObject>, val mcqs: JsonArray, val links: Map<String, List<String>>)
+    private class CaRound(val to: String, val label: String, val adds: List<CaAdd>)
+
+    /**
+     * The rounds of the downloaded pack that are newer than the notes built into this app (edition.json "caIso").
+     * A pack that cannot be read is ignored: the app then shows its built-in notes.
+     */
+    private val caRounds: List<CaRound> by lazy {
+        runCatching {
+            val built = (edition?.get("caIso") as? JsonPrimitive)?.content ?: return@runCatching emptyList()
+            val text = caPackText() ?: return@runCatching emptyList()
+            Json.parseToJsonElement(text).jsonObject["rounds"]!!.jsonArray.map { r ->
+                CaRound(r.str("to"), r.str("label"), r.jsonObject["adds"]!!.jsonArray.map { a ->
+                    CaAdd(
+                        a.intOr("row", -1), a.str("sub"), a.jsonObject["b"]!!.jsonArray.map { it.jsonObject },
+                        (a.jsonObject["mcqs"] as? JsonArray) ?: JsonArray(emptyList()),
+                        (a.jsonObject["links"] as? JsonObject)?.mapValues { (_, v) -> v.jsonArray.map { it.jsonPrimitive.content } } ?: emptyMap(),
+                    )
+                })
+            }.filter { it.to > built && it.to.length == 10 }.sortedBy { it.to }
+        }.getOrDefault(emptyList())
+    }
+
+    /** The titles of each row's pages once the downloaded rounds are in: the built-in ones, then the new pages. */
+    private fun caTitles(row: Int, builtIn: List<String>): List<String> {
+        val t = builtIn.toMutableList()
+        for (r in caRounds) for (a in r.adds) if (a.row == row && a.sub !in t) t += a.sub
+        return t
+    }
+
+    private fun withCa(book: Book): Book {
+        if (book.id != 6 || caRounds.isEmpty()) return book
+        return runCatching {
+            val rows = book.rows.toMutableList()
+            for (r in caRounds) for (a in r.adds) {
+                val row = rows.getOrNull(a.row) ?: continue
+                val blocks = a.blocks.map(::parseBlock)
+                val k = row.secs.indexOfFirst { it.title == a.sub }
+                val secs = if (k >= 0) row.secs.mapIndexed { i, s -> if (i == k) s.copy(blocks = s.blocks + blocks) else s }
+                else row.secs + Subsection(a.sub, emptyList(), 1, blocks, universal = false)
+                rows[a.row] = row.copy(secs = secs)
+            }
+            book.copy(rows = rows)
+        }.getOrDefault(book)
+    }
+
+    private fun withCa(m: BookMcq, bookId: Int): BookMcq {
+        if (bookId != 6 || caRounds.isEmpty()) return m
+        return runCatching {
+            val rows = m.rows.toMutableMap()
+            val subs = m.subs.toMutableMap()
+            val builtIn = HashMap<Int, List<String>>()
+            val have = m.rows.values.flatten().mapTo(HashSet()) { it.id }
+            for (r in caRounds) for (a in r.adds) {
+                if (a.mcqs.isEmpty()) continue
+                val titles = caTitles(a.row, builtIn.getOrPut(a.row) { caBuiltInTitles(a.row) ?: return@runCatching m })
+                val k = titles.indexOf(a.sub)
+                val qs = parseMcq(kotlinx.serialization.json.buildJsonObject { put("rows", kotlinx.serialization.json.buildJsonObject { put(a.row.toString(), a.mcqs) }) }, 6)
+                    .rows[a.row].orEmpty().filter { have.add(it.id) }
+                rows[a.row] = rows[a.row].orEmpty() + qs
+                subs[a.row] = subs[a.row].orEmpty() + List(qs.size) { k }
+            }
+            BookMcq(rows, m.units, subs)
+        }.getOrDefault(m)
+    }
+
+    /** The built-in page titles of a Current Affairs row, read once from book6.json (only when a pack is in). */
+    private val caBookTitles: Map<Int, List<String>> by lazy {
+        runCatching {
+            var i = 0
+            buildMap {
+                readJson("book6.json").jsonObject["units"]!!.jsonArray.forEach { u ->
+                    u.jsonObject["rows"]!!.jsonArray.forEach { r -> put(i++, r.jsonObject["secs"]!!.jsonArray.map { it.str("t") }) }
+                }
+            }
+        }.getOrDefault(emptyMap())
+    }
+    private fun caBuiltInTitles(row: Int): List<String>? = caBookTitles[row]
+
+    private fun withCa(index: List<BookInfo>): List<BookInfo> {
+        if (caRounds.isEmpty()) return index
+        return runCatching {
+            index.map { b ->
+                if (b.id != 6) b else b.copy(rows = b.rows.map { ri ->
+                    val adds = caRounds.flatMap { it.adds }.filter { it.row == ri.index }
+                    if (adds.isEmpty()) ri else ri.copy(
+                        subsectionCount = caTitles(ri.index, caBuiltInTitles(ri.index) ?: return@runCatching index).size,
+                        questionCount = ri.questionCount + adds.sumOf { it.mcqs.size },
+                    )
+                })
+            }
+        }.getOrDefault(index)
+    }
 
     val plan: Plan by lazy { parsePlan(readJson("plan.json")) }
-    val index: List<BookInfo> by lazy { parseIndex(readJson("index.json")) }
+    val index: List<BookInfo> by lazy { withCa(parseIndex(readJson("index.json"))) }
 
     /** Key terms of each notes page ("book:row:sec" -> terms), from tools/build_key_terms.py. */
     val keyTerms: Map<String, List<String>> by lazy {
@@ -231,7 +328,7 @@ class Repository(private val open: (String) -> InputStream) {
 
     val noteLinks: Map<String, List<String>> by lazy {
         runCatching { readJson("notelinks.json").jsonObject.mapValues { (_, v) -> v.jsonArray.map { it.jsonPrimitive.content } } }
-            .getOrDefault(emptyMap())
+            .getOrDefault(emptyMap()).let { base -> if (caRounds.isEmpty()) base else base + caRounds.flatMap { r -> r.adds.flatMap { it.links.entries } }.associate { it.key to it.value } }
     }
 
     val noteMoves: NoteMoves by lazy {
@@ -263,7 +360,9 @@ class Repository(private val open: (String) -> InputStream) {
 
     /** APPSC Reader: the full notes for reading only (no MCQs), with simple meanings (simple.json) and markers. */
     /** Group 2: the day the Current Affairs notes cover up to ("4 Dec 2026"; tools/ca_topup.py moves it), or null. */
-    val caUpTo: String? by lazy { (edition?.get("caUpTo") as? JsonPrimitive)?.content }
+    val caUpTo: String? by lazy { caRounds.lastOrNull()?.label ?: (edition?.get("caUpTo") as? JsonPrimitive)?.content }
+    /** True when news downloaded after this app was built is in the notes. */
+    val caDownloaded: Boolean get() = caRounds.isNotEmpty()
 
     val reader: Boolean by lazy { (edition?.get("edition") as? JsonPrimitive)?.content == "reader" }
 
@@ -398,7 +497,7 @@ class Repository(private val open: (String) -> InputStream) {
 
     suspend fun book(id: Int): Book = mutex.withLock {
         books[id] ?: withContext(Dispatchers.IO) {
-            parseBook(readJson(if (revision) "rev$id.json" else if (mcqNotes && hasMcqNotes) "mbook$id.json" else "book$id.json"))
+            withCa(parseBook(readJson(if (revision) "rev$id.json" else if (mcqNotes && hasMcqNotes) "mbook$id.json" else "book$id.json")))
         }.also { books[id] = it }
     }
 
@@ -425,7 +524,7 @@ class Repository(private val open: (String) -> InputStream) {
      * Reads mcq<id>.json as a stream, question by question: the file (up to 20 MB) is never held as one string or
      * as a JSON tree, so opening a book's MCQs needs only the memory of the questions themselves.
      */
-    private fun readMcq(id: Int): BookMcq = McqStream.read(open("mcq$id.json"), id)
+    private fun readMcq(id: Int): BookMcq = withCa(McqStream.read(open("mcq$id.json"), id), id)
 
     /**
      * A book's section MCQs that pass [keep]. A book not loaded yet is read and dropped again, not kept, so going

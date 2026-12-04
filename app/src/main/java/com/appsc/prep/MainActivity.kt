@@ -72,10 +72,12 @@ class MainActivity : ComponentActivity() {
             ) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         }
         val app = AppState(
-            Repository { applicationContext.assets.open(it) },
+            Repository({ com.appsc.prep.platform.CaUpdater.read(applicationContext) }) { applicationContext.assets.open(it) },
             ProgressStore(PrefsStorage(applicationContext)),
             AndroidPlatform(applicationContext),
         )
+        // current affairs top-up: a quiet check for newer news (at most every 6 hours); it shows from the next start
+        if (app.repo.caUpTo != null) com.appsc.prep.platform.CaUpdater.check(applicationContext, force = false)
         app.repo.mcqNotes = app.store.mcqNotes // APPSC Complete: the MCQ notes, or the full notes
         lifecycleScope.launch {
             val mcq = app.store.mcqNotes

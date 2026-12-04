@@ -14,8 +14,11 @@ The notes cover news up to `covered_to` in `data/catopup/state.json`. A round ad
 5. `python3 tools/ca_topup.py apply <round>`; `python3 tools/place_and_sort.py --sort-only`;
    `python3 tools/build_plan_mcq.py app/src/group2/assets`; set the MCQ total it printed in
    `app/src/testGroup2/java/com/appsc/prep/Group2Test.kt`; bump versionCode / versionName in
-   `app/build.gradle.kts`; run the Group 2 tests; build the release APK into `apks/`; commit and push; send the
-   APK with the count of items added, MCQs added and items dropped as unverified.
+   `app/build.gradle.kts`; run the Group 2 tests; commit and push. `apply` also adds the round to
+   `data/catopup/ca_update.json`: installed apps (4.20 and later) download that file from the repository's default
+   branch by themselves and show the new items from their next start, so a new APK is not needed for every round.
+   Build and send a new APK only once a week (Sunday's run) or when the owner asks; it has every round built in.
+   Report the count of items added, MCQs added and items dropped as unverified.
 
 Rules: Group 2 exam level only (one-fact headline items); nothing goes in on one source; pages are named by
 topic, never by date; helpers never use the Anthropic API and never run git.

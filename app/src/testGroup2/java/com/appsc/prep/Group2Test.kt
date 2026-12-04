@@ -314,6 +314,36 @@ class Group2Test {
         assertEquals("Pulakesin the Second and World War 2", S.romans("Pulakesin II and World War II"))
     }
 
+    /** Current Affairs top-up downloaded by the app: newer rounds are merged into the notes, MCQs, counts and links. */
+    @Test fun downloadedCurrentAffairsAreMerged() = runBlocking {
+        fun pack(to: String) = """{"rounds":[{"to":"$to","label":"1 Jan 2027","adds":[
+            {"row":48,"sub":"Chess","b":[{"k":"h","x":[["Update: 1 Jan 2027",0]]},{"k":"t","h":[[["Event",0]],[["Key facts",0]]],"r":[[[["Test Cup",0]],[["Hosted by ",0],["Testville",1]]]]}],
+             "mcqs":[{"id":"ndtest0000001","s":"Which city hosted the Test Cup?","o":["Testville","Pune","Kochi","Indore"],"a":0,"x":"Testville hosted it.","rs":"one-liner","tg":["pattern:Direct"],"lf":"P4.1.1"}],
+             "links":{"ndtest0000001":["6:48:10:9.0"]}},
+            {"row":48,"sub":"A brand new topic","b":[{"k":"b","x":[["A new fact.",0]]}],"mcqs":[]}]}]}"""
+        val base = Repository { ctx.assets.open(it) }
+        val top = Repository({ pack("2027-01-01") }) { ctx.assets.open(it) }
+        val chess = base.book(6).rows[48].secs.indexOfFirst { it.title == "Chess" }
+        assertTrue(chess >= 0)
+        assertEquals(base.book(6).rows[48].secs[chess].blocks.size + 2, top.book(6).rows[48].secs[chess].blocks.size)
+        assertEquals(base.book(6).rows[48].secs.size + 1, top.book(6).rows[48].secs.size)
+        assertEquals("A brand new topic", top.book(6).rows[48].secs.last().title)
+        val q = top.mcq(6).rows[48]!!.last()
+        assertEquals("ndtest0000001", q.id)
+        assertEquals(chess, top.mcq(6).subs[48]!!.last())
+        assertEquals(base.index[5].rows[48].questionCount + 1, top.index[5].rows[48].questionCount)
+        assertEquals(base.index[5].rows[48].subsectionCount + 1, top.index[5].rows[48].subsectionCount)
+        assertEquals(listOf("6:48:10:9.0"), top.noteLinks["ndtest0000001"])
+        assertEquals("1 Jan 2027", top.caUpTo)
+        assertEquals(base.mcq(1).rows.size, top.mcq(1).rows.size)
+        // a round this app already has built in, or a pack that cannot be read, changes nothing
+        for (old in listOf(Repository({ pack("2026-12-04") }) { ctx.assets.open(it) }, Repository({ "not json" }) { ctx.assets.open(it) })) {
+            assertEquals(base.book(6).rows[48].secs.size, old.book(6).rows[48].secs.size)
+            assertEquals(base.mcq(6).rows[48]!!.size, old.mcq(6).rows[48]!!.size)
+            assertEquals("4 Dec 2026", old.caUpTo)
+        }
+    }
+
     /** A linked notes line reads as a sentence: a table row with its column names, not bare cells under a header row. */
     @Test fun notesLinesReadAsSentences() {
         fun r(t: String) = listOf(com.appsc.prep.data.Run(t, 0))

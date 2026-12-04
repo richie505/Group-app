@@ -147,6 +147,12 @@ interface Platform {
      */
     fun askGemini(prompt: String): String? = null
 
+    /**
+     * Current Affairs top-up: checks for news added since the app was built and downloads it ([done] hears "new",
+     * "same", "offline" or "skip"); null where the app cannot download (the button is then hidden).
+     */
+    val caUpdate: ((force: Boolean, done: (String) -> Unit) -> Unit)? get() = null
+
     /** Read-aloud engine, or null where there is none (the reader then hides the Listen button). */
     val speech: Speech? get() = null
 }

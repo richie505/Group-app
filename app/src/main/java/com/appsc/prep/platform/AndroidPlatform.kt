@@ -29,6 +29,8 @@ class AndroidPlatform(private val context: Context) : Platform {
 
     override val speech: ReadAloud get() = ReadAloud.init(context)
 
+    override val caUpdate: ((Boolean, (String) -> Unit) -> Unit) get() = { force, done -> CaUpdater.check(context, force, done) }
+
     override fun share(title: String, text: String) {
         val send = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"

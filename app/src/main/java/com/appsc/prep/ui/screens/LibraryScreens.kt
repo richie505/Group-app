@@ -36,6 +36,7 @@ import androidx.compose.material.icons.outlined.TaskAlt
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -272,12 +273,34 @@ fun BookScreen(id: Int, nav: Nav) {
             item {
                 Column(Modifier.padding(20.dp)) {
                     Text(b.title, style = TextStyle(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, color = Color.Black))
-                    if (id == 6) app.repo.caUpTo?.let {
+                    if (id == 6) app.repo.caUpTo?.let { upTo ->
                         Text(
-                            "Covers news up to $it · new items sit under \"Update\" at the end of each topic page",
+                            "Covers news up to $upTo" + (if (app.repo.caDownloaded) " (updated online)" else "") + " · new items sit under \"Update\" at the end of each topic page",
                             style = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, color = C.Green, fontWeight = FontWeight.Medium),
                             modifier = Modifier.padding(top = 4.dp),
                         )
+                        app.platform.caUpdate?.let { check ->
+                            var note by remember { mutableStateOf("") }
+                            var busy by remember { mutableStateOf(false) }
+                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
+                                OutlinedButton(
+                                    enabled = !busy,
+                                    onClick = {
+                                        busy = true
+                                        note = "Checking…"
+                                        check(true) { r ->
+                                            busy = false
+                                            note = when (r) {
+                                                "new" -> "New current affairs downloaded. Close the app and open it again to see them."
+                                                "same" -> "You already have the latest current affairs."
+                                                else -> "Could not check. Turn on the internet and try again."
+                                            }
+                                        }
+                                    },
+                                ) { Text("Check for new current affairs") }
+                            }
+                            if (note.isNotEmpty()) Text(note, style = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, color = C.Body), modifier = Modifier.padding(top = 4.dp))
+                        }
                     }
                     Spacer(Modifier.height(10.dp))
                     val done = bookDone(b)
