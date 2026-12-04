@@ -165,19 +165,25 @@ def short(t, n):
     return t if len(t) <= n else t[:n].rsplit(" ", 1)[0].rstrip(",;:-–") + " ..."
 
 
-def scenes():
+def scenes(only=None):
+    """[only]: syllabus unit codes for a pilot (P3.2 M1A.4 ...), written to data/mindmap/build-pilot/."""
     sys.path.insert(0, os.path.dirname(__file__))
     from mindmap_layout import mind_map, cover
     syl = json.load(open(f"{G}/syllabus.json"))
     ix = json.load(open(f"{G}/index.json"))
     got = outlines()
-    os.makedirs("data/mindmap/build", exist_ok=True)
+    out_dir = "data/mindmap/build-pilot" if only else "data/mindmap/build"
+    os.makedirs(out_dir, exist_ok=True)
     missing = set()
     for si, s in enumerate(syl["subjects"]):
+        if only and not any(u["code"] in only for u in s["units"]):
+            continue
         plan = []   # [(bookmark path, [scene elements])]
         seen = set()
         plan.append(([s["title"]], cover(s)))
         for u in s["units"]:
+            if only and u["code"] not in only:
+                continue
             # the unit's map: its syllabus topics -> the sections that teach them
             branches = []
             for ph in u["phrases"]:
@@ -208,7 +214,7 @@ def scenes():
                         for i, p in enumerate(pages):
                             plan.append(([s["title"], u["title"], title], mind_map(p["title"], p["branches"], f"{title[:70]}  ·  map {i + 1} of {n}")))
         name = f"{si + 1}-{s['code']}-{s['stage']}-{s['title']}".replace(" ", "-").replace("/", "-")
-        json.dump([{"path": p, "elements": e} for p, e in plan], open(f"data/mindmap/build/{name}.json", "w"), ensure_ascii=False)
+        json.dump([{"path": p, "elements": e} for p, e in plan], open(f"{out_dir}/{name}.json", "w"), ensure_ascii=False)
         print(name, len(plan), "pages")
     if missing:
         print(len(missing), "sections without an outline yet")
@@ -221,4 +227,4 @@ if __name__ == "__main__":
     elif c == "check":
         ok = [check(j) for j in sys.argv[2:]]
     elif c == "scenes":
-        scenes()
+        scenes(sys.argv[2:] or None)

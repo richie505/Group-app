@@ -12,7 +12,8 @@ import glob, json, os, shutil, subprocess, sys, time, zipfile
 from pypdf import PdfReader, PdfWriter
 
 R = os.environ.get("RENDER_DIR", "/tmp/claude-0/-home-user/4666e051-48dd-5910-831c-f2c172f98923/scratchpad/exr")
-B, OUT = "data/mindmap/build", "data/mindmap/pdf"
+B = os.environ.get("MM_BUILD", "data/mindmap/build")
+OUT = os.environ.get("MM_OUT", "data/mindmap/pdf")
 CHUNK = 40
 
 
