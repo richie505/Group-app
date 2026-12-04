@@ -1004,9 +1004,19 @@ private fun ReviewList(
         scope.launch {
             app.repo.abbreviations
             app.repo.checkedAcronyms
-            fun page(i: Int) = com.appsc.prep.ui.components.SpeechPage(
-                "q:${list[i].id}", "MCQ ${i + 1} of ${list.size}", com.appsc.prep.data.McqSpeech.parts(list[i], i + 1, list.size, opts),
-            )
+            // "From your notes" is read too: the same lines the explanation shows
+            val bookIds = list.map { it.book }.distinct().take(2)
+            val books = bookIds.associateWith { app.repo.book(it) }
+            val filed = list.filter { it.book in books }.associate { it.id to app.repo.mcq(it.book).placeOf(it.id) }
+            fun page(i: Int): com.appsc.prep.ui.components.SpeechPage {
+                val q = list[i]
+                val notes = runCatching {
+                    books[q.book]?.let { com.appsc.prep.data.NotesExcerpt.forMcq(q, it, app.repo.noteLinks[q.id], filed[q.id])?.third }
+                }.getOrNull().orEmpty()
+                return com.appsc.prep.ui.components.SpeechPage(
+                    "q:${q.id}", "MCQ ${i + 1} of ${list.size}", com.appsc.prep.data.McqSpeech.parts(q, i + 1, list.size, opts, notes),
+                )
+            }
             var cursor = from
             mine = true
             sp.play(page(from), 0, store.speechRate) {
@@ -1391,14 +1401,7 @@ private fun FromNotes(q: Question, onOpenNotes: (Int, Int, Int) -> Unit, onPeek:
         value = runCatching {
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
                 val book = app.repo.book(q.book)
-                // checked lines first: exactly the ones the book icon shows
-                com.appsc.prep.data.NotesFinder.linked(app.repo.noteLinks[q.id], book)?.let { (r, ks) ->
-                    return@withContext Triple(r, ks.first().first, ks.map { com.appsc.prep.data.NotesFinder.text(listOf(it.third)).replace("\n", " · ") })
-                }
-                val at = com.appsc.prep.data.NotesFinder.best(q, book, app.repo.mcq(q.book).placeOf(q.id)?.first ?: -1, app.repo.mcq(q.book).placeOf(q.id)?.second ?: -1)
-                    ?: return@withContext null
-                val lines = com.appsc.prep.data.NotesExcerpt.forQuestion(q, book.rows[at.row].secs[at.sec].blocks)
-                lines.takeIf { it.isNotEmpty() }?.let { Triple(at.row, at.sec, it) }
+                com.appsc.prep.data.NotesExcerpt.forMcq(q, book, app.repo.noteLinks[q.id], app.repo.mcq(q.book).placeOf(q.id))
             }
         }.getOrNull()
     }

@@ -314,6 +314,14 @@ class Group2Test {
         assertEquals("Pulakesin the Second and World War 2", S.romans("Pulakesin II and World War II"))
     }
 
+    /** A linked notes line reads as a sentence: a table row with its column names, not bare cells under a header row. */
+    @Test fun notesLinesReadAsSentences() {
+        fun r(t: String) = listOf(com.appsc.prep.data.Run(t, 0))
+        val row = com.appsc.prep.data.TableBlock(listOf(r("Guild"), r("Members"), r("Key facts")), listOf(listOf(r("Kolika"), r("Weavers"), r("the strongest guild (CDI Block13)"))))
+        assertEquals("Kolika – Members: Weavers; the strongest guild.", com.appsc.prep.data.NotesExcerpt.readable(row))
+        assertEquals("Simuka founded the dynasty.", com.appsc.prep.data.NotesExcerpt.readable(com.appsc.prep.data.TextBlock('b', r("Simuka founded the dynasty"))))
+    }
+
     /** What the voice is given, for a look: data/speech_samples.txt. */
     @Test fun speechSamples() = runBlocking {
         val S = com.appsc.prep.data.McqSpeech
@@ -323,7 +331,8 @@ class Group2Test {
             n++
             if (n % 1900 != 0 && !("Gaddis" in q.stem && "Jarawas" in q.stem)) continue
             out.append("== ").append(q.id).append("\n")
-            S.parts(q, 1, 228, withOptions = false).forEach { out.append("  ").append(it).append("\n") }
+            val notes = com.appsc.prep.data.NotesExcerpt.forMcq(q, repo.book(b), repo.noteLinks[q.id], repo.mcq(b).placeOf(q.id))?.third.orEmpty()
+            S.parts(q, 1, 228, withOptions = false, notes = notes).forEach { out.append("  ").append(it).append("\n") }
         }
         java.io.File("build/speech_samples.txt").writeText(out.toString())
     }

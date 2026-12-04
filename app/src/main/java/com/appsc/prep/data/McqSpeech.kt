@@ -91,7 +91,7 @@ object McqSpeech {
         return null
     }
 
-    fun parts(q: Question, n: Int, total: Int, withOptions: Boolean): List<String> = buildList {
+    fun parts(q: Question, n: Int, total: Int, withOptions: Boolean, notes: List<String> = emptyList()): List<String> = buildList {
         val match = runCatching { MatchLayout.parse(q.stem, q.options) }.getOrNull()
         val solved = match?.let { m -> q.options.getOrNull(q.answer)?.let { pairs(m, it) } }
         val stem = if (match != null && solved != null) {
@@ -116,6 +116,13 @@ object McqSpeech {
         q.extra.forEachIndexed { i, line ->
             val l = line.trim().removePrefix("⚠").trim()
             add(say((if (i == 0) "Additional information. " else "") + (if (l.endsWith('.') || l.endsWith('?')) l else "$l."), q.book))
+        }
+        // the notes lines under the explanation, unless they only repeat it
+        val said = (why + q.extra).joinToString(" ").lowercase()
+        notes.filter { it.trimEnd('.').lowercase() !in said }.take(3).forEachIndexed { i, line ->
+            // a whole linked table is long: keep its first sentences
+            val short = if (line.length <= 420) line else line.take(420).substringBeforeLast(". ", line.take(420)) + "."
+            add(say((if (i == 0) "From your notes. " else "") + short.trimEnd('…', ' ').let { if (it.endsWith('.')) it else "$it." }, q.book))
         }
     }.filter { it.isNotBlank() }
 }

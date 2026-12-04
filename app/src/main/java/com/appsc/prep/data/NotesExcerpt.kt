@@ -28,6 +28,40 @@ object NotesExcerpt {
         .replace(Regex(""":\."""), ".")
         .trim()
 
+    private val PLAIN_HEADS = setOf("", "fact", "facts", "key fact", "key facts", "detail", "details", "key detail", "key details", "note", "notes", "remarks", "about", "description")
+
+    /**
+     * A notes line as a sentence to read (on screen and aloud): a bullet without its source tags; a table row as
+     * "Kolika – Members: weavers; Known for: the strongest guild." (each cell with its column's name, not the bare
+     * cells with the header row above them).
+     */
+    fun readable(b: Block): String = when (b) {
+        is TextBlock -> text(b.runs).trimEnd('.', ' ').let { if (it.isEmpty()) "" else "$it." }
+        is TableBlock -> b.rows.joinToString(" ") { r ->
+            val cells = r.map { text(it) }
+            val heads = b.head.map { text(it) }
+            val rest = cells.drop(1).mapIndexedNotNull { i, c ->
+                if (c.isBlank() || c == "–" || c == "-") null
+                else heads.getOrNull(i + 1).orEmpty().let { h -> if (h.lowercase() in PLAIN_HEADS) c else "$h: $c" }
+            }
+            (cells.firstOrNull().orEmpty() + (if (rest.isEmpty()) "" else " – " + rest.joinToString("; "))).trimEnd('.', ' ') + "."
+        }
+    }
+
+    /**
+     * "From your notes" for [q]: the checked lines of its notes (what the book icon shows), else the lines of the
+     * page that best explains its answer. (row, page, lines), or null when the notes have nothing clear.
+     */
+    fun forMcq(q: Question, book: Book, links: List<String>?, filed: Pair<Int, Int>?): Triple<Int, Int, List<String>>? {
+        NotesFinder.linked(links, book)?.let { (r, ks) ->
+            val lines = ks.map { readable(it.third) }.filter { it.length > 3 }
+            if (lines.isNotEmpty()) return Triple(r, ks.first().first, lines)
+        }
+        val at = NotesFinder.best(q, book, filed?.first ?: -1, filed?.second ?: -1) ?: return null
+        val lines = forQuestion(q, book.rows[at.row].secs[at.sec].blocks)
+        return lines.takeIf { it.isNotEmpty() }?.let { Triple(at.row, at.sec, it) }
+    }
+
     /** The page as lines to quote: sentences of bullets and paragraphs, and table rows. */
     fun lines(blocks: List<Block>): List<String> = blocks.flatMap { b ->
         when (b) {
