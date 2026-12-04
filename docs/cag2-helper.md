@@ -32,17 +32,24 @@ past questions filed under it.
 5. **Facts only from the input.** Do not add outside facts or correct figures from memory; copy names, numbers
    and dates exactly. Mark nothing as uncertain; if two blocks contradict and you cannot tell which is later,
    keep both with their dates.
-6. **Format:** markdown for the app's notes: `### Subsection title`, then `## Heading` lines, tables
+6. **Items that belong to another section.** The 18 Current Affairs sections are listed at the top of the
+   input with their numbers. Content that clearly belongs to another of them (e.g. Andhra Pradesh or National
+   news filed under an International section) does not stay here: put it, at headline level, at the very end
+   of the output under `### MOVE <section number>: <short topic title>` (one such block per target section
+   and topic). Content that fits no section's subject and is not exam-level is dropped.
+7. **Format:** markdown for the app's notes: `### Subsection title`, then `## Heading` lines, tables
    (`| Fact | Key detail |` rows, header row first, no separator row) and `- ` bullets. Tables wherever the
-   content is "item → attribute". Short lines. No emoji. Target: about a quarter to a third of the input's
+   content is "item → attribute". `> ` starts an exam-angle / trap line (use for real traps only). Put `**…**`
+   around the words a question would ask for (the city, the name, the number, the year, the first) - as the
+   current notes do. Short lines. No emoji. Target: about a quarter to a third of the input's
    words; do not pad to reach it and do not cut exam-level facts to reach it.
 
 ## Output
 
 - `data/cag2/<job>_out.md`: the rewritten section (starts with `# <section title>`).
 - `data/cag2/<job>_map.json`: `{"old": {"<old subsection index k>": "<new subsection title>" or null}}` - for every
-  old subsection, the new subsection that now holds most of its exam-level content, or null when nothing of it
-  was kept. (Used to re-file the section's MCQs.)
+  old subsection, the new subsection (never a MOVE block) that now holds most of its exam-level content, or null
+  when nothing of it was kept here.
 - Final report: input words, output words, number of new subsections, and 5 examples of what was dropped.
 
 Write only those two files. Keep scratch files in your own folder under
