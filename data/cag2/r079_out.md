@@ -186,7 +186,7 @@
 | "Say No to Proxy Sarpanch" | Ministry of Panchayati Raj campaign against the "Sarpanch Pati" |
 | SHINE app (Indian Railways) | 8 March 2026 – sexual harassment complaints |
 | e-SafeHER | C-DAC Hyderabad and Reliance Foundation – 10 lakh rural women as "**Cyber Sakhis**" by 2029 |
-| Emergency Helpline 112 | 36 States/UTs joined |
+| Emergency Helpline 112 (pan-India) | 36 joined |
 | Damini | Women's safety helpline of the Uttar Pradesh State Road Transport Corporation |
 
 ### Sanitation and water missions
@@ -569,7 +569,7 @@
 | ICJS | **Phase II** approved 18 February 2022; "one data, one entry" |
 | DigiLocker (2015) | MeitY |
 | e-Jagriti (January 2025) | Online consumer complaints |
-| CPGRAMS | Grievance redress portal |
+| CPGRAMS | ~6 lakh grievances resolved (Jan 2025–Feb 2026) |
 | Vinimay | Land Port Management System of LPAI |
 | BIS IS 19445:2025 | India's **first national standard for bomb disposal systems** |
 | BIS | Est. 1986 (successor to ISI, 1947); BIS Act, 2016; HQ New Delhi |

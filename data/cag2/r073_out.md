@@ -204,7 +204,7 @@
 | Survey of Professional Forecasters | 101st round – economy described as "Goldilocks" |
 | Fine-tuning operations (49 in FY 2024) | To keep liquidity conditions aligned with the monetary policy stance |
 | Lead Bank Scheme | Launched **1969** (Nariman Committee) |
-| **MANI** app | RBI app for the visually impaired (banknote identification) |
+| **MANI** app | RBI app for the visually impaired |
 | Mission Saksham | Capacity building for urban cooperative banks |
 | **UDGAM** | Unclaimed Deposits portal – 30 banks; deposits inoperative 10 years go to the DEA Fund |
 
