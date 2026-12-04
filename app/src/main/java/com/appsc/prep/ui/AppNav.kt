@@ -138,6 +138,7 @@ fun AppNavHost(nav: NavHostController, actions: Nav) {
                 "rowapp" -> "Section: app MCQs"
                 "rowpyq" -> "Section: PYQs"
                 "need" -> "MCQs to practise"
+                "canew" -> "New current affairs"
                 "due" -> if (src.index == 0) "Due MCQs" else "Day ${src.index}: due MCQs"
                 "session" -> "Session ${src.index}"
                 "read" -> "From the notes you've read"

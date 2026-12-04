@@ -195,7 +195,7 @@ def apply(rnd):
             if best:
                 nl[qid] = [f"6:{row}:{k}:{best}"]
             mcqs += 1
-        adds.append({"row": row, "sub": o["sub"], "b": blocks, "mcqs": [x for x in m["rows"][str(row)] if x["id"] in new_ids],
+        adds.append({"row": row, "sub": o["sub"], "k": k, "b": blocks, "mcqs": [x for x in m["rows"][str(row)] if x["id"] in new_ids],
                      "links": {i: nl[i] for i in new_ids if i in nl}})
         ir = ix["books"][5]["rows"][row]
         ir["n"], ir["q"] = len(secs), len(m["rows"][str(row)])
@@ -203,7 +203,11 @@ def apply(rnd):
     b = span(rnd)[1]
     st["covered_to"] = str(b); st.setdefault("rounds", []).append(rnd)
     json.dump(st, open(STATE, "w"), indent=1)
-    ed = J(f"{G}/edition.json"); ed["caUpTo"] = nice(b); ed["caIso"] = str(b); W(f"{G}/edition.json", ed)
+    ed = J(f"{G}/edition.json"); ed["caUpTo"] = nice(b); ed["caIso"] = str(b)
+    # the Today tab's "New current affairs" list: this round's pages and MCQs
+    ed.setdefault("caUpdates", []).append({"label": span(rnd)[2], "pages": [[a["row"], a["k"], ix["books"][5]["rows"][a["row"]]["title"].split(" - ")[0].strip() + " › " + a["sub"]] for a in adds],
+                                           "ids": [q["id"] for a in adds for q in a["mcqs"]]})
+    W(f"{G}/edition.json", ed)
     # the pack installed apps download (app/.../platform/CaUpdater.kt): every round so far; an app takes the ones newer than itself
     pack = J(PACK) if os.path.exists(PACK) else {"rounds": []}
     pack["rounds"].append({"to": str(b), "label": nice(b), "adds": adds})

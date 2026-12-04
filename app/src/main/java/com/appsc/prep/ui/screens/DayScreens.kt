@@ -140,6 +140,8 @@ fun TodayScreen(nav: Nav) {
                 }
             }
         }
+        // the latest current affairs (built in or downloaded) and their MCQs
+        item(key = "ca-new") { CaNewCard(nav) }
         // no plan: the countdown, where you stopped, the next page to read, and today's practice (note by note)
         item { TargetsCard() }
         item { ContinueCard(nav) }

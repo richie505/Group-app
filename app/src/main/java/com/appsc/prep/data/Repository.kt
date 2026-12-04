@@ -23,7 +23,7 @@ class Repository(private val caPackText: () -> String? = { null }, private val o
     // ---- Current Affairs top-up downloaded by the app (tools/ca_topup.py publishes data/catopup/ca_update.json) ----
 
     /** One page's additions of a top-up round: blocks for the page titled [sub] of book 6's [row], and its MCQs. */
-    private class CaAdd(val row: Int, val sub: String, val blocks: List<JsonObject>, val mcqs: JsonArray, val links: Map<String, List<String>>)
+    private class CaAdd(val row: Int, val sub: String, val blocks: List<JsonObject>, val mcqs: JsonArray, val links: Map<String, List<String>>, val k: Int = -1)
     private class CaRound(val to: String, val label: String, val adds: List<CaAdd>)
 
     /**
@@ -40,6 +40,7 @@ class Repository(private val caPackText: () -> String? = { null }, private val o
                         a.intOr("row", -1), a.str("sub"), a.jsonObject["b"]!!.jsonArray.map { it.jsonObject },
                         (a.jsonObject["mcqs"] as? JsonArray) ?: JsonArray(emptyList()),
                         (a.jsonObject["links"] as? JsonObject)?.mapValues { (_, v) -> v.jsonArray.map { it.jsonPrimitive.content } } ?: emptyMap(),
+                        a.intOr("k", -1),
                     )
                 })
             }.filter { it.to > built && it.to.length == 10 }.sortedBy { it.to }
@@ -361,6 +362,49 @@ class Repository(private val caPackText: () -> String? = { null }, private val o
     /** APPSC Reader: the full notes for reading only (no MCQs), with simple meanings (simple.json) and markers. */
     /** Group 2: the day the Current Affairs notes cover up to ("4 Dec 2026"; tools/ca_topup.py moves it), or null. */
     val caUpTo: String? by lazy { caRounds.lastOrNull()?.label ?: (edition?.get("caUpTo") as? JsonPrimitive)?.content }
+    /** One update of the Current Affairs notes: its dates ("15 Nov - 4 Dec 2026"), the pages it added to (row, page,
+     *  "Section › Page") and, for a downloaded one, the ids of its MCQs. */
+    data class CaUpdate(val label: String, val end: java.time.LocalDate?, val pages: List<Triple<Int, Int, String>>, val mcqIds: Set<String>)
+
+    private val CA_HEAD = Regex("""^Update:\s*(.+)$""")
+    private val CA_MONTHS = mapOf("jan" to 1, "feb" to 2, "mar" to 3, "apr" to 4, "may" to 5, "jun" to 6, "jul" to 7, "aug" to 8, "sep" to 9, "oct" to 10, "nov" to 11, "dec" to 12)
+
+    /** "15 Nov - 4 Dec 2026" -> 4 Dec 2026 (the last day of the span). */
+    private fun caEnd(label: String): java.time.LocalDate? = runCatching {
+        val m = Regex("""(\d{1,2})\s+([A-Za-z]{3})[a-z]*\.?\s+(\d{4})\s*$""").find(label.trim())!!
+        java.time.LocalDate.of(m.groupValues[3].toInt(), CA_MONTHS[m.groupValues[2].lowercase()]!!, m.groupValues[1].toInt())
+    }.getOrNull()
+
+    /**
+     * Every update of the Current Affairs notes, newest first: the list built into the app (edition.json "caUpdates",
+     * kept by tools/ca_topup.py) and the downloaded rounds. Small: no notes or MCQs are read for it.
+     */
+    suspend fun caUpdates(): List<CaUpdate> = runCatching {
+        if (caUpTo == null) return@runCatching emptyList<CaUpdate>()
+        val built = (edition?.get("caUpdates") as? JsonArray)?.map { u ->
+            val label = u.str("label")
+            CaUpdate(label, caEnd(label), u.jsonObject["pages"]!!.jsonArray.map { p ->
+                val a = p.jsonArray
+                Triple(a[0].jsonPrimitive.int, a[1].jsonPrimitive.int, a[2].jsonPrimitive.content)
+            }, u.strList("ids").toSet())
+        }.orEmpty()
+        val downloaded = caRounds.map { r ->
+            val label = r.adds.firstNotNullOfOrNull { a ->
+                a.blocks.firstOrNull { (it["k"] as? JsonPrimitive)?.content == "h" }?.let { h ->
+                    CA_HEAD.find(runs(h["x"]).joinToString("") { it.text }.trim())?.groupValues?.get(1)?.trim()
+                }
+            } ?: r.label
+            CaUpdate(label, caEnd(label) ?: runCatching { java.time.LocalDate.parse(r.to) }.getOrNull(), r.adds.map { a ->
+                val k = a.k.takeIf { it >= 0 } ?: caTitles(a.row, caBuiltInTitles(a.row) ?: emptyList()).indexOf(a.sub)
+                Triple(a.row, k, (index.getOrNull(5)?.rows?.getOrNull(a.row)?.title ?: "").substringBefore(" - ").trim() + " › " + a.sub)
+            }, r.adds.flatMap { a -> a.mcqs.map { q -> q.str("id") } }.toSet())
+        }
+        (built + downloaded).sortedByDescending { it.end ?: java.time.LocalDate.MIN }
+    }.getOrDefault(emptyList())
+
+    /** The MCQs of an update (read only when it is practised). */
+    suspend fun caUpdateMcqs(u: CaUpdate): List<Question> = mcq(6).rows.values.flatten().filter { it.id in u.mcqIds }
+
     /** True when news downloaded after this app was built is in the notes. */
     val caDownloaded: Boolean get() = caRounds.isNotEmpty()
 

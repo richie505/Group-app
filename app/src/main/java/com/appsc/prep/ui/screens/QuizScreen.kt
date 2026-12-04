@@ -108,6 +108,8 @@ fun rememberPool(src: QuizSource): List<Question>? {
             "rowapp", "rowpyq" -> (app.repo.mcq(src.book).rows[src.index] ?: emptyList()).filter { com.appsc.prep.ui.components.isPyq(it) == (baseKind == "rowpyq") }
             "unit" -> app.repo.mcq(src.book).units[src.index] ?: emptyList()
             "due" -> duePool(app, src.index)
+            // the news MCQs of a Current Affairs update (0 = the newest), from the Today tab's "New current affairs"
+            "canew" -> app.repo.caUpdates().getOrNull(src.index)?.let { app.repo.caUpdateMcqs(it) } ?: emptyList()
             // the MCQs of the notes pages marked read, in book order
             "read" -> questions(app, readIds(app))
             // Group 2: an official syllabus leaf's MCQs (all / PYQs / Group 2 PYQs), across every section that has them
