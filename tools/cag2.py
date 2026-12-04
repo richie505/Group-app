@@ -212,6 +212,8 @@ def new_sections():
             if not line.strip():
                 continue
             o = json.loads(line)
+            if "skip" in o:
+                continue
             row = int(o["row"])
             tmp = f"{D}/.tmp_new.md"
             open(tmp, "w").write("### x\n" + o["md"].strip() + "\n")
@@ -328,6 +330,8 @@ def apply():
             if not line.strip():
                 continue
             o = json.loads(line)
+            if "skip" in o:
+                continue
             row = int(o["row"])
             k = next(i for i, (t, _) in enumerate(secs[row]) if t == o["sub"])
             lf = next((q.get("lf") for q in m["rows"][str(row)] if q.get("lf")), "x")
