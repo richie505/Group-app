@@ -306,6 +306,11 @@ class Group2Test {
             }
         }
         assertTrue("the Gaddis match PYQ", gaddis)
+        // every part read aloud says what it is on screen, for the pointer
+        val pq = repo.parseMcqTree(1).rows.values.flatten().first { it.solution.size >= 2 && it.extra.isNotEmpty() }
+        val marks = S.marked(pq, 1, 1, withOptions = true, notes = listOf("A line from the notes about something else entirely.")).map { it.first }
+        assertEquals(listOf("q", "o", "a", "x0", "x1"), marks.take(5))
+        assertTrue(marks.toString(), "e0" in marks && marks.last() == "n0")
         assertEquals("Only 1 and 2", S.romans("Only I and II"))
         assertEquals("Statements 2 and 4 are correct", S.romans("Statements II and IV are correct"))
         assertEquals("1, 2 and 3", S.romans("I, II and III"))

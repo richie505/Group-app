@@ -3,6 +3,7 @@
 package com.appsc.prep.ui.screens
 
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material.icons.automirrored.filled.MenuBook
@@ -605,6 +606,20 @@ private fun UnscoredNote(q: Question) {
     }
 }
 
+/** "Review all" read aloud: what is being read now ("q", "o", "a", "x0", "e1", "n0" - [com.appsc.prep.data.McqSpeech.marked]); "" when not listening. */
+private val LocalReading = androidx.compose.runtime.compositionLocalOf { "" }
+
+/** The pointer while listening: the part being read is highlighted and kept in view, like the line of the notes being read. */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+private fun Modifier.readingMark(mark: String): Modifier {
+    val on = mark.isNotEmpty() && LocalReading.current == mark
+    val req = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+    LaunchedEffect(on) { if (on) runCatching { req.bringIntoView() } }
+    return this.bringIntoViewRequester(req)
+        .then(if (on) Modifier.clip(RoundedCornerShape(6.dp)).background(Color(0xFFFFE9A8)) else Modifier)
+}
+
 @Composable
 private fun Explanation(q: Question, correct: Boolean, picked: Int, onOpenNotes: (Int, Int, Int) -> Unit, onGoogle: (() -> Unit)? = null, onPeek: (() -> Unit)? = null, review: Boolean = false) {
     Column(
@@ -617,6 +632,7 @@ private fun Explanation(q: Question, correct: Boolean, picked: Int, onOpenNotes:
         Text(
             if (correct && !review) "Correct!" else "Answer: (${q.answer + 1}) ${q.options.getOrElse(q.answer) { "" }}",
             style = TextStyle(fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold, color = if (correct || review) C.Green else C.High),
+            modifier = Modifier.readingMark("a"),
         )
         if (q.solution.isNotEmpty()) {
             Solution(q, correct, picked)
@@ -646,7 +662,7 @@ private fun Explanation(q: Question, correct: Boolean, picked: Int, onOpenNotes:
                         modifier = Modifier.padding(top = 4.dp).background(Color(0xFFFFD9D9)),
                     )
                 }
-                Column(Modifier.padding(top = 2.dp)) { md.forEach { com.appsc.prep.ui.components.BlockView(it, 0.875f) } }
+                Column(Modifier.padding(top = 2.dp).readingMark("x0")) { md.forEach { com.appsc.prep.ui.components.BlockView(it, 0.875f) } }
             } else Text(
                 androidx.compose.ui.text.buildAnnotatedString {
                     append(q.explanation)
@@ -658,8 +674,13 @@ private fun Explanation(q: Question, correct: Boolean, picked: Int, onOpenNotes:
                     }
                 },
                 style = TextStyle(fontSize = 14.sp, lineHeight = 21.sp, color = C.Body),
-                modifier = Modifier.padding(top = 4.dp),
+                modifier = Modifier.padding(top = 4.dp).readingMark("x0"),
             )
+        }
+        if (q.solution.isEmpty() && q.extra.isNotEmpty()) {
+            Spacer(Modifier.height(10.dp))
+            Text("ADDITIONAL INFORMATION", style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.Accent, letterSpacing = 0.8.sp))
+            q.extra.forEachIndexed { i, it -> Bullet(it, C.Ink, "e$i") }
         }
         FromNotes(q, onOpenNotes, onPeek)
         if (q.technique.isNotBlank()) {
@@ -725,17 +746,17 @@ private fun Solution(q: Question, correct: Boolean, picked: Int) {
             modifier = Modifier.padding(top = 6.dp).clip(RoundedCornerShape(6.dp)).background(Color(0xFFFFD9D9)).padding(horizontal = 8.dp, vertical = 5.dp),
         )
     }
-    q.solution.forEach { Bullet(it, ink) }
+    q.solution.forEachIndexed { i, it -> Bullet(it, ink, "x$i") }
     if (q.extra.isNotEmpty()) {
         Spacer(Modifier.height(10.dp))
         Text("ADDITIONAL INFORMATION", style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.Accent, letterSpacing = 0.8.sp))
-        q.extra.forEach { Bullet(it, ink) }
+        q.extra.forEachIndexed { i, it -> Bullet(it, ink, "e$i") }
     }
 }
 
 @Composable
-private fun Bullet(text: String, ink: Color) {
-    androidx.compose.foundation.layout.Row(Modifier.padding(top = 5.dp)) {
+private fun Bullet(text: String, ink: Color, mark: String = "") {
+    androidx.compose.foundation.layout.Row(Modifier.padding(top = 5.dp).readingMark(mark)) {
         Text("•", style = TextStyle(fontSize = 14.sp, lineHeight = 21.sp, color = C.Body), modifier = Modifier.padding(end = 8.dp))
         Text(boldRuns(text, ink), style = TextStyle(fontSize = 14.sp, lineHeight = 21.sp, color = C.Body))
     }
@@ -996,6 +1017,8 @@ private fun ReviewList(
     var withOptions by rememberSaveable { mutableStateOf(false) }
     var chooseVoice by remember { mutableStateOf(false) }
     val ours = mine && pb?.active == true
+    // what each part of an MCQ being read is on screen, for the pointer
+    val spoken = remember { androidx.compose.runtime.mutableStateMapOf<String, List<String>>() }
     fun listen(from: Int) {
         val sp = speech ?: return
         val list = shownSet
@@ -1013,9 +1036,9 @@ private fun ReviewList(
                 val notes = runCatching {
                     books[q.book]?.let { com.appsc.prep.data.NotesExcerpt.forMcq(q, it, app.repo.noteLinks[q.id], filed[q.id])?.third }
                 }.getOrNull().orEmpty()
-                return com.appsc.prep.ui.components.SpeechPage(
-                    "q:${q.id}", "MCQ ${i + 1} of ${list.size}", com.appsc.prep.data.McqSpeech.parts(q, i + 1, list.size, opts, notes),
-                )
+                val marked = com.appsc.prep.data.McqSpeech.marked(q, i + 1, list.size, opts, notes)
+                spoken[q.id] = marked.map { it.first }
+                return com.appsc.prep.ui.components.SpeechPage("q:${q.id}", "MCQ ${i + 1} of ${list.size}", marked.map { it.second })
             }
             var cursor = from
             mine = true
@@ -1188,8 +1211,12 @@ private fun ReviewList(
                     }
                     Spacer(Modifier.height(8.dp))
                     val match = remember(q.id, q.stem) { com.appsc.prep.data.MatchLayout.parse(q.stem, q.options) }
-                    StemText(q.stem, match, TextStyle(fontSize = 16.sp, lineHeight = 23.sp, fontWeight = FontWeight.Medium, color = Color.Black))
-                    if (q.table.isNotEmpty()) QuestionTable(q.table)
+                    val readingNow = if (ours && pb?.pageId == "q:${q.id}") spoken[q.id]?.getOrNull(pb.part).orEmpty() else ""
+                    androidx.compose.runtime.CompositionLocalProvider(LocalReading provides readingNow) {
+                    Column(Modifier.fillMaxWidth().readingMark("q")) {
+                        StemText(q.stem, match, TextStyle(fontSize = 16.sp, lineHeight = 23.sp, fontWeight = FontWeight.Medium, color = Color.Black))
+                        if (q.table.isNotEmpty()) QuestionTable(q.table)
+                    }
                     Spacer(Modifier.height(8.dp))
                     when {
                         q.kind == 'f' -> Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(C.AccentSoft).padding(14.dp)) {
@@ -1200,7 +1227,9 @@ private fun ReviewList(
                             // the option picked the latest time (kept since 3.54): a wrong pick shows in red beside the key
                             val mine = store.picks[q.id]?.takeIf { it in q.options.indices }
                             val shownPick = mine ?: if (q.answer >= 0) q.answer else -1
-                            q.options.forEachIndexed { oi, opt -> OptionCard(oi, optText(opt, match), picked = shownPick, answer = q.answer) {} }
+                            Column(Modifier.readingMark("o")) {
+                                q.options.forEachIndexed { oi, opt -> OptionCard(oi, optText(opt, match), picked = shownPick, answer = q.answer) {} }
+                            }
                             if (mine != null && q.scored && mine != q.answer) {
                                 Text(
                                     "Your answer: (${mine + 1}) ${q.options[mine]}",
@@ -1212,6 +1241,7 @@ private fun ReviewList(
                             if (!q.scored) UnscoredNote(q)
                             else Explanation(q, correct = mine == null || mine == q.answer, picked = mine ?: q.answer, onOpenNotes = onOpenNotes, review = mine == null || mine == q.answer)
                         }
+                    }
                     }
                 }
             }
@@ -1408,8 +1438,8 @@ private fun FromNotes(q: Question, onOpenNotes: (Int, Int, Int) -> Unit, onPeek:
     val (row, sec, lines) = found ?: return
     Spacer(Modifier.height(10.dp))
     Text("FROM YOUR NOTES", style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.Green, letterSpacing = 0.8.sp))
-    lines.forEach {
-        Row(Modifier.padding(top = 5.dp).height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
+    lines.forEachIndexed { li, it ->
+        Row(Modifier.padding(top = 5.dp).readingMark("n$li").height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
             Box(Modifier.width(3.dp).fillMaxHeight().background(C.Green))
             Spacer(Modifier.width(8.dp))
             Text(it, style = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, color = C.Body))

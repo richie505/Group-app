@@ -91,16 +91,24 @@ object McqSpeech {
         return null
     }
 
-    fun parts(q: Question, n: Int, total: Int, withOptions: Boolean, notes: List<String> = emptyList()): List<String> = buildList {
+    fun parts(q: Question, n: Int, total: Int, withOptions: Boolean, notes: List<String> = emptyList()): List<String> =
+        marked(q, n, total, withOptions, notes).map { it.second }
+
+    /**
+     * The parts to speak, each with what it is on screen, so the review can point at it while it is read:
+     * "q" the question, "o" the options, "a" the answer, "x0".. the explanation's lines, "e0".. the additional
+     * information, "n0".. the lines from the notes.
+     */
+    fun marked(q: Question, n: Int, total: Int, withOptions: Boolean, notes: List<String> = emptyList()): List<Pair<String, String>> = buildList<Pair<String, String>> {
         val match = runCatching { MatchLayout.parse(q.stem, q.options) }.getOrNull()
         val solved = match?.let { m -> q.options.getOrNull(q.answer)?.let { pairs(m, it) } }
         val stem = if (match != null && solved != null) {
             val titles = listOf(match.leftTitle, match.rightTitle).filter { it.isNotBlank() }
             (match.intro.ifBlank { "Match the following" }).trimEnd(':', '.', ' ') + (if (titles.size == 2) ": ${titles[0]} with ${titles[1]}" else "") + "."
         } else stemText(q)
-        add(say("Question $n of $total. $stem", q.book))
+        add("q" to say("Question $n of $total. $stem", q.book))
         if (withOptions && solved == null && q.kind != 'f' && q.options.isNotEmpty()) {
-            add(say("Options. " + q.options.mapIndexed { i, o -> "${i + 1}: ${o.trimEnd('.')}" }.joinToString(". ") + ".", q.book))
+            add("o" to say("Options. " + q.options.mapIndexed { i, o -> "${i + 1}: ${o.trimEnd('.')}" }.joinToString(". ") + ".", q.book))
         }
         val answer = when {
             q.kind == 'f' -> "Answer: " + q.answerText.removePrefix("ANS.").trim()
@@ -108,21 +116,21 @@ object McqSpeech {
             solved != null -> "Answer. " + solved.joinToString(". ") { "${it.first.trimEnd('.')}: ${it.second.replace(Regex("""\s+Codes?\b.*$"""), "").trimEnd('.')}" } + "."
             else -> "Answer: option ${q.answer + 1}. ${q.options[q.answer].trimEnd('.')}."
         }
-        add(say(answer, q.book))
+        add("a" to say(answer, q.book))
         // the explanation as shown: the solution bullets (else the one-line explanation), then the additional information
         val codeOnly = solved != null && Regex("""^\s*Correct (?:code|match)""").containsMatchIn(q.explanation)
         val why = if (q.solution.isNotEmpty()) q.solution else listOf(q.explanation).filter { it.isNotBlank() && !codeOnly }
-        why.forEachIndexed { i, line -> add(say((if (i == 0) "Explanation. " else "") + line.trim().let { if (it.endsWith('.') || it.endsWith('?')) it else "$it." }, q.book)) }
+        why.forEachIndexed { i, line -> add("x$i" to say((if (i == 0) "Explanation. " else "") + line.trim().let { if (it.endsWith('.') || it.endsWith('?')) it else "$it." }, q.book)) }
         q.extra.forEachIndexed { i, line ->
             val l = line.trim().removePrefix("⚠").trim()
-            add(say((if (i == 0) "Additional information. " else "") + (if (l.endsWith('.') || l.endsWith('?')) l else "$l."), q.book))
+            add("e$i" to say((if (i == 0) "Additional information. " else "") + (if (l.endsWith('.') || l.endsWith('?')) l else "$l."), q.book))
         }
         // the notes lines under the explanation, unless they only repeat it
         val said = (why + q.extra).joinToString(" ").lowercase()
-        notes.filter { it.trimEnd('.').lowercase() !in said }.take(3).forEachIndexed { i, line ->
+        notes.withIndex().filter { it.value.trimEnd('.').lowercase() !in said }.take(3).forEachIndexed { i, (at, line) ->
             // a whole linked table is long: keep its first sentences
             val short = if (line.length <= 420) line else line.take(420).substringBeforeLast(". ", line.take(420)) + "."
-            add(say((if (i == 0) "From your notes. " else "") + short.trimEnd('…', ' ').let { if (it.endsWith('.')) it else "$it." }, q.book))
+            add("n$at" to say((if (i == 0) "From your notes. " else "") + short.trimEnd('…', ' ').let { if (it.endsWith('.')) it else "$it." }, q.book))
         }
-    }.filter { it.isNotBlank() }
+    }.filter { it.second.isNotBlank() }
 }
