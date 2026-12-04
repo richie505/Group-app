@@ -91,13 +91,53 @@ object McqSpeech {
         return null
     }
 
+    private val ABBR = setOf("art", "arts", "no", "nos", "vs", "dr", "mr", "mrs", "ms", "st", "sr", "jr", "e.g", "i.e", "viz", "etc", "approx", "col", "gen", "lt", "prof", "sec", "cl", "vol", "pp", "cf", "ca", "c", "v", "rs")
+    private val SENTENCE_END = Regex("""[.?!]["'”’)]?\s+(?=[A-Z0-9"“'(])""")
+
+    /**
+     * The sentences of a line, as ranges of [text]: what is read (and pointed at) one at a time. Initials ("B. R.
+     * Ambedkar"), list numbers ("1. ...") and short forms ("Art. 21", "vs.") do not end a sentence; a fragment
+     * shorter than 20 characters stays with its neighbour.
+     */
+    fun sentenceRanges(text: String): List<IntRange> {
+        val out = ArrayList<IntRange>()
+        var start = 0
+        for (m in SENTENCE_END.findAll(text)) {
+            val dot = m.range.first
+            if (text[dot] == '.') {
+                val word = text.substring(start, dot).takeLastWhile { !it.isWhitespace() }.trimStart('(', '"', '“', '\'')
+                val initial = word.length == 1 && word[0].isLetter()
+                if (initial || word.isEmpty() || word.all { it.isDigit() } && word.length <= 2 || word.lowercase() in ABBR || word.takeLastWhile { it != '.' }.let { it.length == 1 && it[0].isUpperCase() && '.' in word }) continue
+            }
+            val end = dot + m.value.trimEnd().length - 1
+            if (end + 1 - start < 20) continue
+            out.add(start..end)
+            start = m.range.last + 1
+        }
+        if (start < text.length) {
+            if (text.length - start < 20 && out.isNotEmpty()) out[out.lastIndex] = out.last().first..text.lastIndex else out.add(start..text.lastIndex)
+        }
+        return out
+    }
+
+    /** A line as its sentences to speak: ("x0.0", "Explanation. First sentence."), ("x0.1", ...). */
+    private fun MutableList<Pair<String, String>>.sentences(mark: String, lead: String, text: String, book: Int, max: Int = Int.MAX_VALUE) {
+        var used = 0
+        sentenceRanges(text).forEachIndexed { k, r ->
+            if (used > max) return
+            val sen = text.substring(r).trim()
+            used += sen.length
+            add("$mark.$k" to say((if (k == 0) lead else "") + (if (sen.endsWith('.') || sen.endsWith('?') || sen.endsWith('!')) sen else "$sen."), book))
+        }
+    }
+
     fun parts(q: Question, n: Int, total: Int, withOptions: Boolean, notes: List<String> = emptyList()): List<String> =
         marked(q, n, total, withOptions, notes).map { it.second }
 
     /**
      * The parts to speak, each with what it is on screen, so the review can point at it while it is read:
-     * "q" the question, "o" the options, "a" the answer, "x0".. the explanation's lines, "e0".. the additional
-     * information, "n0".. the lines from the notes.
+     * "q.0".. the question's lines ("qall" when it is drawn as a table), "o" the options, "a" the answer, then sentence
+     * by sentence: "x0.0".. the explanation's lines, "e0.0".. the additional information, "n0.0".. the notes lines.
      */
     fun marked(q: Question, n: Int, total: Int, withOptions: Boolean, notes: List<String> = emptyList()): List<Pair<String, String>> = buildList<Pair<String, String>> {
         val match = runCatching { MatchLayout.parse(q.stem, q.options) }.getOrNull()
@@ -105,8 +145,19 @@ object McqSpeech {
         val stem = if (match != null && solved != null) {
             val titles = listOf(match.leftTitle, match.rightTitle).filter { it.isNotBlank() }
             (match.intro.ifBlank { "Match the following" }).trimEnd(':', '.', ' ') + (if (titles.size == 2) ": ${titles[0]} with ${titles[1]}" else "") + "."
-        } else stemText(q)
-        add("q" to say("Question $n of $total. $stem", q.book))
+        } else ""
+        val lines = q.stem.lines().filter { it.isNotBlank() }
+        if (match != null || PairsLayout.parse(q.stem) != null || q.table.isNotEmpty() || lines.size < 2) {
+            add("qall" to say("Question $n of $total. " + stem.ifEmpty { stemText(q) }, q.book))
+        } else {
+            // line by line, as on screen: the lead-in, each statement, the closing question
+            val labelled = lines.count { LINE_LABEL.containsMatchIn(it) }
+            val word = if (Regex("statement", RegexOption.IGNORE_CASE).containsMatchIn(q.stem)) "Statement " else ""
+            lines.forEachIndexed { l, raw ->
+                val line = (if (labelled >= 2) LINE_LABEL.replace(raw) { "$word${num(it.groupValues[1])}: " } else raw).trim().trimEnd('–', '—', '-', ' ')
+                add("q.$l" to say((if (l == 0) "Question $n of $total. " else "") + (if (line.endsWith('.') || line.endsWith('?') || line.endsWith(':')) line else "$line."), q.book))
+            }
+        }
         if (withOptions && solved == null && q.kind != 'f' && q.options.isNotEmpty()) {
             add("o" to say("Options. " + q.options.mapIndexed { i, o -> "${i + 1}: ${o.trimEnd('.')}" }.joinToString(". ") + ".", q.book))
         }
@@ -120,17 +171,16 @@ object McqSpeech {
         // the explanation as shown: the solution bullets (else the one-line explanation), then the additional information
         val codeOnly = solved != null && Regex("""^\s*Correct (?:code|match)""").containsMatchIn(q.explanation)
         val why = if (q.solution.isNotEmpty()) q.solution else listOf(q.explanation).filter { it.isNotBlank() && !codeOnly }
-        why.forEachIndexed { i, line -> add("x$i" to say((if (i == 0) "Explanation. " else "") + line.trim().let { if (it.endsWith('.') || it.endsWith('?')) it else "$it." }, q.book)) }
-        q.extra.forEachIndexed { i, line ->
-            val l = line.trim().removePrefix("⚠").trim()
-            add("e$i" to say((if (i == 0) "Additional information. " else "") + (if (l.endsWith('.') || l.endsWith('?')) l else "$l."), q.book))
+        if (q.solution.isNotEmpty()) q.solution.forEachIndexed { i, line -> sentences("x$i", if (i == 0) "Explanation. " else "", line.replace("**", ""), q.book) }
+        else if (why.isNotEmpty()) {
+            if (MarkdownText.looksLike(q.explanation)) add("x0" to say("Explanation. " + q.explanation, q.book))
+            else sentences("x0", "Explanation. ", q.explanation, q.book)
         }
-        // the notes lines under the explanation, unless they only repeat it
+        q.extra.forEachIndexed { i, line -> sentences("e$i", if (i == 0) "Additional information. " else "", line.replace("**", ""), q.book) }
+        // the notes lines under the explanation, unless they only repeat it (a whole linked table is long: its first sentences)
         val said = (why + q.extra).joinToString(" ").lowercase()
         notes.withIndex().filter { it.value.trimEnd('.').lowercase() !in said }.take(3).forEachIndexed { i, (at, line) ->
-            // a whole linked table is long: keep its first sentences
-            val short = if (line.length <= 420) line else line.take(420).substringBeforeLast(". ", line.take(420)) + "."
-            add("n$at" to say((if (i == 0) "From your notes. " else "") + short.trimEnd('…', ' ').let { if (it.endsWith('.')) it else "$it." }, q.book))
+            sentences("n$at", if (i == 0) "From your notes. " else "", line.trimEnd('…', ' '), q.book, max = 420)
         }
     }.filter { it.second.isNotBlank() }
 }

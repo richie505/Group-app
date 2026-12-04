@@ -609,15 +609,33 @@ private fun UnscoredNote(q: Question) {
 /** "Review all" read aloud: what is being read now ("q", "o", "a", "x0", "e1", "n0" - [com.appsc.prep.data.McqSpeech.marked]); "" when not listening. */
 private val LocalReading = androidx.compose.runtime.compositionLocalOf { "" }
 
-/** The pointer while listening: the part being read is highlighted and kept in view, like the line of the notes being read. */
+/**
+ * The pointer while listening: the part being read is kept in view and, when [paint], highlighted as a block. A part
+ * read sentence by sentence ("x0.2") is in view through its line's mark ("x0"); its sentence is painted by [reading].
+ */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun Modifier.readingMark(mark: String): Modifier {
-    val on = mark.isNotEmpty() && LocalReading.current == mark
+private fun Modifier.readingMark(mark: String, paint: Boolean = true): Modifier {
+    val now = LocalReading.current
+    val on = mark.isNotEmpty() && (now == mark || now.startsWith("$mark."))
     val req = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
-    LaunchedEffect(on) { if (on) runCatching { req.bringIntoView() } }
+    LaunchedEffect(on, now) { if (on) runCatching { req.bringIntoView() } }
     return this.bringIntoViewRequester(req)
-        .then(if (on) Modifier.clip(RoundedCornerShape(6.dp)).background(Color(0xFFFFE9A8)) else Modifier)
+        .then(if (on && paint) Modifier.clip(RoundedCornerShape(6.dp)).background(READING) else Modifier)
+}
+
+private val READING = Color(0xFFFFE9A8)
+
+/** [this] with the sentence of line [mark] being read highlighted (the same sentences [com.appsc.prep.data.McqSpeech] speaks). */
+@Composable
+private fun androidx.compose.ui.text.AnnotatedString.reading(mark: String): androidx.compose.ui.text.AnnotatedString {
+    val now = LocalReading.current
+    if (mark.isEmpty() || !now.startsWith("$mark.")) return this
+    val k = now.substring(mark.length + 1).toIntOrNull() ?: return this
+    val r = remember(text) { com.appsc.prep.data.McqSpeech.sentenceRanges(text) }.getOrNull(k) ?: return this
+    return androidx.compose.ui.text.AnnotatedString.Builder(this).apply {
+        addStyle(SpanStyle(background = READING), r.first, (r.last + 1).coerceAtMost(length))
+    }.toAnnotatedString()
 }
 
 @Composable
@@ -672,9 +690,9 @@ private fun Explanation(q: Question, correct: Boolean, picked: Int, onOpenNotes:
                             why.first, why.last + 1,
                         )
                     }
-                },
+                }.reading("x0"),
                 style = TextStyle(fontSize = 14.sp, lineHeight = 21.sp, color = C.Body),
-                modifier = Modifier.padding(top = 4.dp).readingMark("x0"),
+                modifier = Modifier.padding(top = 4.dp).readingMark("x0", paint = false),
             )
         }
         if (q.solution.isEmpty() && q.extra.isNotEmpty()) {
@@ -756,9 +774,9 @@ private fun Solution(q: Question, correct: Boolean, picked: Int) {
 
 @Composable
 private fun Bullet(text: String, ink: Color, mark: String = "") {
-    androidx.compose.foundation.layout.Row(Modifier.padding(top = 5.dp).readingMark(mark)) {
+    androidx.compose.foundation.layout.Row(Modifier.padding(top = 5.dp).readingMark(mark, paint = false)) {
         Text("•", style = TextStyle(fontSize = 14.sp, lineHeight = 21.sp, color = C.Body), modifier = Modifier.padding(end = 8.dp))
-        Text(boldRuns(text, ink), style = TextStyle(fontSize = 14.sp, lineHeight = 21.sp, color = C.Body))
+        Text(boldRuns(text, ink).reading(mark), style = TextStyle(fontSize = 14.sp, lineHeight = 21.sp, color = C.Body))
     }
 }
 
@@ -853,7 +871,26 @@ private fun optText(opt: String, match: com.appsc.prep.data.MatchLayout?) = if (
 private fun StemText(stem: String, match: com.appsc.prep.data.MatchLayout?, style: TextStyle) {
     if (match == null) {
         val pairs = remember(stem) { com.appsc.prep.data.PairsLayout.parse(stem) }
-        if (pairs == null) Text(stem, style = style) else {
+        if (pairs == null) {
+            // listening: the line being read ("q.2") is highlighted
+            val now = LocalReading.current
+            val at = if (now.startsWith("q.")) now.substring(2).toIntOrNull() else null
+            if (at == null) Text(stem, style = style) else Text(
+                buildAnnotatedString {
+                    append(stem)
+                    var pos = 0
+                    var n = 0
+                    for (line in stem.split("\n")) {
+                        if (line.isNotBlank()) {
+                            if (n == at) addStyle(SpanStyle(background = READING), pos, pos + line.length)
+                            n++
+                        }
+                        pos += line.length + 1
+                    }
+                },
+                style = style,
+            )
+        } else {
             if (pairs.intro.isNotBlank()) Text(pairs.intro, style = style)
             PairsTable(pairs)
             if (pairs.outro.isNotBlank()) Text(pairs.outro, style = style, modifier = Modifier.padding(top = 10.dp))
@@ -1213,7 +1250,7 @@ private fun ReviewList(
                     val match = remember(q.id, q.stem) { com.appsc.prep.data.MatchLayout.parse(q.stem, q.options) }
                     val readingNow = if (ours && pb?.pageId == "q:${q.id}") spoken[q.id]?.getOrNull(pb.part).orEmpty() else ""
                     androidx.compose.runtime.CompositionLocalProvider(LocalReading provides readingNow) {
-                    Column(Modifier.fillMaxWidth().readingMark("q")) {
+                    Column(Modifier.fillMaxWidth().readingMark("qall").readingMark("q", paint = false)) {
                         StemText(q.stem, match, TextStyle(fontSize = 16.sp, lineHeight = 23.sp, fontWeight = FontWeight.Medium, color = Color.Black))
                         if (q.table.isNotEmpty()) QuestionTable(q.table)
                     }
@@ -1439,10 +1476,10 @@ private fun FromNotes(q: Question, onOpenNotes: (Int, Int, Int) -> Unit, onPeek:
     Spacer(Modifier.height(10.dp))
     Text("FROM YOUR NOTES", style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.Green, letterSpacing = 0.8.sp))
     lines.forEachIndexed { li, it ->
-        Row(Modifier.padding(top = 5.dp).readingMark("n$li").height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
+        Row(Modifier.padding(top = 5.dp).readingMark("n$li", paint = false).height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
             Box(Modifier.width(3.dp).fillMaxHeight().background(C.Green))
             Spacer(Modifier.width(8.dp))
-            Text(it, style = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, color = C.Body))
+            Text(androidx.compose.ui.text.AnnotatedString(it).reading("n$li"), style = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, color = C.Body))
         }
     }
     Text(

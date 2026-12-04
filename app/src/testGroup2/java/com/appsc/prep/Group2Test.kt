@@ -309,8 +309,17 @@ class Group2Test {
         // every part read aloud says what it is on screen, for the pointer
         val pq = repo.parseMcqTree(1).rows.values.flatten().first { it.solution.size >= 2 && it.extra.isNotEmpty() }
         val marks = S.marked(pq, 1, 1, withOptions = true, notes = listOf("A line from the notes about something else entirely.")).map { it.first }
-        assertEquals(listOf("q", "o", "a", "x0", "x1"), marks.take(5))
-        assertTrue(marks.toString(), "e0" in marks && marks.last() == "n0")
+        assertTrue(marks.toString(), (marks[0] == "qall" || marks[0] == "q.0") && "o" in marks && "a" in marks)
+        assertTrue(marks.toString(), "x0.0" in marks && "x1.0" in marks && "e0.0" in marks && marks.last() == "n0.0")
+        // a statement question is read line by line, its explanation sentence by sentence
+        val st = com.appsc.prep.data.Question("t1", "Consider the following statements:\n1. A is B.\n2. C is D.\nWhich of the statements given above is/are correct?", emptyList(),
+            listOf("1 only", "2 only", "Both 1 and 2", "Neither 1 nor 2"), 3, "", false,
+            "Neither statement is correct. Statement 1 is wrong: A is not B at all. Statement 2 is wrong: Dr. B. R. Ambedkar said C is E.", emptyList())
+        val sm = S.marked(st, 1, 1, withOptions = false)
+        assertEquals(listOf("q.0", "q.1", "q.2", "q.3", "a", "x0.0", "x0.1", "x0.2"), sm.map { it.first })
+        assertTrue(sm[1].second, sm[1].second.startsWith("Statement 1: A is B"))
+        val ex = st.explanation
+        assertEquals(listOf("Neither statement is correct.", "Statement 1 is wrong: A is not B at all.", "Statement 2 is wrong: Dr. B. R. Ambedkar said C is E."), S.sentenceRanges(ex).map { ex.substring(it) })
         assertEquals("Only 1 and 2", S.romans("Only I and II"))
         assertEquals("Statements 2 and 4 are correct", S.romans("Statements II and IV are correct"))
         assertEquals("1, 2 and 3", S.romans("I, II and III"))
