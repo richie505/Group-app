@@ -486,7 +486,7 @@ private fun McqLeft(nav: Nav) {
         val days = java.time.temporal.ChronoUnit.DAYS.between(today, examDate).toInt()
         val doneToday = store.activity[today.toString()]?.mcqs ?: 0
         Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            StatBox(if (days > 0) n((left + days - 1) / days) else "–", if (days > 0) "a day to finish before the exam ($days days)" else "a day to finish", null, Modifier.weight(1f).fillMaxHeight())
+            StatBox(if (days > 0) n((left + days - 1) / days) else "–", if (days > 0) "needed a day · $days days to the exam" else "a day to finish", null, Modifier.weight(1f).fillMaxHeight())
             StatBox(n(doneToday), "practised today", null, Modifier.weight(1f).fillMaxHeight())
             StatBox(n(wrong.values.sum()), "to retry: wrong or answer seen", null, Modifier.weight(1f).fillMaxHeight())
         }
