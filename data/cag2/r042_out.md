@@ -105,7 +105,7 @@
 | Sivashankari | Literature and Education | Tamil Nadu |
 | Mamidala Jagadish Kumar | Literature and Education | Delhi |
 | A.E. Muthunayagam | Science and Engineering | Kerala |
-| Kailash Chandra Pant (Hindi writer) | Padma Shri 2026 | – |
+| Kailash Chandra Pant (Hindi writer) | – | – |
 | **Vladimer Mestvirishvili** (posthumous, Georgia) | Sports | **First foreign coach** to get a Padma Shri |
 | Mohan Nagar | Environmental conservation | – |
 ## Padma awards 2025 – one-line facts
@@ -436,7 +436,7 @@
 | N. Chandrasekaran | KBE (UK) | Knight Commander of the Order of the British Empire |
 | Dame Parveen Kumar | GBE (UK), King's Birthday Honours 2026 | Indian-origin gastroenterologist |
 | Meera Syal; Prof. Meena Upadhyay | Made Dames in the New Year Honours | – |
-| Safina (Safeena) Husain | TIME Women of the Year 2026 | Founder of Educate Girls |
+| Safina Hussain (Safeena Husain) | TIME Women of the Year 2026 | Founder of Educate Girls |
 | **Ram Mohan Naidu** (Union Civil Aviation Minister, from AP) | Purdue University's "38 by 38" Achievers (Nov 2026); WEF Young Global Leaders 2025 | – |
 | Soma Mandal (Delhi) | South Asia winner, Cambridge Dedicated Teacher Awards 2026 | – |
 ## Scientists and professionals
@@ -756,7 +756,7 @@
 ## National sports awards
 | Award | Instituted | Key detail |
 | **Arjuna** | **1961** (oldest) | ₹15 lakh |
-| **Dronacharya** (coaches) | 1985 | First hockey coach to get it – Gurdial Singh Bhangu (2000) |
+| **Dronacharya** (coaches) | 1985 | First: O.M. Nambiar (athletics), O.P. Bhardwaj (boxing), B.B. Bhagwat (wrestling); first hockey coach – Gurdial Singh Bhangu (2000) |
 | **Major Dhyan Chand Khel Ratna** (ex-Rajiv Gandhi) | 1991-92 | **₹25 lakh**; highest sporting award |
 | Tenzing Norgay National Adventure Award | 1993-94 | Renamed 2003; equal to Arjuna |
 - Normally given on **National Sports Day (29 August)**.
@@ -822,17 +822,17 @@
 
 ### Award → body, year and prize money
 | Award | Given by | Since | Prize |
-| Padma awards | Government of India (MHA notification) | 1954 | No cash |
+| Padma awards | Announced by MHA notification; conferred by the President | 1954 | No cash |
 | Jnanpith | Bharatiya Jnanpith | 1961 | ₹11 lakh |
 | Sahitya Akademi Award | Sahitya Akademi | 1955 | ₹1 lakh |
 | Saraswati Samman | K.K. Birla Foundation | 1991 | ₹15 lakh |
-| Dadasaheb Phalke Award | Government of India | 1969 | – |
-| Arjuna / Khel Ratna | Ministry of Youth Affairs and Sports | 1961 / 1991-92 | ₹15 lakh / ₹25 lakh |
+| Dadasaheb Phalke Award | Highest honour in Indian cinema | 1969 | – |
+| Arjuna / Khel Ratna | National sports awards | 1961 / 1991-92 | ₹15 lakh / ₹25 lakh |
 | Jeevan Raksha Padak | MHA | 1961 | Sarvottam ₹2 lakh |
 | Aapda Prabandhan Puraskar | MHA | 2019 | ₹51 lakh / ₹5 lakh |
 | Indira Gandhi Peace Prize | Indira Gandhi Memorial Trust | – | ₹1 crore |
 | Nobel Prize | Swedish and Norwegian bodies | 1901 | 12 million SEK (2026) |
-| Ramon Magsaysay Award | Foundation in Manila | 1957 | US$50,000 |
+| Ramon Magsaysay Award | Set up by the Rockefeller Brothers Fund; Manila | 1957 | US$50,000 |
 | Sakharov Prize | European Parliament | 1988 | €50,000 |
 | Booker Prize | Booker Prize Foundation | – | £50,000 |
 | Fields Medal | International Mathematical Union | 1936 | Every four years |
@@ -890,7 +890,7 @@
 | Arpita Singh; Pandit Manilal Nag | Painter; sitar maestro (9 Nov 2026) |
 | Kota Srinivasa Rao; Dharmendra | Telugu actor (13 July 2025); actor (November 2025) |
 
-### MOVE 60: Anniversaries – Vithalbhai Patel and Batukeshwar Dutt
+### MOVE 60: Anniversaries – Vithalbhai Patel, B.K. Dutt
 - **Vithalbhai Patel**: first Indian President of the Central Legislative Assembly (22 August 1925) – centenary marked in 2025 by the All India Speakers' Conference, Delhi; co-founded the Swaraj Party (1923).
 - **Batukeshwar Dutt**: with Bhagat Singh in the Central Assembly bombing, **8 April 1929**; born 18 November 1910, Burdwan.
 
