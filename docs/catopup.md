@@ -17,7 +17,8 @@ The notes cover news up to `covered_to` in `data/catopup/state.json`. A round ad
    `app/build.gradle.kts`; run the Group 2 tests; commit and push. `apply` also adds the round to
    `data/catopup/ca_update.json`: installed apps (4.20 and later) download that file from the repository's default
    branch by themselves and show the new items from their next start, so a new APK is not needed for every round.
-   Build and send a new APK only once a week (Sunday's run) or when the owner asks; it has every round built in.
+   Never build or send an APK for a round: the owner does not want app files (4 Dec 2026); the app gets the news
+   by download only.
    Report the count of items added, MCQs added and items dropped as unverified.
 
 Rules: Group 2 exam level only (one-fact headline items); nothing goes in on one source; pages are named by
