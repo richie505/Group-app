@@ -269,7 +269,9 @@ LAYOUT = {"flow": flow, "timeline": timeline, "tree": tree}
 # ---- pages ----
 def inline(t):
     t = html.escape(t)
-    return re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", t)
+    t = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", t)
+    # a book or paper title in single stars: italics
+    return re.sub(r"(?<![\w*])\*([^*\n]+?)\*(?![\w*])", r"<i>\1</i>", t)
 
 
 def section_html(title, blocks, diagrams, key):
