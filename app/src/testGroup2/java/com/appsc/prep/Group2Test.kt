@@ -318,6 +318,8 @@ class Group2Test {
         val sm = S.marked(st, 1, 1, withOptions = false)
         assertEquals(listOf("q.0", "q.1", "q.2", "q.3", "a", "x0.0", "x0.1", "x0.2"), sm.map { it.first })
         assertTrue(sm[1].second, sm[1].second.startsWith("Statement 1: A is B"))
+        // "Question + answer" only: stops at the answer
+        assertEquals(listOf("q.0", "q.1", "q.2", "q.3", "a"), S.marked(st, 1, 1, withOptions = false, notes = listOf("A notes line that is long enough to read."), explain = false).map { it.first })
         val ex = st.explanation
         assertEquals(listOf("Neither statement is correct.", "Statement 1 is wrong: A is not B at all.", "Statement 2 is wrong: Dr. B. R. Ambedkar said C is E."), S.sentenceRanges(ex).map { ex.substring(it) })
         assertEquals("Only 1 and 2", S.romans("Only I and II"))

@@ -228,6 +228,15 @@ class ProgressStore(private val prefs: Storage) {
     var speechRate by mutableFloatStateOf(prefs.getFloat(KEY_RATE, 1f))
         private set
 
+    /** Review all read aloud: with the explanation (true) or only the question and its answer. */
+    var listenExplain by mutableStateOf(prefs.getString(KEY_LISTEN_EXPLAIN) != "0")
+        private set
+
+    fun changeListenExplain(on: Boolean) {
+        listenExplain = on
+        prefs.putString(KEY_LISTEN_EXPLAIN, if (on) "1" else "0")
+    }
+
     /**
      * Moves read marks, bookmarks and the last position to the new subsection ids once per notes version
      * ([Repository.idMoves]). A merged page's read mark is dropped: the page it went into keeps its own mark.
@@ -791,6 +800,7 @@ class ProgressStore(private val prefs: Storage) {
         const val KEY_NOTES_MODE = "notes_mode"
         const val KEY_MISSED = "missed"
         const val KEY_GAME = "game"
+        const val KEY_LISTEN_EXPLAIN = "listen_explain"
         const val KEY_BADGES = "game_badges"
         const val KEY_IDS = "ids_version"
         const val KEY_ADDED = "added_notes"

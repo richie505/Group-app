@@ -131,15 +131,15 @@ object McqSpeech {
         }
     }
 
-    fun parts(q: Question, n: Int, total: Int, withOptions: Boolean, notes: List<String> = emptyList()): List<String> =
-        marked(q, n, total, withOptions, notes).map { it.second }
+    fun parts(q: Question, n: Int, total: Int, withOptions: Boolean, notes: List<String> = emptyList(), explain: Boolean = true): List<String> =
+        marked(q, n, total, withOptions, notes, explain).map { it.second }
 
     /**
      * The parts to speak, each with what it is on screen, so the review can point at it while it is read:
      * "q.0".. the question's lines ("qall" when it is drawn as a table), "o" the options, "a" the answer, then sentence
      * by sentence: "x0.0".. the explanation's lines, "e0.0".. the additional information, "n0.0".. the notes lines.
      */
-    fun marked(q: Question, n: Int, total: Int, withOptions: Boolean, notes: List<String> = emptyList()): List<Pair<String, String>> = buildList<Pair<String, String>> {
+    fun marked(q: Question, n: Int, total: Int, withOptions: Boolean, notes: List<String> = emptyList(), explain: Boolean = true): List<Pair<String, String>> = buildList<Pair<String, String>> {
         val match = runCatching { MatchLayout.parse(q.stem, q.options) }.getOrNull()
         val solved = match?.let { m -> q.options.getOrNull(q.answer)?.let { pairs(m, it) } }
         val stem = if (match != null && solved != null) {
@@ -168,6 +168,8 @@ object McqSpeech {
             else -> "Answer: option ${q.answer + 1}. ${q.options[q.answer].trimEnd('.')}."
         }
         add("a" to say(answer, q.book))
+        // "Question + answer" only: quick revision, no explanation
+        if (!explain) return@buildList
         // the explanation as shown: the solution bullets (else the one-line explanation), then the additional information
         val codeOnly = solved != null && Regex("""^\s*Correct (?:code|match)""").containsMatchIn(q.explanation)
         val why = if (q.solution.isNotEmpty()) q.solution else listOf(q.explanation).filter { it.isNotBlank() && !codeOnly }

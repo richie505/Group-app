@@ -1082,6 +1082,7 @@ private fun ReviewList(
         val list = shownSet
         if (from !in list.indices) return
         val opts = withOptions
+        val explain = store.listenExplain
         scope.launch {
             app.repo.abbreviations
             app.repo.checkedAcronyms
@@ -1091,10 +1092,10 @@ private fun ReviewList(
             val filed = list.filter { it.book in books }.associate { it.id to app.repo.mcq(it.book).placeOf(it.id) }
             fun page(i: Int): com.appsc.prep.ui.components.SpeechPage {
                 val q = list[i]
-                val notes = runCatching {
+                val notes = if (!explain) emptyList() else runCatching {
                     books[q.book]?.let { com.appsc.prep.data.NotesExcerpt.forMcq(q, it, app.repo.noteLinks[q.id], filed[q.id])?.third }
                 }.getOrNull().orEmpty()
-                val marked = com.appsc.prep.data.McqSpeech.marked(q, i + 1, list.size, opts, notes)
+                val marked = com.appsc.prep.data.McqSpeech.marked(q, i + 1, list.size, opts, notes, explain)
                 spoken[q.id] = marked.map { it.first }
                 return com.appsc.prep.ui.components.SpeechPage("q:${q.id}", "MCQ ${i + 1} of ${list.size}", marked.map { it.second })
             }
@@ -1200,11 +1201,27 @@ private fun ReviewList(
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(C.AccentSoft).padding(12.dp)) {
                         Text("LISTEN AND REVISE", style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.Accent, letterSpacing = 0.8.sp))
                         Text(
-                            if (ours) "Reading question ${at + 1} of ${shownSet.size}: the question, its answer, then the explanation."
-                            else "Hear every question here with its answer and explanation, one after another. Keeps playing with the screen locked.",
+                            if (ours) "Reading question ${at + 1} of ${shownSet.size}: the question, its answer" + (if (store.listenExplain) ", then the explanation." else ".")
+                            else "Hear every question here with its answer" + (if (store.listenExplain) " and explanation" else "") + ", one after another. Keeps playing with the screen locked.",
                             style = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, color = C.Body),
                             modifier = Modifier.padding(top = 2.dp),
                         )
+                        // what to hear: a quick question-and-answer run, or with the explanation
+                        Spacer(Modifier.height(8.dp))
+                        Text("WHAT TO HEAR", style = TextStyle(fontSize = 10.sp, fontWeight = FontWeight.Bold, color = C.Muted, letterSpacing = 0.6.sp))
+                        Row(Modifier.padding(top = 4.dp).fillMaxWidth().height(IntrinsicSize.Min).clip(RoundedCornerShape(10.dp)).background(Color.White).border(1.dp, C.Accent, RoundedCornerShape(10.dp))) {
+                            listOf(false to "Question + answer", true to "Question + answer + explanation").forEach { (ex, label) ->
+                                val on = store.listenExplain == ex
+                                Box(
+                                    Modifier.weight(1f).fillMaxHeight().background(if (on) C.Accent else Color.Transparent)
+                                        .clickable { if (!on) { store.changeListenExplain(ex); if (ours) listen(at) } }
+                                        .padding(horizontal = 6.dp, vertical = 9.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text(label, style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = if (on) Color.White else C.Accent, textAlign = TextAlign.Center))
+                                }
+                            }
+                        }
                         Spacer(Modifier.height(8.dp))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             @Composable
