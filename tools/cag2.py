@@ -139,23 +139,73 @@ def check(j, quiet=False):
     return not errs
 
 
-def new_sections():
-    """{row: [(title, blocks)]}: each rewritten section, then the blocks other sections moved into it."""
-    out, incoming = {}, {}
+def merge_jobs():
+    """data/cag2/rNNN_merge_in.md: a rewritten section + the blocks other sections handed over to it."""
+    incoming = {}
     for row in vis_rows():
         j = f"r{row:03d}"
         if not check(j, quiet=True):
             raise SystemExit(f"{j} does not pass")
-        _, subs, moves = parse(f"{D}/{j}_out.md")
-        out[row] = list(subs)
-        for target, t, b in moves:
-            incoming.setdefault(target, []).append((t, b))
-    for row, items in incoming.items():
-        have = {t for t, _ in out[row]}
-        for t, b in items:
-            title = t if t not in have else f"{t} (more)"
-            have.add(title)
-            out[row].append((title, b))
+        for line_row, t, body in raw_moves(f"{D}/{j}_out.md"):
+            incoming.setdefault(line_row, []).append((row, t, body))
+    ix = json.load(open(f"{G}/index.json"))["books"][5]["rows"]
+    for row in vis_rows():
+        j = f"r{row:03d}"
+        text = open(f"{D}/{j}_out.md").read()
+        cut = re.search(r"(?m)^### MOVE\s+\d+", text)
+        own = text[:cut.start()] if cut else text
+        own = re.sub(r"(?m)^# .*$", f"# SECTION {row} | {ix[row]['title']}", own, count=1)
+        parts = [own.rstrip(), "", "# HANDED OVER"]
+        for src, t, body in incoming.get(row, []):
+            parts.append(f"### FROM {src}: {t}\n{body.strip()}\n")
+        open(f"{D}/{j}_merge_in.md", "w").write("\n".join(parts) + "\n")
+        print(j, len(incoming.get(row, [])), "handed-over blocks", len(" ".join(b for _, _, b in incoming.get(row, [])).split()), "words")
+
+
+def raw_moves(path):
+    """[(target row, topic, markdown body)] of a rewritten section's MOVE blocks."""
+    text = open(path).read()
+    out = []
+    for m in re.finditer(r"(?ms)^### MOVE\s+(\d+)\s*:\s*(.+?)\n(.*?)(?=^### |\Z)", text):
+        out.append((int(m.group(1)), m.group(2).strip(), m.group(3)))
+    return out
+
+
+def final_check(j, quiet=False):
+    p = f"{D}/{j}_final.md"
+    if not os.path.exists(p):
+        if not quiet:
+            print(j, "missing final")
+        return False
+    _, subs, moves = parse(p)
+    _, old, _ = parse(f"{D}/{j}_out.md")
+    have = {t for t, _ in subs}
+    errs = [f"page lost: {t}" for t, _ in old if t not in have]
+    if moves:
+        errs.append("MOVE blocks left in the final")
+    if len(subs) > 30:
+        errs.append(f"{len(subs)} pages")
+    for t, b in subs:
+        if len(t) > 70:
+            errs.append(f"title over 70: {t[:40]}")
+        if words(b) < 15:
+            errs.append(f"page almost empty: {t}")
+    w0, w1 = sum(words(b) for _, b in old), sum(words(b) for _, b in subs)
+    if w1 < w0 * 0.97:
+        errs.append(f"final is shorter than the section was ({w1} < {w0} words)")
+    if not quiet:
+        print(j, "ok" if not errs else "FAIL", f"({len(old)} -> {len(subs)} pages, {w0} -> {w1} words)", *errs[:8], sep="\n  " if errs else " ")
+    return not errs
+
+
+def new_sections():
+    """{row: [(title, blocks)]}: each final section (rewritten + what other sections handed over, merged)."""
+    out = {}
+    for row in vis_rows():
+        j = f"r{row:03d}"
+        if not final_check(j, quiet=True):
+            raise SystemExit(f"{j}_final does not pass")
+        out[row] = list(parse(f"{D}/{j}_final.md")[1])
     # research additions (data/cag2/new_*.jsonl): {"row","sub": title,"md": markdown lines, "mcqs":[...]}
     for f in sorted(glob.glob(f"{D}/new_*.out.jsonl")):
         for line in open(f):
@@ -306,6 +356,10 @@ if __name__ == "__main__":
     c = sys.argv[1]
     if c == "check":
         [check(j) for j in sys.argv[2:]]
+    elif c == "mergejobs":
+        merge_jobs()
+    elif c == "fcheck":
+        [final_check(j) for j in sys.argv[2:]]
     elif c == "mcqjobs":
         mcqjobs()
     elif c == "qcheck":
