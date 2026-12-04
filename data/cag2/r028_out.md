@@ -271,3 +271,562 @@
 | India's methane | Third-largest emitter after China and USA; agriculture is the main source (73.96%) |
 | Climate and Clean Air Coalition | UNEP-led; India joined 2019 |
 | Black carbon | A particle, outside the greenhouse gases |
+
+### Tigers and tiger reserves
+## Numbers and bodies
+| Item | Key detail |
+| Tiger reserves | **58** (Sep 2026); **Madhav NP** (Shivpuri, MP) = 58th; MP has the most (9) |
+| Project Tiger | **1 April 1973** (9 reserves) |
+| NTCA | **2006**, under the 2006 amendment of the Wildlife (Protection) Act 1972 |
+| AITE 2022 | **3,682** tigers (minimum 3,167; 1,411 in 2006); estimation every four years by NTCA + WII |
+| Top States (2022) | **MP 785**, Karnataka 563, Uttarakhand 560 |
+| India's share | About 70% of the world's wild tigers |
+| International Tiger Day | **29 July** – set at the Saint Petersburg Tiger Summit, 2010 |
+| Global Tiger Forum | HQ **New Delhi**; the only intergovernmental body for tigers |
+| M-STrIPES | Monitoring System for Tigers – Intensive Protection and Ecological Status; 2010 |
+| IUCN status | Endangered |
+| Tiger deaths 2025 (NTCA) | **166** (126 in 2024); MP 55, Maharashtra 38 |
+| Largest tiger reserve / Critical Tiger Habitat | **Nagarjunasagar-Srisailam** (AP/Telangana) |
+## CA|TS accreditation
+- CA|TS = Conservation Assured Tiger Standards; launched at the 1st Asian Parks Congress, **Japan, 2013**; 7 pillars, 17 elements.
+- India has **24** accredited tiger reserves; Assam has 4 – Manas, Kaziranga, Orang, **Nameri** (latest).
+- Nameri TR: Sonitpur, Assam; river Jia Bhoroli; "Nameri Wild Classroom" launched.
+## Reserves in news
+| Reserve | Key detail |
+| NSTR (AP) | Four female tigers from Chandrapur (Maharashtra) and Madhya Pradesh to NSTR; gaur translocation from September 2026 |
+| Tiger "**Explorer**" | From Tadoba-Andhari TR; crossed the Godavari into East Godavari; released in **Papikonda National Park** on 14 Feb 2026 |
+| Papikonda NP | East & West Godavari; a National Park (2008) without Tiger Reserve notification |
+| Palamu TR (Jharkhand) | India's **first AI-based human-elephant conflict research centre**; one of the first nine tiger reserves |
+| Ratapani TR (MP) | To be renamed after **Dr. Vishnu Shridhar Wakankar**, discoverer of the Bhimbetka rock shelters |
+| Melghat TR | First tiger reserve in Maharashtra; BNHS released 15 critically endangered Indian vultures |
+| D'Ering Memorial WLS (Arunachal) | Tiger camera-trapped for the first time in nearly two decades |
+| Veerangana Durgavati TR (MP) | Merger of Nauradehi and Durgavati sanctuaries; third cheetah site |
+| Kali TR (Karnataka) | Dandeli WLS + Anshi NP |
+
+### Big cats: IBCA, cheetah, lion, snow leopard
+## International Big Cat Alliance (IBCA)
+| Fact | Key detail |
+| Launch | By PM Modi on **9 April 2023** at **Mysuru** – 50 years of Project Tiger |
+| Status | Treaty-based organisation from 23 January 2025; HQ **New Delhi** |
+| Seven big cats | Tiger, lion, leopard, snow leopard, cheetah, jaguar, puma; India has five |
+| Members | Saudi Arabia joined on 22 May 2026; **Bangladesh** became the **27th member** (July 2026) |
+| **First IBCA Summit** | Hosted by India, **1–3 June 2026, New Delhi** |
+| Outcome | "**New Delhi Declaration**" – first international declaration exclusively on big cats |
+## Project Cheetah
+| Fact | Key detail |
+| Extinct in India | Declared in **1952** |
+| Launch | **17 September 2022**, **Kuno NP** (Sheopur, MP) |
+| Batches | Namibia 8 (Sept 2022) → South Africa 12 (Feb 2023) → **Botswana 9** (28 Feb 2026) |
+| Population | **59** on 12 October 2026 |
+| Sites in MP | Kuno (first), Gandhi Sagar WLS (Mandsaur), Veerangana Durgavati TR |
+| Status | African cheetah Vulnerable; Asiatic cheetah (Iran) Critically Endangered |
+## Asiatic lion
+- **16th Lion Census (May 2025): 891 lions**, only in Gujarat; **Gir** is the only natural habitat; Barda WLS is the second home; IUCN Endangered.
+## Snow leopard
+| Fact | Key detail |
+| Project Snow Leopard | Launched **January 2009**; J&K, Ladakh, Himachal Pradesh, Uttarakhand, Sikkim, Arunachal Pradesh |
+| Three large landscapes | **Hemis-Spiti** (Ladakh + Himachal), **Nanda Devi-Gangotri** (Uttarakhand), **Khangchendzonga-Tawang** (Sikkim + Arunachal) |
+| SPAI 2024 | India **718** snow leopards; **Ladakh 477** (highest) |
+| India's first high-altitude Snow Leopard Safari | Launched **7 October 2026** at **Leh**, Ladakh, in Wildlife Week |
+| Status | *Panthera uncia*; IUCN **Vulnerable**; Schedule I |
+| Symbol | State animal of Himachal Pradesh; UT animal of Ladakh |
+| National symbol abroad | **Kyrgyzstan** declared the snow leopard its national symbol (Dec 2023) |
+| International Snow Leopard Day | 23 October |
+> The three landscapes span five States/UTs – they are not confined to Uttarakhand.
+## Clouded leopard
+- **Mission Clouded Leopard**: Meghalaya (State Animal *Neofelis nebulosa*; IUCN Vulnerable), launched on International Clouded Leopard Day.
+
+### Elephants, rhinos and other mammals
+## Elephants
+| Fact | Key detail |
+| SAIEE 2021–25 | India's **first DNA-based elephant count**, by the Wildlife Institute of India (Oct 2025) |
+| Count | **22,446** (27,312 in 2017) |
+| Top States | **Karnataka 6,013** (largest), Assam 4,159, **Tamil Nadu 3,136**, Kerala 2,785 |
+| Project Elephant | **1992**; elephant reserves **33** |
+| **Gaja Mitra** scheme | Human-elephant conflict – approved by the **Assam** Cabinet (10 July 2025) |
+| India's share | Over 60% of the world's Asian elephants |
+## Andhra Pradesh and elephants
+| Fact | Key detail |
+| Kumki elephants | Trained captive elephants used to drive away or capture wild elephants |
+| Karnataka → AP (May 2025) | Four kumkis from **Dubare Elephant Camp**, Kodagu to a camp in **Chittoor** |
+| Camps | Musalimadugu, Palamaner (Chittoor district); Guchimi (Parvathipuram-Manyam) |
+| AP Elephant Task Force | Formed under the guidance of Deputy CM K. Pawan Kalyan |
+| **Koundinya** | AP's only Elephant Reserve |
+## Kaziranga and rhinos
+| Fact | Key detail |
+| Kaziranga | NP 1974; UNESCO WHS 1985; about two-thirds of the world's one-horned rhinos |
+| Elevated corridor | PM Modi inaugurated a **34.5 km** elevated corridor |
+| Mining | The SC's Central Empowered Committee pulled up Assam over mining near the park (Aug 2026) |
+| Hargila Army | Assam's community conservation model led by **Purnima Devi Barman** |
+| Rhisotope Project | Radioactive tagging of rhino horns against poaching |
+## Other mammals
+| Species | Key detail |
+| Hangul (Kashmir red deer) | J&K State animal; **first reproductive calendar** by CSIR-CCMB LaCONES with WTI, Dachigam NP |
+| Lion-tailed macaque | Endangered; CCMB's 40-year study in the Anamalai Hills |
+| Pangolins | Indian – Endangered; Chinese – Critically Endangered |
+| Ganges river dolphin | National aquatic animal (2009) |
+| Odisha Dolphin Census 2026 | 765 – highest in five years |
+| Dugong | "Sea cow"; India's only herbivorous marine mammal; IUCN Vulnerable; **Palk Bay** Dugong Conservation Reserve (2022) – India's first; World Dugong Day 28 May |
+| Asia's first desert-themed drive-through night safari | **Juna Deesa, Banaskantha** (Gujarat); approved by the Central Zoo Authority, 12 Aug 2026 |
+
+### Birds, reptiles and aquatic species
+## Birds
+| Species | Key detail |
+| **Great Indian Bustard** | Critically Endangered; Rajasthan State Bird; global population below 200; main threat power-line collisions; two captive-bred males released at Sam, **Desert National Park** (Jaisalmer); breeding centres at Ramdevra and Sam |
+| GIB jumpstart | Chick hatched 26 March 2026 at Naiya grassland, Kutch – first successful jumpstart use in Gujarat |
+| White-bellied heron | Critically Endangered; Lohit basin (Arunachal) holds about 70% of India's birds; threatened by a hydropower project |
+| Jerdon's Courser | Endemic to the Eastern Ghats of **Andhra Pradesh**; rediscovered 1986 |
+| Indian Skimmer | Endangered; BNHS + NMCG project |
+| Asian Openbill Storks | Arrived late at **Punyakshetram**, Rajanagaram mandal, East Godavari (AP) – a traditional nesting site |
+| Goa Bird Atlas | Goa – second state after Kerala to publish a state bird atlas |
+| India's first Owl Festival | **Pingori, near Pune**, by the Ela Foundation (2018) |
+## Reptiles and amphibians
+| Species | Key detail |
+| Gharial | Critically Endangered; largest habitat **Chambal**; **Gandak** (Bihar) is the second-largest |
+| Ganges soft-shell turtle | India's first satellite-tagged one released 15 May 2026 in Kaziranga |
+| Olive Ridley | Mass nesting at Gahirmatha and Rushikulya (Odisha); **Operation Olivia** – Indian Coast Guard |
+| Asian giant tortoise | Critically Endangered; first artificial hatching in mainland Asia at Manipur Zoological Garden (Aug 2025) |
+| Saltwater crocodile | Rising in the Sundarbans – Bhagabatpur Crocodile Project |
+| Russell's viper | Causes more snakebite deaths than any other Indian snake |
+| Himalayan Salamander | One of two salamander species in India; Darjeeling |
+## Symbols and Red List
+| Fact | Key detail |
+| National fish | Commonly given as the **Indian Mackerel**; no national fish has been formally notified |
+| Hilsa | National fish of Bangladesh |
+| Kerala's state microbe | *Bacillus subtilis* – Kerala is the first state to declare one |
+| IUCN Red List 2026 | Numbat downlisted to Near Threatened; desert rain frog uplisted to Vulnerable; Emperor penguin and Antarctic fur seal uplisted to Endangered |
+| Coral reefs (IUCN, Oct 2026) | 96% of shallow-water coral reef ecosystems at risk of collapse by 2075 |
+| Operation Thunder | Wildlife-trafficking crackdown by INTERPOL + WCO |
+| TRAFFIC | Created by WWF + IUCN |
+
+### Protected areas: numbers, new sites and ESZs
+## Numbers (2026)
+| Category | Number |
+| National Parks | **109** |
+| Wildlife Sanctuaries | **573** |
+| Tiger Reserves | **58** |
+| Elephant Reserves | **33** |
+| Biosphere Reserves | **18** (13 in UNESCO's World Network) |
+## Designations
+| Designation | Body | Latest |
+| UNESCO biosphere reserve | UNESCO MAB | **Cold Desert BR** (Lahaul-Spiti, HP) = India's **13th** in the World Network (Sep 2025) |
+| Hope Spot | Mission Blue | – |
+| National Geo-Heritage Site | GSI | Yana Caves (2026) |
+| Blue Flag beach | Foundation for Environmental Education, Denmark | India now has **22**; Ladghar, Guhagar and Shrivardhan – Maharashtra's first (Nov 2026) |
+| Agasthyamalai BR | UNESCO MAB 2016 | SC ordered removal of encroachments |
+- International Day for Biosphere Reserves: **3 November**. Gulf of Mannar: India's first marine biosphere reserve (1989).
+## Andhra Pradesh
+| Fact | Key detail |
+| **Seshachalam** | Biosphere Reserve, 2010 – AP's first BR |
+| **Koundinya** | AP's only Elephant Reserve |
+| NSTR | Largest tiger reserve |
+| Papikonda | National Park (2008) on both banks of the Godavari |
+| Kolleru | AP's only Ramsar site |
+## New and renamed protected areas
+| Site | Key detail |
+| Maharashtra (31 Oct 2026) | **Kolamarka** Conservation Reserve and expanded **Tansa** to be wildlife sanctuaries; 14 new Conservation Reserves; State Board for Wildlife chaired by the CM |
+| **Aralam Butterfly Sanctuary** (Kannur) | Renamed from Aralam WLS – Kerala's first butterfly sanctuary |
+| Kerala | India's **first state-level Red List of Ecosystems** (Kerala State Biodiversity Board, Oct 2026) |
+| Centre of Excellence on Human-Wildlife Conflict | WII-SACON campus, **Coimbatore** (10 Jul 2026) |
+| Lakshadweep | India's only coral atoll archipelago; giant coral colony 'Potato Patch' near Kadmat Island |
+| Tulip Garden, Srinagar | Asia's largest |
+## Eco-sensitive zones
+- ESZs are notified under the **Environment (Protection) Act, 1986**.
+- In news: Mahananda WLS (West Bengal cut its ESZ from 5 km to 1 km); Bannerghatta NP (CEC – restore the 2016 ESZ); Kali TR; Barasingha WLS (UP); Kumbhalgarh WLS; Parvati–Arga Bird Sanctuary.
+- Wildlife (Protection) Act, 1972: Section 36A – Conservation Reserves; Central Zoo Authority est. 1992.
+
+### Western Ghats, Aravalli and Great Nicobar
+## Western Ghats ESA – 7th draft
+| Fact | Key detail |
+| Issued by | MoEFCC – draft ESA notification reissued for the **seventh time** |
+| Area | **56,825.7 sq km** in **six States**: Gujarat, Maharashtra, Goa, Karnataka, Kerala, Tamil Nadu |
+| Largest / smallest | Karnataka 20,668 sq km / Gujarat 449 sq km |
+| Banned | Mining, quarrying, new thermal plants, red-category industries |
+| Legal basis | Environment (Protection) Act, 1986 |
+| Gadgil panel (WGEEP, 2011) | Entire Ghats as ESA, graded ESZ-I, II, III |
+| Kasturirangan panel (HLWG, 2013) | About **37%** (~60,000 sq km); Karnataka rejects it |
+| Western Ghats | Sahyadri; UNESCO WHS 2012; highest peak **Anamudi** (Kerala) |
+> In the draft, hydel projects are regulated, not banned.
+## Aravalli
+| Fact | Key detail |
+| Supreme Court (Nov 2025) | Uniform definition – only hills above **100 m** are Aravallis; fresh mining leases paused |
+| 29 December 2025 | The definition order was **stayed** (bench led by CJI Surya Kant) |
+| Expert committee | Chaired by Kanchan Devi – to define the range's limits |
+| The range | India's oldest; Gujarat to Delhi; highest peak **Guru Shikhar** (Mount Abu) |
+| Aravalli Green Wall | 5-km buffer in 29 districts of four states |
+## Great Nicobar Island Project
+| Fact | Key detail |
+| NGT ruling | **16 Feb 2026** – upheld the environmental clearance |
+| Components | International Container Transshipment Terminal at **Galathea Bay**, greenfield airport, township, power plant |
+| Concerns | Rainforest loss; **Giant Leatherback Turtle** nesting; **Shompen** (PVTG) and Nicobarese |
+| Indira Point | India's southernmost point |
+## Other rulings and disputes
+- Madras High Court declared the **Thamirabarani** River a 'legal person'.
+- Rajaji NP (Uttarakhand): SC allowed a road, no commercial vehicles.
+- Protests against the 11,200 MW **Siang Upper** Multipurpose Project, Arunachal Pradesh (Oct 2026).
+- CEC = Central Empowered Committee; assists the Supreme Court on forest and wildlife matters.
+
+### New species: animals
+## Reports
+| Fact | Key detail |
+| Animal Discoveries 2025 | **709** species (483 new to science); released 30 Jun 2026 in Kolkata on ZSI's 111th foundation day |
+| Top State (animals) | **Kerala** (98) |
+| Lepidoptera checklist | ZSI – India's first comprehensive checklist of butterflies and moths: **13,703** species |
+| ZSI | Est. **1916**, HQ **Kolkata**; Director Dr Dhriti Banerjee (first woman Director) |
+## Andhra Pradesh and Telangana
+| Species | Type | Place |
+| *Hamataliwa papikonda* | Lynx spider | **Papikonda NP**, Andhra Pradesh (ZSI) |
+| *Bascanichthys chepakakiensis* | Snake eel | Near **Kakinada** Fishing Harbour, AP |
+| *Phidiana unilineata* | Sea slug | Rediscovered off **Visakhapatnam** (first recorded 1864) |
+| *Hemidactylus cairnicola* | Gecko | Nalgonda, Telangana |
+| *Hemidactylus koyaorum* | Gecko | Pakhal WLS, Warangal; honours the Koya tribe |
+## Rest of India (2025–2026)
+| Species | Type | Place / key detail |
+| ***Glyptotermes chiraharitae*** | Dampwood **termite** | Kakkayam, Malabar WLS, **Kerala**; *chiraharita* = evergreen |
+| ***Sphaerotheca varshaabhu*** | Burrowing **frog** | Urban **Bengaluru**, Karnataka; named after the rains in which it breeds |
+| *Echinorhinus roinee* (Indian Bramble Shark) | Deep-sea shark | Kollam, Kerala (ZSI + ICAR-CMFRI) |
+| *Jingophrys tanogogo* | Horned frog | Arunachal – India's first documented snail-eating frog |
+| *Liocheles similipalensis* | Scorpion | Similipal Tiger Reserve, Odisha |
+| *Gegeneophis chandgadi* | Caecilian (legless amphibian) | Chandgad, Kolhapur, Maharashtra |
+| *Dicharax tilariensis* | Land snail | Tilari, Kolhapur |
+| *Rhysida* (three species) | Centipedes | Western Ghats; India's Rhysida species now 23 |
+| *Simonia lawbah* | Ray spider – **India's first Simonia** | Krem Lawbah cave, Meghalaya |
+| *Mesalina bishnoi* | Lizard – **India's first Mesalina** | Bikaner, Rajasthan; honours the Bishnoi community |
+| *Mimeusemia kali* | Forester moth | Kali Tiger Reserve, Karnataka |
+| *Nyctibatrachus kali* | Kali Night Frog | Kali Tiger Reserve |
+| *Apristurus drona* | Deep-sea shark | Off Kollam, Kerala |
+| *Cyttopsis indica* (Indian Dory) | Deep-sea fish | Arabian Sea off Kerala |
+| *Dipturus dhritiae* | Deep-sea skate | Arabian Sea; named after Dhriti Banerjee |
+| *Rakthamichthys anchi* | Blind, blood-red swamp eel | Goalpara, Assam |
+| *Lycodon irwini* | Irwin's wolf snake | Great Nicobar Island |
+| *Habropoda adi* | Solitary bee | Arunachal; honours the Adi tribe |
+| *Amolops kamal* | Cascade frog | Kiphire, Nagaland |
+| *Trachischium lalremsangai* | Snake | Mizoram and Myanmar |
+| *Calamaria mizoramensis* | Reed snake | Mizoram |
+| *Labeo kaage* | Freshwater fish | Cauvery, Karnataka |
+| *Euthalia zubeengargi* | Butterfly | Arunachal Pradesh |
+| *Gichak nakna* | Subterranean fish | Western Assam |
+| *Cnemaspis brahmaputra* | Gecko | Assam |
+| *Dravidogecko coonoor* | Gecko | Coonoor, Nilgiris |
+| *Gegeneophis valmikii* | Caecilian | Northern Western Ghats, Maharashtra |
+| *Leiogalathea samudragiri* | Squat lobster | Near Minicoy – Samudrayaan / Deep Ocean Mission |
+| *Lepidocampa sikkimensis* | Diplura | Sikkim – first Diplura described by Indians |
+- ZSI documented 191 cockroach species with India's first DNA barcode library for cockroaches.
+## World firsts (from past questions)
+| Fact | Key detail |
+| World's first fluorescent frog | Polka-dot tree frog, found in March 2017 near Santa Fe, **Argentina** |
+| Tillyardembiids | Fossils of the world's first plant pollinators – **Russia** |
+| *Spinosaurus mirabilis* | Dinosaur from Niger (central Sahara) |
+> ZSI = animals, BSI = plants. Chiraharitae is a termite, not a plant.
+
+### New species: plants, fungi and rediscoveries
+## Reports and bodies
+| Fact | Key detail |
+| Plant Discoveries 2025 | **353** taxa (221 new to science); top State **Arunachal Pradesh** (49) |
+| BSI | Botanical Survey of India; est. **1890**, HQ **Kolkata**, under MoEFCC |
+## New plants and fungi
+| Species | Type | Place / key detail |
+| ***Impatiens karuppusamyi*** | Balsam (new plant) | Kalakad Mundanthurai Tiger Reserve, TN; discovered by the **Botanical Survey of India** |
+| *Ammannia telanganensis* | Freshwater flowering plant | Amrabad TR and Ranga Reddy wetlands, Telangana |
+| *Dicliptera pakhalika* | Flowering plant | Pakhal WLS, Warangal (BSI) |
+| *Didymocarpus nautiyalii* | Herb | Shi-Yomi, Arunachal Pradesh |
+| *Osbeckia assamensis* | Plant | Manas National Park, Assam |
+| *Osbeckia zubeengargiana* | Plant | Manas NP – named after Zubeen Garg |
+| *Ophiorrhiza shidiensis, O. pemae* | Coffee-family plants | Changlang, Arunachal |
+| *Solanum pandeyi* | Wild brinjal | Andaman Islands; used by the Great Andamanese |
+| *Crotalaria phulei* | Flowering plant | Near Nagpur; named after Savitribai Phule |
+| *Leucas draupadiae* | Plant | Cuddalore (TN); honours President Droupadi Murmu |
+| *Interfilum shuklaii* | Green algae | Kerala; named after astronaut Shubhanshu Shukla |
+| *Actinidia indica* | Wild kiwi | Near Ziro Valley, Arunachal |
+| *Micromonospora shyamaprasadii* | Bacterium | Raiganj University; honours Syama Prasad Mukherjee |
+| *Impatiens nagorum* | Balsam | Fakim WLS, Nagaland |
+| *Hemileccinum indicum* | Bolete mushroom | Bageshwar, Uttarakhand – genus first recorded in India |
+| Five new *Impatiens* | Balsams | Kerala's Western Ghats (Idukki, Ernakulam) |
+## Rediscoveries
+| Species | Key detail |
+| *Cyananthus hookeri* | Alpine flower rediscovered after 158 years, Tawang |
+| *Vaccinium piliferum* | Rediscovered after 188 years, Changlang, Arunachal |
+| *Henckelia monophylla* | Rediscovered after ~189 years, Arunachal |
+| *Rungia masterii* | Rediscovered after ~180 years, Jatinga hills, Assam |
+| *Myiophanes kempi* (assassin bug) | Rediscovered after ~100 years, Andaman caves |
+
+### Forests, mangroves, coasts and oceans
+## Forests
+| Fact | Key detail |
+| ISFR 2023 | Forest + tree cover **8,27,357 sq km = 25.17%** of area; forest cover 21.76%; policy goal 33% |
+| ISFR | Biennial, by the **Forest Survey of India** (est. 1981, Dehradun) |
+| 77th Van Mahotsav | 1–7 July 2026; started **1950** by **K. M. Munshi** |
+| Himalayan forest fires | About 17% of landmass but about 57% of fire incidents; chir pine needles = "Pirul" |
+| Forest fires in news | Valley of Flowers NP; Lohit Valley; Pangolakha WLS (Sikkim) |
+| Anavaran portal | FSI – satellite alerts on forest loss |
+| Nagar Van Yojana | Target 1,000 urban forests by 2026–27 |
+| Lantana to biochar | Pilot at **Amrabad Tiger Reserve** (Telangana) |
+## Mangroves and coasts
+| Fact | Key detail |
+| Mangrove cover (ISFR 2023) | 4,992 sq km; **West Bengal** > Gujarat > A&N Islands |
+| MISHTI target | About 54,000 ha (540 sq km) by 2028 |
+| Mangrove Alliance for Climate | Led by UAE and Indonesia; launched at COP27 |
+| IUCN 2024 | 50% of the world's mangrove ecosystems at risk of collapse |
+| Sundarbans | Largest mangrove; Royal Bengal Tiger |
+| Pichavaram (Tamil Nadu) | Mangrove forest near Chidambaram; valued at ₹2,485.38 crore |
+| Coringa | Mangroves in the Godavari delta (AP) |
+| India's coastline | **11,098.81 km** (revised) |
+| India's reef regions | Gulf of Mannar, Gulf of Kutch, Lakshadweep, Andaman-Nicobar |
+## Oceans
+| Fact | Key detail |
+| Offshore blocks near Great Nicobar | Ministry of Mines notified 2 blocks for nodules and crusts – 1,632 sq km |
+| ISA contracts | India – first country with **two ISA sulphide contracts** |
+| UN Ocean Decade | 2021–2030 |
+| BOB-NOR | Bay of Bengal Ocean Research Network – India, Sri Lanka, Bangladesh, Maldives (Nov 2026) |
+| EEZ | 200 nautical miles under UNCLOS |
+
+### Air quality: Swachh Vayu, NCAP, AQI and GRAP
+## Swachh Vayu Survekshan
+| Category | 2025 winner | 2026 winner |
+| Category-1 (10 lakh+) | **Indore** | **Lucknow**; Indore 2nd, Jabalpur 3rd |
+| Category-2 (3–10 lakh) | Amravati | **Rourkela**; **Guntur** joint 2nd |
+| Category-3 (under 3 lakh) | Dewas (MP) | **Kalinganagar** |
+| Fact | Key detail |
+| Survey | By MoEFCC since 2022–23; covers **130 NCAP cities**; 5th awards on 7 Sep 2026 |
+| Clean Air Day | International Day of Clean Air for Blue Skies – **7 September** (Swachh Vayu Diwas) |
+| Wards | Municipal wards included for the first time in 2026 |
+| Guntur | Joint 2nd in 2026 (6th in 2025) |
+## NCAP and monitoring
+| Fact | Key detail |
+| NCAP | Launched **2019** by MoEFCC; **130 cities** in 24 States/UTs |
+| Target | 40% cut in particulate matter by 2026 (base 2017); tracked on the **PRANA** portal |
+| SAMEER app | AQI for 292+ cities |
+| **AATAL** (25 Oct 2026) | World's first integrated air pollution analysis centre, for Delhi-NCR; inaugurated by Dr. Jitendra Singh |
+| Most polluted city | 2024 – **Byrnihat**; 2025 – **Loni**; most polluted country 2025 – Pakistan |
+| Delhi | PM2.5 102 µg/m³ in 2025–26 (limit 40 µg/m³) |
+## AQI, GRAP and laws
+| Fact | Key detail |
+| National AQI (2015) | **6 categories, 8 pollutants** (methane not included) |
+| GRAP | Graded Response Action Plan, Delhi-NCR (2017); **4 stages**; enforced by the **CAQM** |
+| CAQM | Commission for Air Quality Management – Act of 2021 |
+| Air Act | 1981 (Water Act 1974 set up the CPCB) |
+| NGT Act | 2010 |
+| CPCB industry classes | Red, Orange, Green, White and **Blue** (essential environmental services) |
+| Stubble burning | Haryana set up a **Parali Protection Force** |
+| Green firecrackers | By **CSIR-NEERI** – SWAS, STAR, SAFAL; about 30% less particulate matter |
+
+### Waste, pollution and environmental disasters
+## Solid Waste Management Rules, 2026
+| Fact | Key detail |
+| In force | **1 April 2026**; notified by MoEFCC under the Environment (Protection) Act, 1986; replace the 2016 Rules |
+| Segregation | **Four-way** at source: wet, dry, sanitary, special-care |
+| Bin colours | Green – wet; Blue – dry; Red – sanitary; Black – special-care |
+| Bulk generators | More than 100 kg/day waste – must process on site |
+## E-waste and plastic
+| Fact | Key detail |
+| E-waste | 13.98 lakh tonnes (2024–25); India **3rd-largest** generator after China and USA |
+| E-Waste (Management) Rules | **2022**; in force 1 Apr 2023; Extended Producer Responsibility |
+| Basel Convention | Hazardous wastes; India is a party |
+| First plastic-free oil terminal | Jawahar Dweep Marine Oil Terminal (Mumbai Port Authority) |
+| UNEA-5 (2022) | Agreed to negotiate a legally binding plastics treaty |
+| Varkala (Kerala) | In the UN's first list of "20 Cities Towards Zero Waste" |
+| Carbosulfan | Agriculture Ministry proposed a complete ban on this insecticide |
+## Oil spills and disasters
+| Event | Country | Key detail |
+| **Exxon Valdez** (1989) | USA (Alaska) | Tanker **oil spill** disaster |
+| Gulfstream oil spill (Feb 2024) | **Trinidad and Tobago** | PM Keith Rowley declared a **national emergency** |
+| Oil spill off Qeshm Island (Aug 2026) | Iran | Threatened the Hara mangroves |
+| Bald Range wildfire (Aug 2026) | Canada (British Columbia) | State of emergency |
+| ONGC well blowout (June 2025) | Sivasagar, Assam | Controlled by 21 June |
+| **Plachimada** | Palakkad, **Kerala** | Groundwater depletion blamed on the Coca-Cola bottling plant |
+> An oil spill is a man-made (technological) disaster, not a natural one.
+
+### Cyclones, monsoon and extreme weather
+## Cyclones that hit Andhra Pradesh
+| Cyclone | Named by | Key detail |
+| **Montha** (Oct 2025) | **Thailand** | Landfall near the **Kakinada** coast, 28 Oct 2025 |
+| **Arnab** (Oct 2026) | **Bangladesh** | Severe cyclonic storm; crossed near **Narsapur** on 28 Oct 2026 |
+| **Murasu** (Nov 2026) | **India** | Tamil word for a large war drum; formed 1 Nov 2026 |
+| **Akvan** (Nov 2026) | **Iran** | Formed 16 Nov 2026; forecast landfall between Nellore and Tuni, 20 Nov – third cyclone in about a month to hit AP |
+## Other cyclones
+| Cyclone | Named by | Key detail |
+| Ditwah (late Nov 2025) | Yemen | Hit Sri Lanka; India ran **Operation Sagar Bandhu** |
+| Senyar (Nov 2025) | UAE | Rare cyclone in the Strait of Malacca |
+| Gezani (Feb 2026) | – | Struck Madagascar |
+## Naming and terms
+| Fact | Key detail |
+| Naming body | WMO/ESCAP Panel on Tropical Cyclones – **13 members**, 13 names each = 169 names |
+| Who names | **RSMC New Delhi (IMD)** for the North Indian Ocean |
+| Next names | Kani (Maldives), Elgaman (Oman), Seil (Oman), Sahab (Pakistan) |
+| Terms | Hurricane (Atlantic), typhoon (NW Pacific), willy-willy (Australia) |
+| IMD | Est. **1875**; Ministry of Earth Sciences |
+| WMO | Est. 1950, HQ **Geneva** |
+> Names are used in sequence; the country of landfall does not matter.
+## Monsoon and El Niño
+| Fact | Key detail |
+| El Niño | Warming of the central-eastern equatorial Pacific; weakens the Indian monsoon; La Niña strengthens it |
+| 2026 monsoon | First-month deficit about 40%; El Niño intensifying since August 2026 |
+| Southwest monsoon 2025 | 8% above normal; LPA = 87 cm |
+| Northeast monsoon 2025 | Onset 16 October 2025; gives over 30% of AP's annual rain |
+| Rayalaseema drought (Kharif 2026) | **Kurnool** worst hit, then Nandyal and YSR Kadapa |
+## Weather terms
+| Term | Key detail |
+| Heat wave (IMD) | Maximum at least 40°C in plains, 30°C in hills; departure 4.5–6.4°C |
+| Cloudburst (IMD) | At least 100 mm in one hour over 20-30 sq km |
+| Western Disturbance | Brings winter rain to north-west India; helps wheat |
+| Omega Block | Caused Europe's 2026 heatwave |
+| Bomb cyclone | Mid-latitude storm; pressure drops at least 24 millibars in 24 hours |
+| Double cicada emergence (USA, 2024) | Two broods emerged together – first in **221 years** (last in 1803) |
+
+### Glaciers, GLOFs, volcanoes and earthquakes
+## Glacial lakes and Himalayan disasters
+| Fact | Key detail |
+| Nepal disaster (26 Aug 2026) | Rock-ice collapse near the Nepal-China border; floods on the Bhotekoshi-Trishuli; India sent relief |
+| **Ghepang Ghat** Glacial Lake | Lahaul and Spiti, **Himachal Pradesh** – grew **178%** (ISRO) |
+| CWC report (June 2025) | 432 of 681 glacial lakes expanding; Arunachal Pradesh 197 (highest) |
+| National GLOF Risk Mitigation Programme | ₹150 crore; Arunachal, Himachal, Sikkim, Uttarakhand |
+| Vasundhara Lake, Chamoli | Uttarakhand's first real-time GLOF early warning system |
+| Past GLOFs | Kedarnath 2013; South Lhonak Lake, Sikkim, 2023 |
+| Glacial Lake Atlas 2023 | By NRSC (ISRO) |
+| Thwaites Glacier | West Antarctica – the "Doomsday Glacier" |
+| Aletsch Glacier | Switzerland – largest glacier in the Alps |
+## Disaster management
+| Fact | Key detail |
+| NDMA | Disaster Management Act **2005**; chaired by the **PM**; SDMA – CM |
+| NDMA guidelines | India's first national guidelines for Disaster Victim Identification |
+| Kerala | First state to declare **tidal flooding** a state-specific disaster |
+| Uttar Pradesh | Considering bee attacks as a state-notified disaster |
+| Dam Safety Act | 2021 |
+## Volcanoes
+| Volcano | Place |
+| **Barren Island** | A&N – India's only active volcano |
+| **Baratang** | A&N – India's only active mud volcano; erupted 2 Oct 2025 |
+| **Hayli Gubbi** | Ethiopia – erupted 23 Nov 2025, first in nearly 12,000 years; ash reached India |
+| Mayon, Kanlaon | Philippines |
+| Anak Krakatau, Merapi, Semeru, Lewotobi Laki Laki, Dukono | Indonesia |
+| Kīlauea | Hawaii, USA – shield volcano |
+| Volcán de Fuego | Guatemala |
+| Sakurajima | Japan |
+| Piton de la Fournaise | Réunion Island (France) |
+- Pacific Ring of Fire: about 75% of volcanoes and 90% of earthquakes.
+- Earthquakes: M6.5 near Japan's Bonin (Ogasawara) Islands (26 Oct 2026); Tonga M 7.6.
+
+### GI tags
+## Law and numbers
+| Fact | Key detail |
+| Law | Geographical Indications of Goods (Registration and Protection) Act, **1999**; in force 15 September 2003 |
+| GI Registry | **Chennai**; administered by DPIIT (Ministry of Commerce and Industry) |
+| Validity | **10 years**, renewable |
+| First GI | **Darjeeling Tea** (West Bengal), 2004-05 |
+| Total | **822** (125 new in 2025-26) |
+| Top States | **Uttar Pradesh 83**, Tamil Nadu 76, then West Bengal |
+| Target | 10,000 GI registrations by 2030 |
+| **Nihonshu** (Japanese sake) | Application by the **Embassy of Japan** – first product from Japan to apply; registered 2024 |
+| Bharat GI MoU | MSME Ministry + DPIIT, 5 Aug 2026 – GI producers onboarded to ONDC and GeM |
+## New GI products (2025–2026)
+| State | Products |
+| Gujarat | **Ambaji Mohanthal Prasad** (Oct 2026); Unjha Cumin, Unjha Fennel, Pithora Painting |
+| Jharkhand | **Mandar** (folk drum); Bhagaiya Silk, Kuchai Silk |
+| Himachal Pradesh | **Seabuckthorn** (Charma) – Spiti; Chamba Metal Art; Kinnauri Apple; Kinnauri Topi |
+| West Bengal | 23 new tags (Jun 2026): Jolbhora Sandesh, Santiniketan Batik, Murshidabad Silk, Bengal Nolen Gur |
+| Haryana | **Sirsa Kinnow** – Haryana's first fruit GI |
+| Tripura | Sarinda (string instrument) |
+| Bihar | Bawan Buti sarees, Patharkatti stone craft, Pidiya painting |
+| Madhya Pradesh | Mandu Khurasani Imli (baobab fruit), Sitahi Kutki |
+| Assam | Karbi Anglong Handloom, Assam Bihu Pepa |
+| Rajasthan | Nagauri Ashwagandha – second agricultural GI after Sojat Mehndi |
+| Tamil Nadu | Five tags incl. Woraiyur cotton sari, Thooyamalli rice |
+- Most new GIs in 2025-26: Madhya Pradesh 26, West Bengal 24.
+- Natural-goods GIs include Makrana Marble and Panna Diamond.
+
+### Green firsts, geo-heritage, campaigns and alliances
+## Firsts
+| First | Key detail |
+| First city to run on 100% renewable energy in the daytime | **Diu** Smart City (solar) |
+| First carbon-neutral airport in Asia-Pacific | **Indira Gandhi International Airport**, Delhi (2016) |
+| World's first fully solar-powered airport | **Cochin** International Airport |
+| First railway station with ISO certification (clean and green environment, NGT directions) | **Guwahati** |
+| First treaty-based IGO headquartered in India | International Solar Alliance |
+| First port-based e-methanol plant | Deendayal Port, **Kandla**, Gujarat |
+| World Heritage Irrigation Structure (ICID, Aug 2026) | **Parichha Weir**, Jhansi, on the Betwa |
+## Alliances and initiatives
+| Initiative | Key detail |
+| **Global River Cities Alliance (GRCA)** | Led by **NMCG** (Ministry of Jal Shakti); launched at **COP28, Dubai** (Dec 2023) |
+| Mangrove Alliance for Climate | UAE and Indonesia; COP27 |
+| Tropical Forest Forever Facility | Brazil's fund, launched at COP30; India only an observer |
+| International Nitrogen Initiative | Set up in 2003 |
+| IBCA | India-led; HQ New Delhi |
+> GRCA was launched at COP28 in Dubai, not in New Delhi.
+## Campaigns and events
+| Event | Key detail |
+| World Environment Day sapling | PM **Narendra Modi** planted a Kadamb sapling at his official residence on 5 June 2015; a Sindoor sapling on 5 June 2025 |
+| Science Express Climate Action Special (May 2017) | AP halts – **Kottavalasa** and **Gudivada** |
+| **Shirui Lily Festival** | **Manipur** (Ukhrul district) |
+| Sustainable Mountain Development Summit XI | **Leh, Ladakh**, 10–12 October 2022; theme "Harnessing tourism for sustainable mountain development" |
+| WWF Global Conservation Conference | Jaipur, 21 Sep 2026 |
+| Sustainable Aviation Fuel | Indian Oil's **Panipat** refinery (Nov 2026) |
+## Geo-heritage
+| Site | Key detail |
+| **Yana Caves** (Karnataka) | National Geo-Heritage Site, 13 April 2026 |
+| **Guryul Ravine** (Srinagar) | National Geo-heritage Site, 16 October 2025 |
+| **Erra Matti Dibbalu** | Red sand dunes near **Visakhapatnam** – a National Geo-Heritage Site |
+| Varkala Cliff (Kerala) | On the UNESCO Tentative List (Sept 2025) |
+| Mawmluh Cave (Meghalaya) | Among the first 100 IUGS geological sites |
+| UNESCO Global Geoparks | 12 new (April 2026) → 241 in 51 countries |
+| GSI | Est. **1851**, HQ **Kolkata**; declares National Geo-Heritage Sites |
+
+### MOVE 54: Environment days and themes
+| Day | Date | Theme / note |
+| World Wetlands Day 2026 | 2 February | "Wetlands and traditional knowledge: Celebrating cultural heritage" |
+| World Wildlife Day 2026 | 3 March | "Medicinal and Aromatic Plants: Conserving Health, Heritage and Livelihoods" |
+| World Environment Day 2025 | 5 June | "Ending Plastic Pollution" |
+| International Tiger Day | 29 July | – |
+| International Day of Clean Air for Blue Skies | 7 September | – |
+| Ozone Day | 16 September | – |
+| World Food Day | 16 October | – |
+| International Snow Leopard Day | 23 October | – |
+| International Day for Biosphere Reserves | 3 November | First observed 2022 |
+| World Dugong Day | 28 May | – |
+| 2026 | – | UN International Year of Rangelands and Pastoralists |
+
+### MOVE 18: Border passes, straits and islands in news
+- Lipulekh Pass (Pithoragarh): India-China border trade resumed after six years; first India-China trading point (1992).
+- Nathu La (Sikkim): trade to resume 1 Aug 2026; Shipki La is in Himachal Pradesh.
+- Strait of Hormuz: about 20% of global crude; Bab-el-Mandeb = "Gate of Tears".
+- Falkland Islands: British Overseas Territory; Argentina calls them Islas Malvinas; capital Stanley.
+- Tuvalu: capital Funafuti; world's fourth-smallest country, threatened by sea-level rise.
+- Chagos Islands: UK–Mauritius talks; base at Diego Garcia. Takeshima / Dokdo: Japan vs South Korea.
+
+### MOVE 12: UNGA resolution on equal-area maps
+- Moved by Togo ("Correct the Map"); 164 of 193 in favour including India; USA voted against.
+
+### MOVE 67: River water disputes and tribunals
+- Ravi-Beas Tribunal and KWDT-II (AP, Telangana, Karnataka, Maharashtra) extended by one year under the ISRWD Act, 1956.
+- Mekedatu: Tamil Nadu Assembly resolution against Karnataka's dam on the Cauvery.
+- Pennaiyar: SC told the Centre to set up a tribunal (Tamil Nadu vs Karnataka, Article 131).
+- Indus Waters Treaty (19 September 1960, World Bank) put in abeyance by India.
+
+### MOVE 67: Forest Rights Act status
+- FRA, 2006: nodal Ministry of Tribal Affairs; 51.23 lakh claims, 25.11 lakh titles distributed (mid-2025); highest pending – Telangana.
+
+### MOVE 79: Water, bee and tribal schemes
+| Scheme | Key detail |
+| River Basin Management Scheme | Extended 2026–27 to 2030–31; ₹2,183 crore; Ministry of Jal Shakti |
+| National Beekeeping and Honey Mission | "Sweet Revolution"; ₹500 crore; National Bee Board; Madhukranti portal |
+| Dharti Aaba Janjatiya Gram Utkarsh Abhiyan | Launched October 2024 |
+| Adi Karmayogi Abhiyan | Sept 2025 – tribal grassroots leadership in 1 lakh villages |
+| Jal Sanchay Jan Bhagidari | 1 crore artificial recharge structures by May 2026 |
+| India International Water Week (9th) | 22–26 Sep 2026, Bharat Mandapam; theme "Climate Resilient Water Management" |
+| Small River Rejuvenation Framework | Draft under the National Mission for Clean Ganga |
+
+### MOVE 24: Deep ocean research
+- Deep Ocean Mission (2021, MoES, ₹4,077 crore); Samudrayaan = manned deep-sea mission under it.
+- Sagar Manthan research vessel launched by GRSE, Kolkata for NCPOR, Goa.
+
+### MOVE 73: Power capacity and waterways data
+- CEA National Generation Adequacy Plan: 520 GW (Jan 2026) → 1,121 GW by 2035–36; non-fossil 786 GW.
+- 111 National Waterways (Act of 2016); 32 operational.
+
+### MOVE 60: Dr Ram Bux Singh
+- ₹5 commemorative stamp (15 Nov 2026) on Dr Ram Bux Singh, India's biogas pioneer, on his birth centenary.
+
+### MOVE 115: Andhra Pradesh GI tags
+- Araku Coffee – GI in 2019; Mangalagiri saree sought GI registration.
+
+### MOVE 109: Artificial reefs at Visakhapatnam
+- Jalari Yendada artificial reefs launched 20 May 2025 by Fisheries Minister Kinjarapu Atchannaidu under PMMSY.
