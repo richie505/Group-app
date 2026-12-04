@@ -464,7 +464,7 @@ internal fun QuizRound(
                                 q.options.forEachIndexed { i, opt -> OptionCard(i, optText(opt, match), picked, q.answer) { pick(i) } }
                                 if (answered) {
                                     Spacer(Modifier.height(8.dp))
-                                    Explanation(q, picked == q.answer, picked, onOpenNotes, onGoogleExplain, onPeek)
+                                    Explanation(q, picked == q.answer, picked, onOpenNotes, onGoogleExplain, onPeek, listen = true)
                                 } else HintBox(q) { revealed += q.id }
                             }
                         }
@@ -660,7 +660,33 @@ private fun androidx.compose.ui.text.AnnotatedString.reading(mark: String): andr
 }
 
 @Composable
-private fun Explanation(q: Question, correct: Boolean, picked: Int, onOpenNotes: (Int, Int, Int) -> Unit, onGoogle: (() -> Unit)? = null, onPeek: (() -> Unit)? = null, review: Boolean = false) {
+private fun Explanation(q: Question, correct: Boolean, picked: Int, onOpenNotes: (Int, Int, Int) -> Unit, onGoogle: (() -> Unit)? = null, onPeek: (() -> Unit)? = null, review: Boolean = false, listen: Boolean = false) {
+    // in practice: the explanation read aloud on request (answer, explanation, additional information, notes lines),
+    // with the same pointer as Review all; it stops when the next question shows
+    val app = LocalApp.current
+    val speech = if (listen) app.platform.speech else null
+    val pb = speech?.playback?.value
+    val pageId = "x:${q.id}"
+    val reading = pb?.active == true && pb.pageId == pageId
+    var marks by remember(q.id) { mutableStateOf(emptyList<String>()) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    androidx.compose.runtime.DisposableEffect(q.id) { onDispose { if (speech?.playback?.value?.pageId == pageId) speech.stop() } }
+    fun listenNow() {
+        val sp = speech ?: return
+        scope.launch {
+            app.repo.abbreviations
+            app.repo.checkedAcronyms
+            val notes = runCatching {
+                com.appsc.prep.data.NotesExcerpt.forMcq(q, app.repo.book(q.book), app.repo.noteLinks[q.id], app.repo.mcq(q.book).placeOf(q.id))?.third
+            }.getOrNull().orEmpty()
+            // what the box shows: from the answer on (not the question, which was just read on screen)
+            val parts = com.appsc.prep.data.McqSpeech.marked(q, 1, 1, withOptions = false, notes = notes, explain = true)
+                .filter { !it.first.startsWith("q") && it.first != "o" }
+            marks = parts.map { it.first }
+            sp.play(com.appsc.prep.ui.components.SpeechPage(pageId, "Explanation", parts.map { it.second }), 0, app.store.speechRate) { null }
+        }
+    }
+    androidx.compose.runtime.CompositionLocalProvider(LocalReading provides (if (reading) marks.getOrNull(pb!!.part).orEmpty() else LocalReading.current)) {
     Column(
         Modifier
             .fillMaxWidth()
@@ -668,11 +694,25 @@ private fun Explanation(q: Question, correct: Boolean, picked: Int, onOpenNotes:
             .background(if (correct || review) C.GreenSoft else C.HighSoft)
             .padding(14.dp),
     ) {
-        Text(
-            if (correct && !review) "Correct!" else "Answer: (${q.answer + 1}) ${q.options.getOrElse(q.answer) { "" }}",
-            style = TextStyle(fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold, color = if (correct || review) C.Green else C.High),
-            modifier = Modifier.readingMark("a"),
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                if (correct && !review) "Correct!" else "Answer: (${q.answer + 1}) ${q.options.getOrElse(q.answer) { "" }}",
+                style = TextStyle(fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold, color = if (correct || review) C.Green else C.High),
+                modifier = Modifier.weight(1f).readingMark("a"),
+            )
+            if (speech != null) {
+                IconButton(
+                    onClick = { if (!reading) listenNow() else if (pb?.playing == true) speech.pause() else speech.resume() },
+                    modifier = Modifier.size(40.dp).clip(CircleShape).background(if (reading) C.Accent else Color.White),
+                ) {
+                    Icon(
+                        if (reading && pb?.playing == true) Icons.Filled.Pause else androidx.compose.material.icons.Icons.Outlined.Headphones,
+                        if (reading && pb?.playing == true) "Pause" else "Listen to the explanation",
+                        tint = if (reading) Color.White else C.Accent,
+                    )
+                }
+            }
+        }
         if (q.solution.isNotEmpty()) {
             Solution(q, correct, picked)
         } else if (q.explanation.isNotBlank()) {
@@ -750,6 +790,7 @@ private fun Explanation(q: Question, correct: Boolean, picked: Int, onOpenNotes:
                 Text("• $it", style = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, color = C.Body), modifier = Modifier.padding(top = 3.dp))
             }
         }
+    }
     }
 }
 

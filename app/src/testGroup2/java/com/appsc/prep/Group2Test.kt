@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
@@ -429,6 +430,17 @@ class Group2Test {
         runBlocking { repo.caUpdates() }
         shot("13_today_new_ca") { com.appsc.prep.ui.screens.TodayScreen(nav) }
         rule.onNodeWithText("Review all 306").assertExists()
+    }
+
+    /** Practice: a right answer's explanation box has the listen button beside "Correct!". */
+    @Test fun explanationListenButton() {
+        val q = runBlocking { repo.mcq(3).subQuestions(17, 8) }.first { it.scored && it.answer in it.options.indices }
+        shot("14_explanation_listen_pre") { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("sub", 3, 17, 8), "all", "Subsection MCQs", nav) }
+        rule.onNodeWithText(q.options[q.answer], substring = true).performClick()
+        rule.waitForIdle()
+        rule.onNode(androidx.compose.ui.test.hasScrollToNodeAction()).performScrollToNode(hasText("Correct!"))
+        rule.onNodeWithContentDescription("Listen to the explanation").assertExists()
+        rule.onRoot().captureRoboImage("screenshots/group2/14_explanation_listen.png")
     }
 
     /** A linked notes line reads as a sentence: a table row with its column names, not bare cells under a header row. */
