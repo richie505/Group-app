@@ -3,6 +3,8 @@
 package com.appsc.prep.ui.screens
 
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.text.style.TextAlign
@@ -986,10 +988,55 @@ private fun ReviewList(
     androidx.compose.runtime.SideEffect { onShow(current) }
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     val scope = androidx.compose.runtime.rememberCoroutineScope()
+    // listen and revise: each MCQ read aloud (question, answer, explanation), one after another; the screen follows
+    val app = LocalApp.current
+    val speech = app.platform.speech
+    val pb = speech?.playback?.value
+    var mine by remember { mutableStateOf(false) }
+    var withOptions by rememberSaveable { mutableStateOf(false) }
+    var chooseVoice by remember { mutableStateOf(false) }
+    val ours = mine && pb?.active == true
+    fun listen(from: Int) {
+        val sp = speech ?: return
+        val list = shownSet
+        if (from !in list.indices) return
+        val opts = withOptions
+        scope.launch {
+            app.repo.abbreviations
+            app.repo.checkedAcronyms
+            fun page(i: Int) = com.appsc.prep.ui.components.SpeechPage(
+                "q:${list[i].id}", "MCQ ${i + 1} of ${list.size}", com.appsc.prep.data.McqSpeech.parts(list[i], i + 1, list.size, opts),
+            )
+            var cursor = from
+            mine = true
+            sp.play(page(from), 0, store.speechRate) {
+                cursor += 1
+                if (cursor < list.size) page(cursor) else null
+            }
+        }
+    }
+    fun stopListening() {
+        if (mine) speech?.stop()
+        mine = false
+    }
     fun go(to: Int) {
         pos = to
         scope.launch { listState.scrollToItem(1) }
+        if (ours) listen(to)
     }
+    // the screen shows the MCQ being read
+    LaunchedEffect(pb?.pageId, ours) {
+        if (ours) {
+            val i = shownSet.indexOfFirst { "q:${it.id}" == pb?.pageId }
+            if (i >= 0 && i != pos) {
+                pos = i
+                listState.scrollToItem(1)
+            }
+        }
+    }
+    LaunchedEffect(filter) { if (mine && pb?.active == true && shownSet.none { "q:${it.id}" == pb.pageId }) stopListening() }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { stopListening() } }
+    if (chooseVoice) VoiceDialog { chooseVoice = false }
     Column(Modifier.fillMaxSize()) {
     // long-press any text of the review (question, options, explanation) for Meaning / Copy, as in the quiz
     DictionaryArea(onOpenNotes, Modifier.weight(1f)) {
@@ -1056,6 +1103,46 @@ private fun ReviewList(
                         shape = RoundedCornerShape(10.dp),
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp),
                     ) { Text("Practise again", color = C.Ink, style = TextStyle(fontSize = 13.sp), maxLines = 1) }
+                }
+                if (speech != null && shownSet.isNotEmpty()) {
+                    Spacer(Modifier.height(10.dp))
+                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(C.AccentSoft).padding(12.dp)) {
+                        Text("LISTEN AND REVISE", style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.Accent, letterSpacing = 0.8.sp))
+                        Text(
+                            if (ours) "Reading question ${at + 1} of ${shownSet.size}: the question, its answer, then the explanation."
+                            else "Hear every question here with its answer and explanation, one after another. Keeps playing with the screen locked.",
+                            style = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, color = C.Body),
+                            modifier = Modifier.padding(top = 2.dp),
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            @Composable
+                            fun pill(label: String, on: Boolean = false, onClick: () -> Unit) = Text(
+                                label,
+                                style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = if (on) Color.White else C.Accent),
+                                modifier = Modifier.clip(RoundedCornerShape(18.dp)).background(if (on) C.Accent else Color.White)
+                                    .border(1.dp, C.Accent, RoundedCornerShape(18.dp)).clickable(onClick = onClick)
+                                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                            )
+                            when {
+                                ours && pb?.playing == true -> pill("❚❚  Pause", on = true) { speech.pause() }
+                                ours -> pill("▶  Resume", on = true) { speech.resume() }
+                                else -> pill("▶  Listen from question ${at + 1}", on = true) { listen(at) }
+                            }
+                            if (ours) pill("■  Stop") { stopListening() }
+                            val rates = listOf(0.8f, 1f, 1.25f, 1.5f, 1.75f)
+                            pill("Speed ${store.speechRate.toString().removeSuffix(".0")}×") {
+                                val r = rates[(rates.indexOfFirst { it >= store.speechRate - 0.01f }.coerceAtLeast(0) + 1) % rates.size]
+                                store.changeSpeechRate(r)
+                                speech.setRate(r)
+                            }
+                            pill(if (withOptions) "Options: read" else "Options: skip") {
+                                withOptions = !withOptions
+                                if (ours) listen(at)
+                            }
+                            pill("Voice") { chooseVoice = true }
+                        }
+                    }
                 }
                 Spacer(Modifier.height(6.dp))
             }
@@ -1134,6 +1221,19 @@ private fun ReviewList(
                 modifier = Modifier.weight(1f).height(50.dp),
                 shape = RoundedCornerShape(12.dp),
             ) { Text("Previous", color = if (at > 0) C.Ink else C.Faint, maxLines = 1, style = TextStyle(fontSize = 14.sp)) }
+            if (speech != null) {
+                // listen from here / pause, always in reach
+                IconButton(
+                    onClick = { if (!ours) listen(at) else if (pb?.playing == true) speech.pause() else speech.resume() },
+                    modifier = Modifier.size(50.dp).clip(CircleShape).background(if (ours) C.Accent else C.AccentSoft),
+                ) {
+                    Icon(
+                        if (ours && pb?.playing == true) androidx.compose.material.icons.Icons.Filled.Pause else androidx.compose.material.icons.Icons.Outlined.Headphones,
+                        if (ours && pb?.playing == true) "Pause listening" else "Listen to these MCQs",
+                        tint = if (ours) Color.White else C.Accent,
+                    )
+                }
+            }
             Text("${at + 1} / ${shownSet.size}", style = TextStyle(fontSize = 14.sp, color = C.Muted))
             Button(
                 onClick = { go(at + 1) },

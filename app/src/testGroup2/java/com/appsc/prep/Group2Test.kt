@@ -287,6 +287,39 @@ class Group2Test {
         assertEquals(Triple("row", "all", null), P.splitKind("row"))
     }
 
+    /** "Review all" read aloud: question, answer, explanation; a match is read as its solved pairs, not as codes. */
+    @Test fun reviewIsReadAloud() = runBlocking {
+        val S = com.appsc.prep.data.McqSpeech
+        var gaddis = false
+        var n = 0
+        for (b in 1..6) for (q in repo.parseMcqTree(b).rows.values.flatten()) {
+            n++
+            val special = "Gaddis" in q.stem && "Jarawas" in q.stem && q.stem.startsWith("Match")
+            if (!special && n % 40 != 0) continue
+            val parts = S.parts(q, 1, 228, withOptions = true)
+            assertTrue(q.id, parts.size >= 2 && parts[0].startsWith("Question 1 of 228"))
+            if (special) {
+                gaddis = true
+                val read = S.parts(q, 1, 228, withOptions = false).joinToString(" ")
+                assertTrue(read, "Gaddis: Himachal Pradesh" in read && "Jarawas: Andaman and Nicobar Islands" in read)
+                assertTrue(read, "(a)" !in read && "(IV)" !in read)
+            }
+        }
+        assertTrue("the Gaddis match PYQ", gaddis)
+    }
+
+    /** Review all with the listen card. */
+    @Test fun reviewListenShot() {
+        runBlocking { repo.book(3); repo.mcq(3) }
+        val app0 = AppState(repo, ProgressStore(PrefsStorage(ctx)), AndroidPlatform(ctx))
+        shot("10_review_listen", app0) { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("sub", 3, 17, 8), "review", "Section MCQs", nav) }
+    }
+
+    @Test fun progressShowsMcqsLeft() {
+        runBlocking { repo.mcqIds() }
+        shot("11_progress_mcqs_left") { com.appsc.prep.ui.screens.ProgressScreen(nav) }
+    }
+
     /** A section's MCQs on one card, filtered by source (all / app MCQs / PYQs) and by pattern. */
     @Test fun sectionMcqsFilterBySourceAndPattern() {
         val m = runBlocking { repo.book(1); repo.mcq(1) }

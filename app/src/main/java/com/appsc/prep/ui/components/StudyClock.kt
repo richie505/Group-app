@@ -56,6 +56,8 @@ fun Modifier.studyClock(route: () -> String?, what: () -> String? = { null }): M
                 val key = when {
                     kind == false && inUse -> false to here
                     // read-aloud counts for the page being read, wherever the app is
+                    // "Review all" read aloud (pages "q:<mcq>") is MCQ time, with the screen locked too
+                    listening && playback!!.pageId.startsWith("q:") -> false to here
                     listening && kind != false -> true to "n:${playback!!.pageId}"
                     kind == true && inUse -> true to here
                     else -> null

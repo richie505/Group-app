@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -378,6 +379,8 @@ fun ProgressScreen(nav: Nav) {
                     }
                 }
             }
+            if (!app.repo.reader) item(key = "mcq-left") { McqLeft(nav) }
+            if (!app.repo.reader) item { HorizontalDivider(color = C.Line) }
             item {
                 Column(Modifier.padding(20.dp)) {
                     Text("Overall", style = TextStyle(fontSize = 13.sp, color = C.Muted))
@@ -443,6 +446,72 @@ fun ProgressScreen(nav: Nav) {
 }
 
 /**
+ * How much MCQ work is done and how much is left: the whole app, then each subject (done / total, left, wrong to
+ * retry), and the pace the exam date asks for. Totals show at once (from the index); the done counts once the MCQ
+ * ids are read.
+ */
+@Composable
+private fun McqLeft(nav: Nav) {
+    val app = LocalApp.current
+    val store = app.store
+    val ids by androidx.compose.runtime.produceState<Map<Int, List<String>>?>(null) { value = app.repo.mcqIds().first }
+    val books = app.repo.index
+    val totals = books.associate { b -> b.id to (ids?.get(b.id)?.size ?: b.rows.sumOf { it.questionCount }) }
+    val total = totals.values.sum()
+    fun n(x: Int) = "%,d".format(x)
+    SectionHeader("MCQs: done and left")
+    Column(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 16.dp)) {
+        val all = ids
+        if (all == null) {
+            Text("${n(total)} MCQs in the app · counting yours…", style = TextStyle(fontSize = 14.sp, color = C.Muted))
+            return@Column
+        }
+        val done = all.mapValues { (_, l) -> l.count { store.attempted(it) } }
+        val wrong = all.mapValues { (_, l) -> l.count { store.needsPractice(it) } }
+        val d = done.values.sum()
+        val left = total - d
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(n(left), style = TextStyle(fontSize = 30.sp, fontWeight = FontWeight.Bold, color = C.Ink))
+            Text("  MCQs left", style = TextStyle(fontSize = 15.sp, color = C.Muted), modifier = Modifier.padding(bottom = 5.dp))
+        }
+        Text(
+            "${n(d)} done of ${n(total)} · ${if (total == 0) 0 else d * 100 / total}%",
+            style = TextStyle(fontSize = 14.sp, color = C.Body), modifier = Modifier.padding(top = 2.dp),
+        )
+        Spacer(Modifier.height(8.dp))
+        ProgressLine(if (total == 0) 0f else d / total.toFloat(), color = C.Green)
+        Spacer(Modifier.height(10.dp))
+        val today = java.time.LocalDate.now()
+        val (examDate, examLabel) = app.repo.plan.nextExam(today)
+        val days = java.time.temporal.ChronoUnit.DAYS.between(today, examDate).toInt()
+        val doneToday = store.activity[today.toString()]?.mcqs ?: 0
+        Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            StatBox(if (days > 0) n((left + days - 1) / days) else "–", if (days > 0) "a day to finish before the exam ($days days)" else "a day to finish", null, Modifier.weight(1f).fillMaxHeight())
+            StatBox(n(doneToday), "practised today", null, Modifier.weight(1f).fillMaxHeight())
+            StatBox(n(wrong.values.sum()), "to retry: wrong or answer seen", null, Modifier.weight(1f).fillMaxHeight())
+        }
+        Spacer(Modifier.height(14.dp))
+        Text("BY SUBJECT", style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.Muted, letterSpacing = 0.8.sp))
+        books.forEach { b ->
+            val t = totals[b.id] ?: 0
+            val dn = done[b.id] ?: 0
+            if (t == 0) return@forEach
+            Column(Modifier.fillMaxWidth().clickable { nav.book(b.id) }.padding(vertical = 9.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(b.short, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Medium, color = C.Ink), modifier = Modifier.weight(1f))
+                    Text("${n(t - dn)} left", style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = if (dn >= t) C.Green else C.Ink))
+                }
+                Text(
+                    "${n(dn)} done of ${n(t)}" + ((wrong[b.id] ?: 0).takeIf { it > 0 }?.let { " · ${n(it)} to retry" } ?: ""),
+                    style = TextStyle(fontSize = 12.sp, color = C.Muted), modifier = Modifier.padding(top = 1.dp, bottom = 6.dp),
+                )
+                ProgressLine(dn / t.toFloat(), color = bookColors[(b.id - 1) % 6])
+            }
+        }
+    }
+}
+
+/**
  * The notes MCQs split by how they were solved: right at the first try, right on a retry (after a wrong answer or
  * after seeing the answer), still wrong, and answer seen but not solved on its own yet. The last two need practice.
  */
@@ -451,9 +520,7 @@ private fun McqResults(nav: Nav) {
     val app = LocalApp.current
     val store = app.store
     // MCQs with no official key (or deleted by APPSC): viewed, never answered, and not ones to practise
-    val unscored by androidx.compose.runtime.produceState(emptySet<String>()) {
-        value = app.repo.index.flatMap { b -> app.repo.mcqWhere(b.id) { !it.scored } }.map { it.id }.toSet()
-    }
+    val unscored by androidx.compose.runtime.produceState(emptySet<String>()) { value = app.repo.mcqIds().second }
     val ids = (store.answers.keys + store.seen).filter(::isNotesMcq).filter { it !in unscored }
     val first = ids.count { store.answers[it] == true && it !in store.missed && it !in store.seen }
     val retry = ids.count { store.answers[it] == true && (it in store.missed || it in store.seen) }

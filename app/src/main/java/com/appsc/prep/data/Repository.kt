@@ -433,6 +433,16 @@ class Repository(private val open: (String) -> InputStream) {
         return book.rows.values.flatten().filter(keep)
     }
 
+    /** Every section MCQ's id by book, and the ids with no official key: read once (book by book), then kept. */
+    @Volatile private var idCache: Pair<Map<Int, List<String>>, Set<String>>? = null
+    suspend fun mcqIds(): Pair<Map<Int, List<String>>, Set<String>> {
+        idCache?.let { return it }
+        val unscored = HashSet<String>()
+        val byBook = LinkedHashMap<Int, List<String>>()
+        for (b in index) byBook[b.id] = mcqWhere(b.id) { if (!it.scored) unscored.add(it.id); true }.map { it.id }.distinct()
+        return (byBook to unscored).also { idCache = it }
+    }
+
     /** APPSC Complete: extra copies of the same MCQ (tools/dup_report.py), left out of daily sessions. */
     val duplicates: Set<String> by lazy {
         runCatching { readJson("dups.json").jsonObject.keys }.getOrDefault(emptySet())
