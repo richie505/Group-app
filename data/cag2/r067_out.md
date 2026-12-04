@@ -13,7 +13,6 @@
 | **Tribunals Reforms Bill/Act, 2026** | **National Tribunals Commission** – HQ New Delhi, chair + four members; tenure 5 years or age 70 |
 | Taxation and Other Laws (Amendment) Act, 2026 | Replaced an Income-tax Ordinance |
 | MMDR Amendment, 2026 | Ministry of Mines; fiscal regime for **critical minerals** |
-| **Amaravati** | Made the **sole capital** of Andhra Pradesh by Parliament (2026) |
 ## Kerala renamed Keralam
 | Fact | Key detail |
 | Basis | **Article 3** – an ordinary law, not an Article 368 amendment; amends the **First Schedule** |
@@ -395,7 +394,7 @@
 | Anoop Baranwal (2023) | PM, LoP, **CJI** panel till Parliament made a law |
 | CEC removal | Like an SC judge – Art 324(5) |
 | 61st Amendment 1988 | Voting age **21 → 18** |
-| Women's Reservation and elections | Only citizens can be registered – Sec 16, RPA 1950 |
+| Sec 16, RPA 1950 | Only citizens can be registered as electors |
 ## ADR reports
 | Fact | Key detail |
 | Chief Ministers | **14 of 31** sitting CMs declared criminal cases |
