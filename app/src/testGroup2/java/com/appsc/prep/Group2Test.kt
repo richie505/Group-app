@@ -428,6 +428,7 @@ class Group2Test {
     @Test fun newCurrentAffairsShot() {
         runBlocking { repo.caUpdates() }
         shot("13_today_new_ca") { com.appsc.prep.ui.screens.TodayScreen(nav) }
+        rule.onNodeWithText("Review all 306").assertExists()
     }
 
     /** A linked notes line reads as a sentence: a table row with its column names, not bare cells under a header row. */

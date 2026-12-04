@@ -72,12 +72,22 @@ fun CaNewCard(nav: Nav) {
             counts?.let { (n, d) ->
                 if (n > 0) {
                     Spacer(Modifier.height(10.dp))
-                    Button(
-                        onClick = { nav.quiz("canew", 6, pick, if (d >= n) "all" else "new") },
-                        modifier = Modifier.fillMaxWidth().height(46.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = C.Accent),
-                    ) { Text(if (d >= n) "Practise these $n MCQs again" else "Practise ${n - d} new MCQs", style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold)) }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = { nav.quiz("canew", 6, pick, if (d >= n) "all" else "new") },
+                            modifier = Modifier.weight(1f).height(46.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = C.Accent),
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp),
+                        ) { Text(if (d >= n) "Practise again" else "Practise ${n - d} new", style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold), maxLines = 1) }
+                        // every MCQ of the update with its answer and explanation, to read or listen to
+                        androidx.compose.material3.OutlinedButton(
+                            onClick = { nav.quiz("canew", 6, pick, "review") },
+                            modifier = Modifier.weight(1f).height(46.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp),
+                        ) { Text("Review all $n", style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = C.Accent), maxLines = 1) }
+                    }
                 }
             }
             Spacer(Modifier.height(8.dp))
