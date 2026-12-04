@@ -306,7 +306,7 @@
 | ICC Awards 2023 | Emerging Men's Cricketer – Rachin Ravindra (New Zealand) |
 | **CRIIIO 4 GOOD** | ICC, UNICEF and BCCI (28 Sep 2023, Ahmedabad) – **8 cricket-based animated films** / life-skill modules for gender equality |
 | **Lodha Committee** (SC-appointed, BCCI reform, 2016) | Recommended **legalising betting**, one state one vote, age and tenure limits |
-| Committee of Administrators (2017) | Vinod Rai (head); Diana Edulji – the only cricketer |
+| Committee of Administrators (2017) | Vinod Rai, Ramachandra Guha, Vikram Limaye and Diana Edulji – the only cricketer |
 | BCCI | Est. 1928, HQ Mumbai; President **Mithun Manhas**; pay parity for women from 27 Oct 2022 |
 | ICC | Est. 1909, HQ **Dubai**; Full Members added in 2017 – Ireland and Afghanistan |
 | Asian Cricket Council | Est. 1983, HQ Dubai; President Mohsin Naqvi |
@@ -331,7 +331,7 @@
 | **2014** | **Brazil** | – |
 | 2018 | Russia | Mascot Zabivaka |
 | 2022 | Qatar | First in the Arab world; Argentina beat France |
-| 2017 U-17 World Cup | India | Outreach **'Mission XI Million'** – to take football to 11 million children |
+| 2017 U-17 World Cup | India | **'Mission XI Million'** – government outreach programme to associate at least 11 million persons with football |
 | 2022 U-17 Women's World Cup | India | Spain won |
 | 2026 U-17 Women's World Cup | Morocco | 24 teams |
 ## Indian football
@@ -345,7 +345,7 @@
 | Durand Cup 2022 / Santosh Trophy 2022 | Bengaluru FC / Kerala |
 | AIFF | Est. 1937; President Kalyan Chaubey; U15 Women's Youth League launched at Belagavi (Oct 2026) |
 | **Praful Patel** | First Indian elected to the FIFA Council (2019) |
-| Gurpreet Singh Sandhu | India captain (goalkeeper); first Indian in the UEFA Europa League (2016) |
+| Gurpreet Singh Sandhu | India football captain; first Indian in the UEFA Europa League (2016) |
 | Sunil Chhetri | First male participant in the FIFA Player Impact Programme 2026 |
 | Subroto Cup | Inter-school football tournament |
 ## World football
@@ -370,7 +370,7 @@
 ## Hockey – static
 | Fact | Key detail |
 | Men's World Cup hosts | 1982 Bombay; 2010 New Delhi; **13th, 2014 – The Hague (Netherlands)**; 2018 and 2023 Bhubaneswar |
-| Women's World Cup | **Netherlands** – most titles (eight) |
+| Women's World Cup | **Netherlands** – eight titles; won in 2014 |
 | **Sultan Azlan Shah Cup 2017** | **Great Britain** (beat Australia 4–3, Ipoh); India third |
 | World Series Hockey 2012 | Sher-e-Punjab |
 | Junior World Cup 2016 (Lucknow) | India beat Belgium 2–1 |
@@ -564,7 +564,7 @@
 | Restructured scheme | 2026–27 to 2030–31; outlay **₹36,441 crore**; new component 'Emerging Khelo India Athletes' |
 | Paris 2024 | **28** Khelo India athletes in India's contingent |
 | **ASMITA** | Achieving Sports Milestone by Inspiring Women Through Action – the Khelo India Women's League |
-| KIRTI | Talent identification, ages 9–18 |
+| KIRTI | Ages 9–18; target top 5 by 2047 |
 | TOPS | 2014 |
 | Sports budget 2026–27 | Record ₹4,479.88 crore |
 | Pandit Deendayal Upadhyay National Welfare Fund | For sportspersons |
@@ -577,7 +577,7 @@
 | 6th Khelo India Winter Games 2026 | **Leh** (ice) and **Gulmarg** (snow) | Indian Army; mascot snow leopard |
 | 5th KIUG 2025 | Rajasthan | Chandigarh University |
 | 1st Khelo India Para Games (2023) | New Delhi | Haryana |
-| 1st KIYG (School Games), 2018 | New Delhi | – |
+| Khelo India School Games 2018 | New Delhi | First Khelo India Games |
 > In the Tribal Games Karnataka topped on golds, though Odisha won the most medals (57).
 ## National Games
 | Edition | Host | Key detail |
@@ -665,7 +665,7 @@
 | Ezra Cup | Polo |
 | Wellington Trophy | Rowing |
 | Rangaswami Cup | Hockey |
-| Thomas Cup, Uber Cup, Sudirman Cup | Badminton |
+| Thomas Cup, Uber Cup | Badminton |
 | Irani, Vijay Hazare, Deodhar, Duleep Trophies | Cricket |
 - Traditional games: Jallikattu – Tamil Nadu; Kambala – coastal Karnataka; Mallakhamb – State game of Madhya Pradesh; Polo originated in Manipur.
 
