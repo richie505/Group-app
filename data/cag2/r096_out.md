@@ -338,7 +338,7 @@
 ### Police, Security and Excise
 ## EAGLE
 | Fact | Key detail |
-| **EAGLE** | **Elite Anti-Narcotics Group for Law Enforcement** – AP's special anti-drug task force (named November 2024) |
+| **EAGLE** | **Elite Anti-Narcotics Group for Law Enforcement** – AP's special anti-drug task force (renamed EAGLE in November 2024) |
 | HQ and head | **Mangalagiri**; IGP Aake Ravikrishna |
 | Toll-free | **1972** |
 | Drives | "EAGLE on Train"; **Operation Chaitanyam** – ganja crop destroyed in ASR district |
@@ -385,7 +385,7 @@
 ## Fisheries and livestock
 | Item | Key detail |
 | Satellite transponders | Free, under PM Matsya Sampada Yojana – distributed at Singarayakonda (Prakasam) |
-| Fishing-ban relief | ₹20,000 (earlier scheme name: YSR Matsyakara Bharosa) |
+| Fishing-ban relief | ₹20,000 – Matsyakara Sevalo (YSR Matsyakara Bharosa was the relief named in a past question) |
 | Aqua power subsidy | ₹1.50 per unit for farmers registered under **APSADA** |
 | Shrimp | AP produces **35–40%** of India's shrimp |
 | Unpeeled Indian prawns | **Australia's** first import approval (October 2025) |
