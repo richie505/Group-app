@@ -17,7 +17,7 @@ past questions filed under it.
    "ASEAN and East Asia", "UN and climate conferences", "India-hosted summits", "Summit → host city table").
    Merge what the time blocks say about the same topic into it; when blocks disagree or update each other,
    keep the latest state and say what changed only if the change itself is askable ("renamed", "postponed to").
-   8-16 subsections for a section; title <= 60 characters, no dates in titles unless the topic is an event.
+   8-16 subsections for a section (up to 24 when the input is over 25,000 words); title <= 60 characters, no dates in titles unless the topic is an event.
 2. **Keep (exam level):** event / body + edition number, host city and country, month and year, chair or
    presidency, theme, India's role, the 1-3 headline outcomes, new members / firsts / records, the person and
    the post, the award and the winner, the scheme and what it does, AP's angle. Static basics a question needs
