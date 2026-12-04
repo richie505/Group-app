@@ -263,6 +263,17 @@ class Group2Test {
         shot("topic_page_vishnukundins") { com.appsc.prep.ui.screens.SectionScreen(1, 189, nav) }
     }
 
+    /** The stream reader gives exactly the questions the tree parser gave, for every book. */
+    @Test fun mcqStreamMatchesTheTreeParser() {
+        for (b in 1..6) {
+            val a = runBlocking { repo.mcq(b) }
+            val t = repo.parseMcqTree(b)
+            assertEquals("book $b rows", t.rows, a.rows)
+            assertEquals("book $b units", t.units, a.units)
+            assertEquals("book $b subs", t.subs, a.subs)
+        }
+    }
+
     /** Patterns read from the question: the app's MCQs and the PYQs are sorted the same way. */
     @Test fun mcqPatternsFromTheQuestion() {
         assertEquals(P.STATEMENTS, P.classify("Consider the following statements:\n1. A is B.\n2. C is D.\nWhich of the statements given above is/are correct?", listOf("1 only", "2 only", "Both 1 and 2", "Neither 1 nor 2")))
@@ -378,7 +389,9 @@ class Group2Test {
 
     /** "Stuck?": one tap shows the answer and its worked trick; like "From the notes", the pick then counts as a normal answer. */
     @Test fun stuckShowsAnswerAndTrick() {
-        assertTrue(repo.solved.size >= 600)
+        // worked solutions come from small shards read on demand, never the whole 17 MB at once
+        assertTrue(runBlocking { repo.solvedFor("yQ6fb468a220") }!!.steps.isNotEmpty())
+        assertEquals(null, runBlocking { repo.solvedFor("no-such-id") })
         val q = "yQ1636012260"
         val mq = runBlocking { repo.mcq(3).rows.values.flatten().first { it.id == q } }
         val answer = mq.answer

@@ -32,7 +32,10 @@ enum class McqPattern(val code: String, val label: String) {
 
         private val cache = java.util.concurrent.ConcurrentHashMap<String, McqPattern>()
 
-        fun of(q: Question): McqPattern = cache.getOrPut(q.id) { classify(q.stem, q.options) }
+        // a pattern is only a label: a regex failure on an odd question (very long stem) must never close the app
+        fun of(q: Question): McqPattern = cache.getOrPut(q.id) {
+            try { classify(q.stem.take(4000), q.options) } catch (t: Throwable) { DIRECT }
+        }
 
         fun classify(stem: String, options: List<String>): McqPattern {
             if (RX_AR.containsMatchIn(stem)) return AR

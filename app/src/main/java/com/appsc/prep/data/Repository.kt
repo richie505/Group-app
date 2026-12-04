@@ -193,18 +193,40 @@ class Repository(private val open: (String) -> InputStream) {
      */
     /** The latest papers' worked solutions (solved.json, tools/solved_asset.py): method, tricks, steps, key words, fact. */
     val solved: Map<String, Solved> by lazy {
-        runCatching {
-            readJson("solved.json").jsonObject.mapValues { (_, v) ->
-                val o = v.jsonObject
-                Solved(
-                    method = (o["m"] as? JsonPrimitive)?.content ?: "",
-                    tricks = (o["t"] as? JsonArray)?.map { it.jsonPrimitive.content } ?: emptyList(),
-                    steps = (o["s"] as? JsonArray)?.map { it.jsonPrimitive.content } ?: emptyList(),
-                    keys = (o["k"] as? JsonArray)?.map { k -> k.jsonArray.let { it[0].jsonPrimitive.content to (it.getOrNull(1)?.jsonPrimitive?.content ?: "") } } ?: emptyList(),
-                    fact = (o["f"] as? JsonPrimitive)?.content ?: "",
-                )
-            }
-        }.getOrDefault(emptyMap())
+        runCatching { parseSolved(readJson("solved.json")) }.getOrDefault(emptyMap())
+    }
+
+    private fun parseSolved(root: JsonElement): Map<String, Solved> = root.jsonObject.mapValues { (_, v) ->
+        val o = v.jsonObject
+        Solved(
+            method = (o["m"] as? JsonPrimitive)?.content ?: "",
+            tricks = (o["t"] as? JsonArray)?.map { it.jsonPrimitive.content } ?: emptyList(),
+            steps = (o["s"] as? JsonArray)?.map { it.jsonPrimitive.content } ?: emptyList(),
+            keys = (o["k"] as? JsonArray)?.map { k -> k.jsonArray.let { it[0].jsonPrimitive.content to (it.getOrNull(1)?.jsonPrimitive?.content ?: "") } } ?: emptyList(),
+            fact = (o["f"] as? JsonPrimitive)?.content ?: "",
+        )
+    }
+
+    /** the last few shards of worked solutions read ([solvedFor]) */
+    private val solvedShards = object : LinkedHashMap<Int, Map<String, Solved>>(8, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Int, Map<String, Solved>>?) = size > 6
+    }
+    private val hasSolvedShards: Boolean by lazy { runCatching { open("solved/000.json").close() }.isSuccess }
+
+    /**
+     * A question's worked solution. Group 2 ships them as 128 small files (assets/solved/NNN.json,
+     * tools/solved_shard.py) read on demand, off the main thread: its 45,000 solutions in one 17 MB file closed
+     * the app when they were all loaded at once. Other editions still read their small solved.json.
+     */
+    suspend fun solvedFor(id: String): Solved? {
+        if (!hasSolvedShards) return withContext(Dispatchers.IO) { solved[id] }
+        val n = id.sumOf { it.code } % 128
+        synchronized(solvedShards) { solvedShards[n] }?.let { return it[id] }
+        val part = withContext(Dispatchers.IO) {
+            runCatching { parseSolved(readJson("solved/%03d.json".format(n))) }.getOrDefault(emptyMap())
+        }
+        synchronized(solvedShards) { solvedShards[n] = part }
+        return part[id]
     }
 
     val noteLinks: Map<String, List<String>> by lazy {
@@ -330,7 +352,10 @@ class Repository(private val open: (String) -> InputStream) {
         .associate { it.id to it.leaf }.also { leafMap = it }
     @Volatile private var leafMap: Map<String, String>? = null
 
-    private val books = HashMap<Int, Book>()
+    /** the notes of the books opened last (at most 3 kept; the least recently used is dropped) */
+    private val books: MutableMap<Int, Book> = java.util.Collections.synchronizedMap(object : LinkedHashMap<Int, Book>(4, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Int, Book>?) = size > 3
+    })
     private val mutex = Mutex()
 
     /**
@@ -377,20 +402,34 @@ class Repository(private val open: (String) -> InputStream) {
     fun cachedBook(id: Int): Book? = books[id]
 
 
-    private val mcqs = HashMap<Int, BookMcq>()
+    /**
+     * The MCQs of the books used last: at most [MCQ_BOOKS] are kept (a book's MCQs take tens of MB), the least
+     * recently used one is dropped. Screens hold their own reference while they show a book.
+     */
+    private companion object { const val MCQ_BOOKS = 2 }
+
+    private val mcqs: MutableMap<Int, BookMcq> = java.util.Collections.synchronizedMap(object : LinkedHashMap<Int, BookMcq>(4, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Int, BookMcq>?) = size > MCQ_BOOKS
+    })
 
     suspend fun mcq(id: Int): BookMcq = mutex.withLock {
-        mcqs[id] ?: withContext(Dispatchers.IO) { parseMcq(readJson("mcq$id.json"), id) }.also { mcqs[id] = it }
+        mcqs[id] ?: withContext(Dispatchers.IO) { readMcq(id) }.also { mcqs[id] = it }
     }
 
     fun cachedMcq(id: Int): BookMcq? = mcqs[id]
+
+    /**
+     * Reads mcq<id>.json as a stream, question by question: the file (up to 20 MB) is never held as one string or
+     * as a JSON tree, so opening a book's MCQs needs only the memory of the questions themselves.
+     */
+    private fun readMcq(id: Int): BookMcq = McqStream.read(open("mcq$id.json"), id)
 
     /**
      * A book's section MCQs that pass [keep]. A book not loaded yet is read and dropped again, not kept, so going
      * through every book holds one book's MCQs at a time.
      */
     suspend fun mcqWhere(id: Int, keep: (Question) -> Boolean): List<Question> {
-        val book = mutex.withLock { mcqs[id] } ?: withContext(Dispatchers.IO) { parseMcq(readJson("mcq$id.json"), id) }
+        val book = mutex.withLock { mcqs[id] } ?: withContext(Dispatchers.IO) { readMcq(id) }
         return book.rows.values.flatten().filter(keep)
     }
 
@@ -501,6 +540,9 @@ class Repository(private val open: (String) -> InputStream) {
             TextBlock(kind.first(), runs(b["x"]))
         }
     }
+
+    /** the tree parser the stream reader ([McqStream]) replaced; kept to check the two agree (tests) */
+    internal fun parseMcqTree(id: Int): BookMcq = parseMcq(readJson("mcq$id.json"), id)
 
     private fun parseMcq(root: JsonElement, book: Int): BookMcq {
         fun list(e: JsonElement): List<Question> = e.jsonArray.map { q ->

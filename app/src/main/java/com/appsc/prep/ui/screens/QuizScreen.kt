@@ -747,7 +747,9 @@ private fun Bullet(text: String, ink: Color) {
 @Composable
 private fun HintBox(q: Question, onReveal: () -> Unit) {
     val app = LocalApp.current
-    val solved = app.repo.solved[q.id]
+    // read off the main thread, one small shard at a time ([com.appsc.prep.data.Repository.solvedFor])
+    val solvedState = androidx.compose.runtime.produceState<com.appsc.prep.data.Solved?>(null, q.id) { value = app.repo.solvedFor(q.id) }
+    val solved = solvedState.value
     val hints = remember(q.id) { Techniques.hints(q) }
     val hasAnswer = q.answer in q.options.indices
     if (!hasAnswer && hints.isEmpty() && q.technique.isBlank() && solved == null) return
