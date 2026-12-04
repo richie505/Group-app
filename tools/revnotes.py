@@ -9,13 +9,16 @@ they help, as PDFs by syllabus subject (Prelims P1-P4, Mains M1A-M2B). Brief: do
 
 A section listed under several syllabus subjects is written once and printed in each subject's PDF.
 """
-import glob, html, json, os, re, subprocess, sys, textwrap, time
+import glob, html, json, os, re, shutil, subprocess, sys, textwrap, time
 sys.path.insert(0, os.path.dirname(__file__))
 from notecov import md
 
 G = "app/src/group2/assets"
 D = "data/revnotes/jobs"
 JOB = 20000
+# the dense variant (jobs named "pd..."/"dn..."): every exam-relevant fact, about 30 % of the notes
+DENSE = ("pd", "dn")
+def dense(j): return os.path.basename(j).startswith(DENSE)
 R = os.environ.get("RENDER_DIR", "/tmp/claude-0/-home-user/4666e051-48dd-5910-831c-f2c172f98923/scratchpad/exr")
 J = lambda p: json.load(open(p))
 
@@ -52,7 +55,7 @@ def export(prefix, only=None):
     bk, ix = books(), J(f"{G}/index.json")
     done = set()
     for f in glob.glob(f"{D}/*.secs.json"):
-        if not os.path.basename(f).startswith(prefix):
+        if not os.path.basename(f).startswith(prefix) and dense(f) == dense(prefix):
             done.update(tuple(x) for x in J(f))
     secs = []
     for s, us in plan(only):
@@ -73,7 +76,7 @@ def export(prefix, only=None):
         for b, r in ss:
             ns = notes(bk, b, r)
             words = sum(len(t.split()) for _, t in ns)
-            txt.append(f"=== SECTION {b}:{r} | {ix['books'][b - 1]['rows'][r]['title']} | {words} words of notes, aim for about {round(words * 0.13 / 50) * 50 or 50} words")
+            txt.append(f"=== SECTION {b}:{r} | {ix['books'][b - 1]['rows'][r]['title']} | {words} words of notes, aim for about {round(words * (0.3 if dense(prefix) else 0.13) / 50) * 50 or 50} words")
             txt += [f"### {t}\n{n}" for t, n in ns]
         open(f"{D}/{prefix}{j:03d}.md", "w").write("\n\n".join(txt) + "\n")
         json.dump([list(x) for x in ss], open(f"{D}/{prefix}{j:03d}.secs.json", "w"))
@@ -172,8 +175,9 @@ def check(j, quiet=False):
         w0 = sum(len(t.split()) for _, t in notes(bk, b, r))
         w1 = len(text_of(o["blocks"]).split())
         words += w1
-        if w0 > 600 and not (0.06 * w0 <= w1 <= 0.2 * w0):
-            errs.append(f"{b}:{r}: {w1} words for {w0} words of notes (want 8-20 %)")
+        lo, hi = (0.2, 0.42) if dense(j) else (0.06, 0.2)
+        if w0 > 600 and not (lo * w0 <= w1 <= hi * w0):
+            errs.append(f"{b}:{r}: {w1} words for {w0} words of notes (want {round(lo * 100)}-{round(hi * 100)} %)")
     if not quiet:
         print(j, "ok" if not errs else "FAIL", f"({len(want)} sections, {words} words, {nd} diagrams)", *errs[:12], sep="\n  " if errs else " ")
     return not errs
@@ -326,10 +330,12 @@ th, td { border: 1px solid #c5cae9; padding: 1mm 2mm; vertical-align: top; }
 def build(only=None):
     bk, ix = books(), J(f"{G}/index.json")
     got = {}
+    want_dense = os.environ.get("RV_DENSE") == "1"
     for f in glob.glob(f"{D}/*.secs.json"):
         j = os.path.basename(f)[:-10]
-        if check(j, quiet=True):
+        if dense(j) == want_dense and check(j, quiet=True):
             got.update(load(j))
+    shutil.rmtree("data/revnotes/build", ignore_errors=True)
     os.makedirs("data/revnotes/build", exist_ok=True)
     missing = 0
     for si, (s, us) in enumerate(plan(only)):
