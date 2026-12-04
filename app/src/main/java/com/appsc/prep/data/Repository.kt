@@ -585,6 +585,15 @@ class Repository(private val caPackText: () -> String? = { null }, private val o
             .getOrDefault(emptyMap())
     }
 
+    /** Current Affairs (book 6): the news downloaded since the app was built for row [row], each with its page's title. */
+    fun caAddedBlocks(row: Int): List<Block> = runCatching {
+        caRounds.flatMap { r -> r.adds.filter { it.row == row } }.flatMap { a ->
+            listOf<Block>(TextBlock('h', listOf(Run(a.sub, 0)))) + a.blocks.map { parseBlock(it) }.filterNot { b ->
+                b is TextBlock && b.kind == 'h' && b.runs.joinToString("") { it.text }.trim().startsWith("Update:")
+            }.let { listOf<Block>(TextBlock('n', listOf(Run("New: " + (caRounds.first { r -> a in r.adds }.label), 0)))) + it }
+        }
+    }.getOrDefault(emptyList())
+
     /** Every section MCQ's id by book, and the ids with no official key: read once (book by book), then kept. */
     @Volatile private var idCache: Pair<Map<Int, List<String>>, Set<String>>? = null
     suspend fun mcqIds(): Pair<Map<Int, List<String>>, Set<String>> {

@@ -93,7 +93,21 @@ fun SectionScreen(bookId: Int, rowIndex: Int, nav: Nav, day: Int = 0) {
             value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { app.repo.shortNotes["$bookId:$rowIndex"] }
         }
         val shortMode = short != null && app.store.shortNotes
-        PageList(Modifier.fillMaxSize()) {
+        // the short notes as shown: Current Affairs gets the news downloaded since the app was built at the end
+        val shortBlocks = remember(short, bookId, rowIndex) { short.orEmpty() + if (bookId == 6) app.repo.caAddedBlocks(rowIndex) else emptyList() }
+        val speech = app.platform.speech
+        val pb = speech?.playback?.value
+        val shortId = "short:$bookId:$rowIndex"
+        val readingShort = pb?.active == true && pb.pageId == shortId
+        val shortParts = remember(shortBlocks) {
+            app.repo.abbreviations
+            app.repo.checkedAcronyms
+            com.appsc.prep.data.SpeechText.parts(row.title, shortBlocks, bookId, row.title)
+        }
+        val readingBlock = if (readingShort) shortParts.getOrNull(pb!!.part)?.first ?: -1 else -1
+        val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+        androidx.compose.runtime.LaunchedEffect(readingBlock) { if (readingBlock >= 0) runCatching { listState.animateScrollToItem(1 + readingBlock) } }
+        PageList(Modifier.fillMaxSize(), state = listState) {
             item {
                 Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
                     if (unit != null) {
@@ -159,6 +173,30 @@ fun SectionScreen(bookId: Int, rowIndex: Int, nav: Nav, day: Int = 0) {
                             }
                         }
                     }
+                    if (shortMode && speech != null) {
+                        Spacer(Modifier.height(10.dp))
+                        Button(
+                            onClick = {
+                                when {
+                                    !readingShort -> speech.play(com.appsc.prep.ui.components.SpeechPage(shortId, row.title, shortParts.map { it.second }), 0, app.store.speechRate) { null }
+                                    pb?.playing == true -> speech.pause()
+                                    else -> speech.resume()
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth().height(46.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = if (readingShort) C.Green else C.Accent),
+                        ) {
+                            Text(
+                                when { !readingShort -> "🎧  Listen to the short notes"; pb?.playing == true -> "❚❚  Pause"; else -> "▶  Resume" },
+                                style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
+                            )
+                        }
+                        if (readingShort) Text(
+                            "Stop", style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = C.High),
+                            modifier = Modifier.padding(top = 6.dp).clickable { speech.stop() },
+                        )
+                    }
                     if (!shortMode) Spacer(Modifier.height(14.dp))
                     if (!shortMode) Button(
                         onClick = { (if (day > 0) nav.dayRead(bookId, rowIndex, firstUnread, day) else nav.read(bookId, rowIndex, firstUnread)) },
@@ -196,9 +234,13 @@ fun SectionScreen(bookId: Int, rowIndex: Int, nav: Nav, day: Int = 0) {
                 if (!shortMode) SectionHeader(if (app.repo.reader) "Full notes · ${shown.size} pages" else "Subsections (${shown.size})")
             }
             if (shortMode) {
-                val blocks = short!!
+                val blocks = shortBlocks
                 items(blocks.size) { k ->
-                    Column(Modifier.padding(horizontal = 20.dp)) { com.appsc.prep.ui.components.BlockView(blocks[k], app.store.textScale) }
+                    // the block being read aloud is highlighted, like the line in the notes reader
+                    Column(
+                        Modifier.padding(horizontal = 14.dp).clip(RoundedCornerShape(8.dp))
+                            .background(if (k == readingBlock) Color(0xFFFFE9A8) else Color.Transparent).padding(horizontal = 6.dp),
+                    ) { com.appsc.prep.ui.components.BlockView(blocks[k], app.store.textScale) }
                 }
                 item {
                     Column(Modifier.padding(horizontal = 20.dp, vertical = 18.dp)) {

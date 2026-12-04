@@ -351,6 +351,11 @@ class Group2Test {
         assertEquals(base.index[5].rows[48].questionCount + 1, top.index[5].rows[48].questionCount)
         assertEquals(base.index[5].rows[48].subsectionCount + 1, top.index[5].rows[48].subsectionCount)
         assertEquals(listOf("6:48:10:9.0"), top.noteLinks["ndtest0000001"])
+        // the short notes get the downloaded news too: the page's title, then its new lines
+        val added = top.caAddedBlocks(48)
+        assertTrue(added.any { it is com.appsc.prep.data.TextBlock && it.kind == 'h' && it.runs.joinToString("") { r -> r.text } == "Chess" })
+        assertTrue(added.any { it is com.appsc.prep.data.TableBlock })
+        assertTrue(base.caAddedBlocks(48).isEmpty())
         assertEquals("1 Jan 2027", top.caUpTo)
         assertEquals(base.mcq(1).rows.size, top.mcq(1).rows.size)
         // a round this app already has built in, or a pack that cannot be read, changes nothing

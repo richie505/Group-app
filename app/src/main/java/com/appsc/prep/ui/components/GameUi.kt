@@ -33,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -177,12 +178,22 @@ fun BoxScope.GameFeedback() {
                 .clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.92f)).padding(horizontal = 14.dp, vertical = 6.dp),
         )
     }
-    banner?.let {
-        Text(
-            it,
-            style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color(0xFF2B1F00), textAlign = TextAlign.Center),
-            modifier = Modifier.align(Alignment.TopCenter).padding(top = 54.dp, start = 20.dp, end = 20.dp)
-                .clip(RoundedCornerShape(14.dp)).background(Gold).padding(horizontal = 18.dp, vertical = 10.dp),
-        )
+    // a level, badge or streak: a toast that slides up just above Previous / Next, clear of the question
+    var shownText by remember { mutableStateOf("") }
+    if (banner != null) shownText = banner!!
+    androidx.compose.animation.AnimatedVisibility(
+        visible = banner != null,
+        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 88.dp, start = 24.dp, end = 24.dp),
+        enter = androidx.compose.animation.slideInVertically { it } + androidx.compose.animation.fadeIn() + androidx.compose.animation.scaleIn(initialScale = 0.8f),
+        exit = androidx.compose.animation.slideOutVertically { it } + androidx.compose.animation.fadeOut(),
+    ) {
+        Row(
+            Modifier.shadow(10.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp))
+                .background(Brush.horizontalGradient(listOf(Color(0xFFF59F00), Flame)))
+                .padding(horizontal = 20.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(shownText, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White, textAlign = TextAlign.Center))
+        }
     }
 }
