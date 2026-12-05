@@ -77,16 +77,34 @@ class RocketOnelinerTest {
     private val repo by lazy { Repository { ApplicationProvider.getApplicationContext<android.content.Context>().assets.open(it) } }
 
     companion object {
-        const val MCQS = 100_939 // tools/rocket_oneliner.py's total
+        const val MCQS = 69_895 // Group 2 topics only, Current Affairs from the Group 2 app (tools/rocket_g2.py)
     }
 
     @Test fun edition() {
         assertEquals("APPSC Rocket One-liners", repo.appName)
         assertTrue(repo.oneliner && repo.complete && !repo.revision)
-        assertEquals(listOf("Group 1 Prelims", "Group 2"), repo.exams.map { it.title })
+        assertEquals(listOf("Group 2"), repo.exams.map { it.title })
         // every syllabus line of both exams points at a topic of this app
         repo.exams.flatMap { it.subjects }.flatMap { it.groups }.flatMap { it.rows }
             .forEach { (b, r) -> assertTrue("$b:$r", repo.rowInfo(b, r) != null && repo.rowInfo(b, r)?.hidden == false) }
+    }
+
+    /** Like the Group 2 app: every one-liner under an official syllabus line, Current Affairs updates listed. */
+    @Test fun syllabusAndCurrentAffairs() = runBlocking {
+        val syl = repo.syllabus!!
+        val codes = syl.leaves.map { it.code }.toSet()
+        var n = 0
+        for (b in 1..6) for (q in repo.mcq(b).rows.values.flatten()) {
+            n++
+            assertTrue("${q.id}: syllabus line '${q.leaf}'", q.leaf in codes)
+        }
+        assertEquals(MCQS, n)
+        assertEquals(MCQS, syl.leaves.sumOf { it.q })
+        assertEquals("4 Dec 2026", repo.caUpTo)
+        val ups = repo.caUpdates()
+        assertTrue(ups.isNotEmpty() && repo.caUpdateMcqs(ups[0]).size == ups[0].mcqIds.size && ups[0].mcqIds.isNotEmpty())
+        // only Group 2 topics show
+        assertEquals(608, repo.index.sumOf { b -> b.rows.count { !it.hidden } })
     }
 
     /** The MCQ count; every MCQ one line with 4 different options and an answer, filed under a page of its topic. */
