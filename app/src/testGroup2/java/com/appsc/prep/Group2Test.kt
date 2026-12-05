@@ -499,6 +499,12 @@ class Group2Test {
         rule.waitForIdle()
         rule.mainClock.advanceTimeBy(1500)
         rule.onRoot().captureRoboImage("screenshots/group2/16_review_pointer.png")
+        // a tap on a later line reads from it: the voice jumps to that line's first sentence
+        val want = marks.indexOfFirst { it.first == "x2.0" }
+        rule.onNode(androidx.compose.ui.test.hasScrollToNodeAction()).performScrollToNode(hasText("correct. Eligible", substring = true))
+        rule.onNodeWithText("correct. Eligible", substring = true).performClick()
+        rule.waitForIdle()
+        assertEquals(want, fake.state.value.part)
     }
 
     /** A linked notes line reads as a sentence: a table row with its column names, not bare cells under a header row. */

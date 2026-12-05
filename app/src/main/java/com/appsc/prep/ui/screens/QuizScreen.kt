@@ -3,6 +3,8 @@
 package com.appsc.prep.ui.screens
 
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -631,6 +633,12 @@ private fun UnscoredNote(q: Question) {
 /** "Review all" read aloud: what is being read now ("q", "o", "a", "x0", "e1", "n0" - [com.appsc.prep.data.McqSpeech.marked]); "" when not listening. */
 private val LocalReading = androidx.compose.runtime.compositionLocalOf { "" }
 
+/** While listening: a tap on a line reads from there (the line's mark), as in the notes reader; null when not listening. */
+private val LocalReadFrom = androidx.compose.runtime.compositionLocalOf<((String) -> Unit)?> { null }
+
+/** The first part read aloud for [mark] ("x1" -> "x1.0"; "q.2" -> "q.2"), or -1. */
+private fun partOf(marks: List<String>, mark: String) = marks.indexOfFirst { it == mark || it.startsWith("$mark.") }
+
 /**
  * The pointer while listening: the part being read is kept in view and, when [paint], highlighted as a block. A part
  * read sentence by sentence ("x0.2") is in view through its line's mark ("x0"); its sentence is painted by [reading].
@@ -650,7 +658,9 @@ private fun Modifier.readingMark(mark: String, paint: Boolean = true): Modifier 
             req.bringIntoView(androidx.compose.ui.geometry.Rect(0f, -24f, size.width.toFloat(), size.height + room))
         }
     }
-    return this.onSizeChanged { size = it }.bringIntoViewRequester(req)
+    val readFrom = LocalReadFrom.current
+    val tap = if (readFrom != null && mark.isNotEmpty() && mark != "q") Modifier.pointerInput(mark, readFrom) { detectTapGestures { readFrom(mark) } } else Modifier
+    return this.onSizeChanged { size = it }.bringIntoViewRequester(req).then(tap)
         .then(if (on) Modifier.clip(RoundedCornerShape(6.dp)).background(if (paint) READING else READING_LINE) else Modifier)
 }
 
@@ -698,7 +708,11 @@ private fun Explanation(q: Question, correct: Boolean, picked: Int, onOpenNotes:
             sp.play(com.appsc.prep.ui.components.SpeechPage(pageId, "Explanation", parts.map { it.second }), 0, app.store.speechRate) { null }
         }
     }
-    androidx.compose.runtime.CompositionLocalProvider(LocalReading provides (if (reading) marks.getOrNull(pb!!.part).orEmpty() else LocalReading.current)) {
+    val readFromHere: ((String) -> Unit)? = if (reading) { m -> partOf(marks, m).takeIf { it >= 0 }?.let { speech?.seek(it) } } else LocalReadFrom.current
+    androidx.compose.runtime.CompositionLocalProvider(
+        LocalReading provides (if (reading) marks.getOrNull(pb!!.part).orEmpty() else LocalReading.current),
+        LocalReadFrom provides readFromHere,
+    ) {
     Column(
         Modifier
             .fillMaxWidth()
@@ -949,6 +963,8 @@ private fun StemText(stem: String, match: com.appsc.prep.data.MatchLayout?, styl
             // listening: the line being read ("q.2") is highlighted
             val now = LocalReading.current
             val at = if (now.startsWith("q.")) now.substring(2).toIntOrNull() else null
+            val readFrom = LocalReadFrom.current
+            val layout = remember { mutableStateOf<androidx.compose.ui.text.TextLayoutResult?>(null) }
             if (at == null) Text(stem, style = style) else Text(
                 buildAnnotatedString {
                     append(stem)
@@ -963,6 +979,16 @@ private fun StemText(stem: String, match: com.appsc.prep.data.MatchLayout?, styl
                     }
                 },
                 style = style,
+                // a tap on a statement line reads from it
+                onTextLayout = { layout.value = it },
+                modifier = Modifier.pointerInput(stem, readFrom) {
+                    detectTapGestures { pos ->
+                        val l = layout.value ?: return@detectTapGestures
+                        val before = stem.substring(0, l.getOffsetForPosition(pos).coerceIn(0, stem.length))
+                        val line = before.split("\n").filter { it.isNotBlank() }.size - (if (before.substringAfterLast("\n").isBlank()) 0 else 1)
+                        readFrom?.invoke("q.${line.coerceAtLeast(0)}")
+                    }
+                },
             )
         } else {
             if (pairs.intro.isNotBlank()) Text(pairs.intro, style = style)
@@ -1340,7 +1366,11 @@ private fun ReviewList(
                     Spacer(Modifier.height(8.dp))
                     val match = remember(q.id, q.stem) { com.appsc.prep.data.MatchLayout.parse(q.stem, q.options) }
                     val readingNow = if (ours && pb?.pageId == "q:${q.id}") spoken[q.id]?.getOrNull(pb.part).orEmpty() else ""
-                    androidx.compose.runtime.CompositionLocalProvider(LocalReading provides readingNow) {
+                    val readFrom: ((String) -> Unit)? = if (readingNow.isEmpty()) null else { m ->
+                        val i = partOf(spoken[q.id].orEmpty(), m)
+                        if (i >= 0) speech?.seek(i)
+                    }
+                    androidx.compose.runtime.CompositionLocalProvider(LocalReading provides readingNow, LocalReadFrom provides readFrom) {
                     Column(Modifier.fillMaxWidth().readingMark("qall").readingMark("q", paint = false)) {
                         StemText(q.stem, match, TextStyle(fontSize = 16.sp, lineHeight = 23.sp, fontWeight = FontWeight.Medium, color = Color.Black))
                         if (q.table.isNotEmpty()) QuestionTable(q.table)

@@ -239,7 +239,10 @@ fun SectionScreen(bookId: Int, rowIndex: Int, nav: Nav, day: Int = 0) {
                     // the block being read aloud is highlighted, like the line in the notes reader
                     Column(
                         Modifier.padding(horizontal = 14.dp).clip(RoundedCornerShape(8.dp))
-                            .background(if (k == readingBlock) Color(0xFFFFE9A8) else Color.Transparent).padding(horizontal = 6.dp),
+                            .background(if (k == readingBlock) Color(0xFFFFE9A8) else Color.Transparent)
+                            // listening: a tap on a block reads from it, as in the notes reader
+                            .then(if (readingShort) Modifier.clickable { shortParts.indexOfFirst { it.first == k }.takeIf { it >= 0 }?.let { speech?.seek(it) } } else Modifier)
+                            .padding(horizontal = 6.dp),
                     ) { com.appsc.prep.ui.components.BlockView(blocks[k], app.store.textScale) }
                 }
                 item {
