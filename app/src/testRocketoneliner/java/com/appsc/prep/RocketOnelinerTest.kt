@@ -9,14 +9,71 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import com.appsc.prep.platform.PrefsStorage
+import com.appsc.prep.data.ProgressStore
+import com.appsc.prep.platform.AndroidPlatform
+import com.appsc.prep.ui.components.AppState
+import com.appsc.prep.ui.components.LocalApp
+import com.appsc.prep.ui.theme.PrepTheme
+import com.github.takahirom.roborazzi.captureRoboImage
+import org.junit.Rule
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * APPSC Rocket One-liners: Group 1 and Group 2 topics, each with the one-liners made from its Rocket lecture notes
  * (tools/rocket_oneliner.py). Rerun the tool and update [MCQS] when the Rocket notes change.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@Config(sdk = [34], qualifiers = "w400dp-h860dp-xxhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class RocketOnelinerTest {
+    @get:Rule val rule = createComposeRule()
+    private val ctx get() = ApplicationProvider.getApplicationContext<android.content.Context>()
+    private val nav = object : com.appsc.prep.ui.screens.Nav {
+        override fun quiz(kind: String, book: Int, index: Int, mode: String, sub: Int) {}
+        override fun day(n: Int) {}
+        override fun row(book: Int, row: Int) {}
+        override fun read(book: Int, row: Int, sec: Int) {}
+        override fun book(id: Int) {}
+        override fun back() {}
+    }
+
+    private fun show(name: String, content: @androidx.compose.runtime.Composable () -> Unit) {
+        val app = AppState(repo, ProgressStore(PrefsStorage(ctx)), AndroidPlatform(ctx))
+        rule.setContent { PrepTheme { CompositionLocalProvider(LocalApp provides app) { content() } } }
+        rule.waitForIdle()
+    }
+
+    /** The Group 2 app's latest features here too: short notes on matching topics (Group 2's), the MCQs-left block. */
+    @Test fun shortNotesAndProgress() {
+        val g2 = repo.shortNotes
+        assertTrue("${g2.size}", g2.size >= 500)
+        // a topic with short notes opens in them
+        runBlocking { repo.book(3); repo.mcq(3) }
+        show("r1_section_short_notes") { com.appsc.prep.ui.screens.SectionScreen(3, 17, nav) }
+        rule.waitUntil(20_000) { rule.onAllNodes(hasText("Short notes", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        rule.onRoot().captureRoboImage("screenshots/rocketoneliner/r1_section_short_notes.png")
+    }
+
+    @Test fun progressShowsMcqsLeft() {
+        runBlocking { repo.mcqIds() }
+        show("r2_progress") { com.appsc.prep.ui.screens.ProgressScreen(nav) }
+        rule.onNodeWithText("MCQS: DONE AND LEFT", substring = true).assertExists()
+        rule.onRoot().captureRoboImage("screenshots/rocketoneliner/r2_progress.png")
+    }
+
+    @Test fun reviewHasListenAndRevise() {
+        runBlocking { repo.book(3); repo.mcq(3) }
+        show("r3_review") { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("sub", 3, 17, 0), "review", "Section MCQs", nav) }
+        rule.waitUntil(20_000) { rule.onAllNodes(hasText("LISTEN AND REVISE", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        rule.onRoot().captureRoboImage("screenshots/rocketoneliner/r3_review.png")
+    }
+
     private val repo by lazy { Repository { ApplicationProvider.getApplicationContext<android.content.Context>().assets.open(it) } }
 
     companion object {
