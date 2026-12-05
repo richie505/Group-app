@@ -3,6 +3,7 @@
 package com.appsc.prep.ui.screens
 
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material.icons.filled.Pause
@@ -640,12 +641,23 @@ private fun Modifier.readingMark(mark: String, paint: Boolean = true): Modifier 
     val now = LocalReading.current
     val on = mark.isNotEmpty() && (now == mark || now.startsWith("$mark."))
     val req = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
-    LaunchedEffect(on, now) { if (on) runCatching { req.bringIntoView() } }
-    return this.bringIntoViewRequester(req)
-        .then(if (on && paint) Modifier.clip(RoundedCornerShape(6.dp)).background(READING) else Modifier)
+    var size by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
+    val room = with(androidx.compose.ui.platform.LocalDensity.current) { 320.dp.toPx() }
+    // like the notes reader: the line being read is scrolled up into the upper part of the screen, clear of the
+    // buttons at the bottom (the area asked to be in view runs well below the line)
+    LaunchedEffect(on, now) {
+        if (on) runCatching {
+            req.bringIntoView(androidx.compose.ui.geometry.Rect(0f, -24f, size.width.toFloat(), size.height + room))
+        }
+    }
+    return this.onSizeChanged { size = it }.bringIntoViewRequester(req)
+        .then(if (on) Modifier.clip(RoundedCornerShape(6.dp)).background(if (paint) READING else READING_LINE) else Modifier)
 }
 
-private val READING = Color(0xFFFFE9A8)
+/** The part being read: a whole line or block, and inside a line the sentence being spoken. */
+private val READING = Color(0xFFFFE08A)
+private val READING_LINE = Color(0xFFFFF4C9)
+private val READING_SENTENCE = Color(0xFFFFD43B)
 
 /** [this] with the sentence of line [mark] being read highlighted (the same sentences [com.appsc.prep.data.McqSpeech] speaks). */
 @Composable
@@ -655,7 +667,7 @@ private fun androidx.compose.ui.text.AnnotatedString.reading(mark: String): andr
     val k = now.substring(mark.length + 1).toIntOrNull() ?: return this
     val r = remember(text) { com.appsc.prep.data.McqSpeech.sentenceRanges(text) }.getOrNull(k) ?: return this
     return androidx.compose.ui.text.AnnotatedString.Builder(this).apply {
-        addStyle(SpanStyle(background = READING), r.first, (r.last + 1).coerceAtMost(length))
+        addStyle(SpanStyle(background = READING_SENTENCE), r.first, (r.last + 1).coerceAtMost(length))
     }.toAnnotatedString()
 }
 

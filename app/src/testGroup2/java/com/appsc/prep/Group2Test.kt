@@ -461,6 +461,46 @@ class Group2Test {
         rule.onRoot().captureRoboImage("screenshots/group2/15_section_short_notes.png")
     }
 
+    /** A stand-in voice: records what it is given, and the test moves its "now reading" part by hand. */
+    private class FakeSpeech : com.appsc.prep.ui.components.Speech {
+        val state = androidx.compose.runtime.mutableStateOf(com.appsc.prep.ui.components.Playback())
+        var page: com.appsc.prep.ui.components.SpeechPage? = null
+        override val playback: androidx.compose.runtime.State<com.appsc.prep.ui.components.Playback> get() = state
+        override fun play(page: com.appsc.prep.ui.components.SpeechPage, from: Int, rate: Float, next: () -> com.appsc.prep.ui.components.SpeechPage?) {
+            this.page = page
+            state.value = com.appsc.prep.ui.components.Playback(true, true, page.id, from)
+        }
+        fun at(part: Int) { state.value = state.value.copy(part = part) }
+        override fun pause() { state.value = state.value.copy(playing = false) }
+        override fun resume() { state.value = state.value.copy(playing = true) }
+        override fun seek(part: Int) = at(part)
+        override fun setRate(rate: Float) {}
+        override fun stop() { state.value = com.appsc.prep.ui.components.Playback() }
+    }
+
+    /** Review all read aloud: the pointer is on the part being read (here: an explanation sentence). */
+    @Test fun reviewPointerFollowsTheVoice() {
+        val fake = FakeSpeech()
+        val base = AndroidPlatform(ctx)
+        val platform = object : com.appsc.prep.ui.components.Platform by base {
+            override val speech: com.appsc.prep.ui.components.Speech get() = fake
+        }
+        runBlocking { repo.book(3); repo.mcq(3) }
+        val app = AppState(repo, ProgressStore(PrefsStorage(ctx)), platform)
+        rule.setContent { PrepTheme { CompositionLocalProvider(LocalApp provides app) { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("sub", 3, 17, 8), "review", "Section MCQs", nav) } } }
+        rule.waitUntil(20_000) { rule.onAllNodes(hasText("Listen from question", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("Listen from question", substring = true).performClick()
+        rule.waitUntil(20_000) { fake.page != null }
+        val q = runBlocking { repo.mcq(3).subQuestions(17, 8) }.first()
+        val marks = com.appsc.prep.data.McqSpeech.marked(q, 1, 5, withOptions = false)
+        val k = marks.indexOfFirst { it.first.startsWith("x") }
+        java.io.File("build/pointer_marks.txt").writeText(marks.joinToString("\n") { it.first + " | " + it.second.take(80) } + "\nfake parts: " + fake.page!!.parts.size + " at " + k)
+        fake.at(k)
+        rule.waitForIdle()
+        rule.mainClock.advanceTimeBy(1500)
+        rule.onRoot().captureRoboImage("screenshots/group2/16_review_pointer.png")
+    }
+
     /** A linked notes line reads as a sentence: a table row with its column names, not bare cells under a header row. */
     @Test fun notesLinesReadAsSentences() {
         fun r(t: String) = listOf(com.appsc.prep.data.Run(t, 0))
