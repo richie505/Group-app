@@ -94,7 +94,7 @@ class Group2Test {
                 qs.forEach { q -> assertTrue(q.answer in -1 until q.options.size && q.options.size >= 2) }
             }
         }
-        assertEquals(98429, mcqs)
+        assertEquals(98456, mcqs)
         assertEquals(mcqs, repo.planIds.size)
     }
 
@@ -362,7 +362,7 @@ class Group2Test {
         for (old in listOf(Repository({ pack("2026-12-04") }) { ctx.assets.open(it) }, Repository({ "not json" }) { ctx.assets.open(it) })) {
             assertEquals(base.book(6).rows[48].secs.size, old.book(6).rows[48].secs.size)
             assertEquals(base.mcq(6).rows[48]!!.size, old.mcq(6).rows[48]!!.size)
-            assertEquals("4 Dec 2026", old.caUpTo)
+            assertEquals(base.caUpTo, old.caUpTo)
         }
     }
 
@@ -417,9 +417,10 @@ class Group2Test {
     @Test fun newCurrentAffairs() = runBlocking {
         val ups = repo.caUpdates()
         assertTrue(ups.isNotEmpty())
-        assertEquals("15 Nov - 4 Dec 2026", ups[0].label)
-        assertTrue(ups[0].pages.size >= 50)
-        val qs = repo.caUpdateMcqs(ups[0])
+        // the daily rounds come first; the big built-in round is still listed
+        val big = ups.first { it.label == "15 Nov - 4 Dec 2026" }
+        assertTrue(big.pages.size >= 50)
+        val qs = repo.caUpdateMcqs(big)
         assertTrue("${qs.size}", qs.size >= 250 && qs.all { it.id.startsWith("nd") })
         // a downloaded round comes first, and its own MCQs are its set
         val pack = """{"rounds":[{"to":"2027-01-01","label":"1 Jan 2027","adds":[{"row":48,"sub":"Chess","b":[{"k":"h","x":[["Update: 31 Dec 2026 - 1 Jan 2027",0]]},{"k":"b","x":[["A new fact.",0]]}],
@@ -428,13 +429,13 @@ class Group2Test {
         val u2 = top.caUpdates()
         assertEquals("31 Dec 2026 - 1 Jan 2027", u2[0].label)
         assertEquals(listOf("ndtest0000002"), top.caUpdateMcqs(u2[0]).map { it.id })
-        assertEquals("15 Nov - 4 Dec 2026", u2[1].label)
+        assertEquals(ups[0].label, u2[1].label)
     }
 
     @Test fun newCurrentAffairsShot() {
-        runBlocking { repo.caUpdates() }
+        val n = runBlocking { repo.caUpdateMcqs(repo.caUpdates()[0]).size }
         shot("13_today_new_ca") { com.appsc.prep.ui.screens.TodayScreen(nav) }
-        rule.onNodeWithText("Review all 306").assertExists()
+        rule.onNodeWithText("Review all $n").assertExists()
     }
 
     /** Practice: a right answer's explanation box has the listen button beside "Correct!". */
