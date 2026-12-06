@@ -31,6 +31,8 @@ def nice(d):
 
 def span(rnd):
     a, b = (datetime.date.fromisoformat(x) for x in rnd.split("_"))
+    if a == b:
+        return a, b, nice(b)
     return a, b, (f"{a.day} {a.strftime('%b')} - {nice(b)}" if a.year == b.year else f"{nice(a)} - {nice(b)}")
 
 
