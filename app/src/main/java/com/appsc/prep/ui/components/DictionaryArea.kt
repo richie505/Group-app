@@ -112,39 +112,40 @@ fun DictionaryArea(
         }
         menu.rect?.let { rect ->
             Popup(popupPositionProvider = Above(rect)) {
-                Row(
-                    Modifier.shadow(6.dp, RoundedCornerShape(10.dp)).clip(RoundedCornerShape(10.dp)).background(C.Navy),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    MenuItem("Meaning", bold = true) {
-                        word = selectedText(clipboard, menu)
-                        menu.hide()
-                    }
-                    if (onMark != null) {
-                        com.appsc.prep.data.Markers.pens.forEachIndexed { i, pen ->
-                            Box(
-                                Modifier.padding(horizontal = 3.dp).size(26.dp).clip(androidx.compose.foundation.shape.CircleShape)
-                                    .background(pen.fill).border(1.dp, Color.White, androidx.compose.foundation.shape.CircleShape)
-                                    .clickable {
-                                        selectedText(clipboard, menu)?.let { onMark(it, i) }
-                                        menu.hide()
-                                    },
-                            )
-                        }
-                        MenuItem("Unmark") {
-                            selectedText(clipboard, menu)?.let { onMark(it, -1) }
-                            menu.hide()
-                        }
-                    }
-                    MenuItem("Copy") {
-                        menu.copy?.invoke()
-                        menu.hide()
-                    }
-                    if (menu.selectAll != null && onMark == null) MenuItem("Select all") { menu.selectAll?.invoke() }
-                }
+                MenuRow(
+                    canMark = onMark != null,
+                    canSelectAll = menu.selectAll != null,
+                    onMeaning = { word = selectedText(clipboard, menu); menu.hide() },
+                    onPen = { i -> selectedText(clipboard, menu)?.let { onMark?.invoke(it, i) }; menu.hide() },
+                    onCopy = { menu.copy?.invoke(); menu.hide() },
+                    onSelectAll = { menu.selectAll?.invoke() },
+                )
             }
         }
         word?.let { MeaningCard(it, onOpenNotes = { b, r, s -> word = null; onOpenNotes(b, r, s) }) { word = null } }
+    }
+}
+
+/** The selection menu: Meaning, the marker pens and Unmark (where words can be marked), Copy, Select all. */
+@Composable
+internal fun MenuRow(canMark: Boolean, canSelectAll: Boolean, onMeaning: () -> Unit, onPen: (Int) -> Unit, onCopy: () -> Unit, onSelectAll: () -> Unit) {
+    Row(
+        Modifier.shadow(6.dp, RoundedCornerShape(10.dp)).clip(RoundedCornerShape(10.dp)).background(C.Navy),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        MenuItem("Meaning", bold = true, onClick = onMeaning)
+        if (canMark) {
+            com.appsc.prep.data.Markers.pens.forEachIndexed { i, pen ->
+                Box(
+                    Modifier.padding(horizontal = 3.dp).size(26.dp).clip(androidx.compose.foundation.shape.CircleShape)
+                        .background(pen.fill).border(1.dp, Color.White, androidx.compose.foundation.shape.CircleShape)
+                        .clickable { onPen(i) },
+                )
+            }
+            MenuItem("Unmark") { onPen(-1) }
+        }
+        MenuItem("Copy", onClick = onCopy)
+        if (canSelectAll && !canMark) MenuItem("Select all", onClick = onSelectAll)
     }
 }
 
