@@ -378,6 +378,9 @@ internal fun QuizRound(
     }
     val picked = picks[index]
     val answered = picked >= 0
+    var markOn by remember(key) { mutableStateOf(false) }
+    var pen by rememberSaveable { mutableIntStateOf(0) }
+    val qMarks = store.mcqMarks[q.id].orEmpty()
 
     fun pick(i: Int) {
         if (answered || q.kind == 'f' || i !in q.options.indices) return
@@ -415,6 +418,9 @@ internal fun QuizRound(
         DictionaryArea(onOpenNotes, Modifier.weight(1f)) {
             PageList(Modifier.fillMaxSize(), state = listState, max = 900.dp) {
                 item(key = "q-${q.id}") {
+                  androidx.compose.runtime.CompositionLocalProvider(
+                    LocalMcqMark provides (if (q.kind == 'f') null else MarkCtx(qMarks, markOn, pen) { store.setMcqMarks(q.id, it) }),
+                  ) {
                     Column(Modifier.padding(horizontal = 20.dp)) {
                         FlowRow(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -441,6 +447,18 @@ internal fun QuizRound(
                             if (q.id in edits) Tag("Corrected by you", C.GreenSoft, C.Green)
                         }
                         val match = remember(q.id, q.stem) { com.appsc.prep.data.MatchLayout.parse(q.stem, q.options) }
+                        if (q.kind != 'f') MarkerBar(
+                            count = qMarks.size, on = markOn, pen = pen,
+                            // the words that make the answer right: shown once the question is answered
+                            canAuto = answered,
+                            onToggle = { markOn = !markOn },
+                            onPen = { pen = it },
+                            onAuto = {
+                                val auto = com.appsc.prep.data.McqMarks.auto(q).filterKeys { match == null || it.startsWith("s:") }
+                                store.setMcqMarks(q.id, qMarks + auto)
+                            },
+                            onClear = { store.setMcqMarks(q.id, emptyMap()) },
+                        )
                         StemText(q.stem, match, TextStyle(fontSize = 17.sp, lineHeight = 25.sp, fontWeight = FontWeight.Medium, color = Color.Black))
                         if (q.table.isNotEmpty()) QuestionTable(q.table)
                         Spacer(Modifier.height(14.dp))
@@ -473,6 +491,7 @@ internal fun QuizRound(
                         }
                         Spacer(Modifier.height(20.dp))
                     }
+                  }
                 }
             }
         }
@@ -540,7 +559,7 @@ private fun OptionCard(i: Int, text: String, picked: Int, answer: Int, onClick: 
             .clip(RoundedCornerShape(12.dp))
             .border(1.5.dp, border, RoundedCornerShape(12.dp))
             .background(bg)
-            .clickable(enabled = !answered, onClick = onClick)
+            .clickable(enabled = !answered && LocalMcqMark.current?.on != true, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -557,7 +576,13 @@ private fun OptionCard(i: Int, text: String, picked: Int, answer: Int, onClick: 
             )
         }
         Spacer(Modifier.width(12.dp))
-        Text(text, style = TextStyle(fontSize = 15.sp, lineHeight = 21.sp, color = ink), modifier = Modifier.weight(1f))
+        val layout = remember { mutableStateOf<androidx.compose.ui.text.TextLayoutResult?>(null) }
+        Text(
+            com.appsc.prep.data.McqMarks.paint(androidx.compose.ui.text.AnnotatedString(text), "o$i", LocalMcqMark.current?.marks.orEmpty()),
+            style = TextStyle(fontSize = 15.sp, lineHeight = 21.sp, color = ink),
+            onTextLayout = { layout.value = it },
+            modifier = Modifier.weight(1f).marking("o$i", text, layout),
+        )
         if (answered && isAnswer) Icon(Icons.Filled.CheckCircle, null, tint = C.Green, modifier = Modifier.size(22.dp))
         if (answered && isPicked && !isAnswer && answer >= 0) Icon(Icons.Filled.Cancel, null, tint = C.High, modifier = Modifier.size(22.dp))
     }
@@ -635,6 +660,97 @@ private val LocalReading = androidx.compose.runtime.compositionLocalOf { "" }
 
 /** While listening: a tap on a line reads from there (the line's mark), as in the notes reader; null when not listening. */
 private val LocalReadFrom = androidx.compose.runtime.compositionLocalOf<((String) -> Unit)?> { null }
+
+/** The MCQ being marked: its markers, whether the marker is on, its pen, and how to save a change. */
+internal class MarkCtx(val marks: Map<String, Int>, val on: Boolean, val pen: Int, val set: (Map<String, Int>) -> Unit)
+
+/** The markers of the MCQ on screen (null where an MCQ's words cannot be marked). */
+private val LocalMcqMark = androidx.compose.runtime.compositionLocalOf<MarkCtx?> { null }
+
+/**
+ * With the marker on: a tap on a word marks it in the pen (a tap on a word already in that pen takes it off), and a
+ * drag over words marks (or takes off) all of them. [part] is "s" for the question, "o0".."o3" for the options.
+ */
+@Composable
+private fun Modifier.marking(part: String, text: String, layout: androidx.compose.runtime.State<androidx.compose.ui.text.TextLayoutResult?>): Modifier {
+    val ctx = LocalMcqMark.current
+    if (ctx == null || !ctx.on) return this
+    val cur = androidx.compose.runtime.rememberUpdatedState(ctx)
+    return this.pointerInput(part, text) {
+        androidx.compose.foundation.gestures.awaitEachGesture {
+            val down = androidx.compose.foundation.gestures.awaitFirstDown()
+            val l = layout.value ?: return@awaitEachGesture
+            fun at(p: androidx.compose.ui.geometry.Offset) = com.appsc.prep.data.McqMarks.wordAt(text, l.getOffsetForPosition(p))
+            val w0 = at(down.position)
+            if (w0 < 0) return@awaitEachGesture
+            down.consume()
+            val c = cur.value
+            val erase = c.marks["$part:$w0"] == c.pen
+            val m = c.marks.toMutableMap()
+            fun apply(i: Int) { if (erase) m.remove("$part:$i") else m["$part:$i"] = c.pen }
+            apply(w0)
+            c.set(m.toMap())
+            var last = w0
+            while (true) {
+                val ch = awaitPointerEvent().changes.firstOrNull() ?: break
+                if (!ch.pressed) break
+                ch.consume()
+                val w = at(ch.position)
+                if (w >= 0 && w != last) {
+                    for (i in minOf(last, w)..maxOf(last, w)) apply(i)
+                    last = w
+                    c.set(m.toMap())
+                }
+            }
+        }
+    }
+}
+
+/** The marker's controls above the question: marker on/off and its pens, Auto-mark (once answered), Clear. */
+@Composable
+@OptIn(ExperimentalLayoutApi::class)
+private fun MarkerBar(count: Int, on: Boolean, pen: Int, canAuto: Boolean, onToggle: () -> Unit, onPen: (Int) -> Unit, onAuto: () -> Unit, onClear: () -> Unit) {
+    @Composable
+    fun Chip(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, active: Boolean, onClick: () -> Unit) {
+        Row(
+            Modifier
+                .clip(RoundedCornerShape(16.dp))
+                .border(1.dp, if (active) C.Accent else C.Line, RoundedCornerShape(16.dp))
+                .background(if (active) C.AccentSoft else Color.White)
+                .clickable(onClick = onClick)
+                .padding(horizontal = 10.dp, vertical = 5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(icon, null, tint = if (active) C.Accent else C.Muted, modifier = Modifier.size(15.dp))
+            Spacer(Modifier.width(4.dp))
+            Text(label, style = TextStyle(fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = if (active) C.Accent else C.Muted))
+        }
+    }
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier.padding(bottom = 8.dp),
+    ) {
+        Chip(if (on) "Marker on" else "Marker", androidx.compose.material.icons.Icons.Filled.Edit, on, onToggle)
+        if (on) com.appsc.prep.data.Markers.pens.forEachIndexed { i, p ->
+            Box(
+                Modifier
+                    .size(26.dp)
+                    .clip(CircleShape)
+                    .border(if (i == pen) 2.5.dp else 1.dp, if (i == pen) p.ink else C.Line, CircleShape)
+                    .background(p.fill)
+                    .clickable { onPen(i) },
+            )
+        }
+        if (canAuto) Chip("Auto-mark", androidx.compose.material.icons.Icons.Filled.AutoAwesome, false, onAuto)
+        if (count > 0) Chip("Clear marks", androidx.compose.material.icons.Icons.Filled.Close, false, onClear)
+    }
+    if (on) Text(
+        "Tap a word, or drag over words, to mark them in the pen you picked. Tap a marked word again to take it off.",
+        style = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, color = C.Muted),
+        modifier = Modifier.padding(bottom = 8.dp),
+    )
+}
 
 /** The first part read aloud for [mark] ("x1" -> "x1.0"; "q.2" -> "q.2"), or -1. */
 private fun partOf(marks: List<String>, mark: String) = marks.indexOfFirst { it == mark || it.startsWith("$mark.") }
@@ -965,8 +1081,14 @@ private fun StemText(stem: String, match: com.appsc.prep.data.MatchLayout?, styl
             val at = if (now.startsWith("q.")) now.substring(2).toIntOrNull() else null
             val readFrom = LocalReadFrom.current
             val layout = remember { mutableStateOf<androidx.compose.ui.text.TextLayoutResult?>(null) }
-            if (at == null) Text(stem, style = style) else Text(
-                buildAnnotatedString {
+            val mk = LocalMcqMark.current
+            if (at == null) Text(
+                com.appsc.prep.data.McqMarks.paint(androidx.compose.ui.text.AnnotatedString(stem), "s", mk?.marks.orEmpty()),
+                style = style,
+                onTextLayout = { layout.value = it },
+                modifier = Modifier.marking("s", stem, layout),
+            ) else Text(
+                com.appsc.prep.data.McqMarks.paint(buildAnnotatedString {
                     append(stem)
                     var pos = 0
                     var n = 0
@@ -977,7 +1099,7 @@ private fun StemText(stem: String, match: com.appsc.prep.data.MatchLayout?, styl
                         }
                         pos += line.length + 1
                     }
-                },
+                }, "s", mk?.marks.orEmpty()),
                 style = style,
                 // a tap on a statement line reads from it
                 onTextLayout = { layout.value = it },
@@ -1370,7 +1492,7 @@ private fun ReviewList(
                         val i = partOf(spoken[q.id].orEmpty(), m)
                         if (i >= 0) speech?.seek(i)
                     }
-                    androidx.compose.runtime.CompositionLocalProvider(LocalReading provides readingNow, LocalReadFrom provides readFrom) {
+                    androidx.compose.runtime.CompositionLocalProvider(LocalReading provides readingNow, LocalReadFrom provides readFrom, LocalMcqMark provides MarkCtx(store.mcqMarks[q.id].orEmpty(), false, 0) {}) {
                     Column(Modifier.fillMaxWidth().readingMark("qall").readingMark("q", paint = false)) {
                         StemText(q.stem, match, TextStyle(fontSize = 16.sp, lineHeight = 23.sp, fontWeight = FontWeight.Medium, color = Color.Black))
                         if (q.table.isNotEmpty()) QuestionTable(q.table)

@@ -325,6 +325,24 @@ class ProgressStore(private val prefs: Storage) {
         prefs.putStringSet(KEY_EDITS, edits.map { (k, v) -> v.encode(k) }.toSet())
     }
 
+    /** Markers on MCQs (the question's and the options' words): question id -> ("part:word" -> pen). */
+    var mcqMarks by mutableStateOf(prefs.getStringSet(KEY_MCQ_MARKS).mapNotNull { McqMarks.decode(it) }.toMap())
+        private set
+
+    private fun saveMcqMarks() = prefs.putStringSet(KEY_MCQ_MARKS, mcqMarks.map { (k, v) -> McqMarks.encode(k, v) }.toSet())
+
+    /** Sets one MCQ's markers ([marks] empty takes them all off). */
+    fun setMcqMarks(id: String, marks: Map<String, Int>) {
+        mcqMarks = if (marks.isEmpty()) mcqMarks - id else mcqMarks + (id to marks)
+        saveMcqMarks()
+    }
+
+    /** Takes the markers off every MCQ. */
+    fun clearAllMcqMarks() {
+        mcqMarks = emptyMap()
+        saveMcqMarks()
+    }
+
     /** All corrections as one JSON list, to send on (they can then be made in the app's own MCQs). */
     fun editsExport(): String = "[\n" + edits.toSortedMap().map { (k, v) -> v.encode(k) }.joinToString(",\n") + "\n]"
 
@@ -632,6 +650,7 @@ class ProgressStore(private val prefs: Storage) {
         set("added", added.map { (k, v) -> "$k\t${v.replace("\n", "\\n")}" })
         set("edits", edits.map { (k, v) -> v.encode(k) })
         set("marks", marks.map { it.encode() })
+        set("mcqMarks", mcqMarks.map { (k, v) -> McqMarks.encode(k, v) })
         lastRead?.let { put("last", kotlinx.serialization.json.JsonPrimitive(it)) }
         put("device", kotlinx.serialization.json.JsonPrimitive(device))
         set("log", ownLog.map { (d, l) -> "$device\t$d\t${l.encode()}" } + encodeOthers())
@@ -749,6 +768,13 @@ class ProgressStore(private val prefs: Storage) {
             saveMarks()
         }
 
+        // MCQ markers: the backup's are added (an MCQ marked in both keeps the backup's)
+        val inMcq = list("mcqMarks").mapNotNull { McqMarks.decode(it) }.toMap()
+        if (inMcq.isNotEmpty()) {
+            mcqMarks = mcqMarks + inMcq
+            saveMcqMarks()
+        }
+
         // other devices' activity logs; this device's own log here is always the newest
         val inLogs = decodeOthers(list("log")).filterKeys { it != device }
         if (inLogs.isNotEmpty()) {
@@ -816,6 +842,7 @@ class ProgressStore(private val prefs: Storage) {
         const val KEY_ADDED = "added_notes"
         const val KEY_EDITS = "mcq_edits"
         const val KEY_MARKS = "marks"
+        const val KEY_MCQ_MARKS = "mcq_marks"
         const val BACKUP_APP = "APPSC Prep backup"
         const val KEY_BACKUP = "last_backup"
         const val KEY_DEVICE = "device_id"

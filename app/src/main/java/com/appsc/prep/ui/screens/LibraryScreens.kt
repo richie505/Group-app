@@ -476,6 +476,7 @@ fun ProgressScreen(nav: Nav) {
             }
             item { HorizontalDivider(color = C.Line); BackupCard() }
             if (!app.repo.reader) item { HorizontalDivider(color = C.Line); EditsCard() }
+            if (!app.repo.reader && app.store.mcqMarks.isNotEmpty()) item { HorizontalDivider(color = C.Line); McqMarksCard() }
             item { Spacer(Modifier.height(24.dp)) }
         }
     }
@@ -911,6 +912,34 @@ private fun EditsCard() {
             Text(it, style = TextStyle(fontSize = 14.sp, color = C.Green))
         }
     }
+}
+
+/** The MCQ markers: how many MCQs carry them, and one button to take them all off (after a check). */
+@Composable
+private fun McqMarksCard() {
+    val store = LocalApp.current.store
+    var ask by remember { mutableStateOf(false) }
+    val n = store.mcqMarks.size
+    Column(Modifier.padding(20.dp)) {
+        Text("MCQ markers", style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = C.Ink))
+        Spacer(Modifier.height(6.dp))
+        Text(
+            "$n MCQ${if (n == 1) "" else "s"} marked. Marks show in practice and in Review all; take one MCQ's off with " +
+                "\"Clear marks\" above its question.",
+            style = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, color = C.Muted),
+        )
+        Spacer(Modifier.height(10.dp))
+        androidx.compose.material3.OutlinedButton(onClick = { ask = true }, shape = RoundedCornerShape(12.dp)) {
+            Text("Clear all markers", color = C.High)
+        }
+    }
+    if (ask) androidx.compose.material3.AlertDialog(
+        onDismissRequest = { ask = false },
+        title = { Text("Clear all MCQ markers?") },
+        text = { Text("The marks on all $n MCQs are taken off. This cannot be undone.") },
+        confirmButton = { androidx.compose.material3.TextButton(onClick = { store.clearAllMcqMarks(); ask = false }) { Text("Clear all", color = C.High) } },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = { ask = false }) { Text("Keep them") } },
+    )
 }
 
 /** Save everything kept on this device to a file, and bring it back on a new phone or after reinstalling. */

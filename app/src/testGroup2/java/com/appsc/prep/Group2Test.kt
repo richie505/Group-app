@@ -11,6 +11,8 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.click
 import androidx.test.core.app.ApplicationProvider
 import com.appsc.prep.data.ProgressStore
 import com.appsc.prep.data.McqPattern as P
@@ -447,6 +449,46 @@ class Group2Test {
         rule.onNode(androidx.compose.ui.test.hasScrollToNodeAction()).performScrollToNode(hasText("Correct!"))
         rule.onNodeWithContentDescription("Listen to the explanation").assertExists()
         rule.onRoot().captureRoboImage("screenshots/group2/14_explanation_listen.png")
+    }
+
+    /** MCQ markers: Auto-mark picks the words the explanation rests on; marks made by hand are kept; Clear takes them off. */
+    @Test fun mcqMarkers() {
+        val M = com.appsc.prep.data.McqMarks
+        val t = com.appsc.prep.data.Question(
+            "t1", "Consider the following statements:\n1. The Kakatiya ruler Ganapatideva built Warangal fort in 1199.\n2. Rudramadevi ruled from Hampi.\nWhich of the statements given above is/are correct?",
+            emptyList(), listOf("1 only", "2 only", "Both 1 and 2", "Neither 1 nor 2"), 0, "", false,
+            "Ganapatideva completed the Warangal fort; Rudramadevi ruled from Warangal, not Hampi.", emptyList(),
+        )
+        val a = M.auto(t)
+        val ws = M.words(t.stem).map { t.stem.substring(it) }
+        val marked = a.keys.filter { it.startsWith("s:") }.map { ws[it.substringAfter(':').toInt()] }
+        assertTrue(marked.toString(), listOf("Ganapatideva", "Warangal", "Rudramadevi", "Hampi").all { it in marked })
+        assertTrue(marked.toString(), listOf("Consider", "statements", "correct", "is/are").none { it in marked })
+        assertTrue(a.keys.none { it.startsWith("o") }) // "1 only" has nothing to mark
+        assertEquals("t1" to a, M.decode(M.encode("t1", a)))
+
+        val q = runBlocking { repo.mcq(3).subQuestions(17, 8) }.first {
+            it.scored && it.answer in it.options.indices && it.table.isEmpty() && it.stem.first().isLetter() &&
+                com.appsc.prep.data.MatchLayout.parse(it.stem, it.options) == null && com.appsc.prep.data.PairsLayout.parse(it.stem) == null
+        }
+        fun saved() = ProgressStore(PrefsStorage(ctx)).mcqMarks[q.id].orEmpty()
+        shot("16_mcq_marker_pre") { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("sub", 3, 17, 8), "all", "Subsection MCQs", nav) }
+        rule.onNodeWithText("Marker").performClick()
+        // a tap on the question's first word marks it
+        rule.onNodeWithText(q.stem.take(15), substring = true).performTouchInput { click(androidx.compose.ui.geometry.Offset(8f, 12f)) }
+        rule.waitForIdle()
+        assertEquals(mapOf("s:0" to 0), saved())
+        // with the marker on an option is not picked; off, it is, and Auto-mark adds the answer's words
+        rule.onNodeWithText("Marker on").performClick()
+        rule.onNodeWithText(q.options[q.answer], substring = true).performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("Auto-mark").performClick()
+        rule.waitForIdle()
+        assertTrue(saved().size >= 1 && saved()["s:0"] == 0)
+        rule.onRoot().captureRoboImage("screenshots/group2/16_mcq_marker.png")
+        rule.onNodeWithText("Clear marks").performClick()
+        rule.waitForIdle()
+        assertTrue(saved().isEmpty())
     }
 
     /** Short notes: every section the syllabus lists has them, with headings; a section opens in them by default. */
