@@ -584,6 +584,17 @@ class Repository(private val caPackText: () -> String? = { null }, private val o
         return book.rows.values.flatten().filter(keep)
     }
 
+    /** Group 2: the trap words of the decoded APPSC PYQs (question id -> traps; tools/build_trapmarks.py). Empty elsewhere. */
+    val trapMarks: Map<String, McqMarks.Decoded> by lazy {
+        runCatching {
+            readJson("trapmarks.json").jsonObject.mapValues { (_, v) ->
+                val o = v.jsonObject
+                fun list(k: String) = o[k]?.jsonArray?.map { it.jsonPrimitive.content }.orEmpty()
+                McqMarks.Decoded(list("t"), list("q"))
+            }
+        }.getOrDefault(emptyMap())
+    }
+
     /** Group 2: each section's short revision notes ("book:row" -> blocks; tools/revnotes.py asset). Empty elsewhere. */
     val shortNotes: Map<String, List<Block>> by lazy {
         runCatching { readJson("revnotes.json").jsonObject.mapValues { (_, v) -> v.jsonArray.map { parseBlock(it.jsonObject) } } }

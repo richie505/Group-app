@@ -459,12 +459,18 @@ class Group2Test {
             emptyList(), listOf("1 only", "2 only", "Both 1 and 2", "Neither 1 nor 2"), 0, "", false,
             "Ganapatideva completed the Warangal fort; Rudramadevi ruled from Warangal, not Hampi.", emptyList(),
         )
-        val a = M.auto(t)
-        val ws = M.words(t.stem).map { t.stem.substring(it) }
-        val marked = a.keys.filter { it.startsWith("s:") }.map { ws[it.substringAfter(':').toInt()] }
-        assertTrue(marked.toString(), listOf("Ganapatideva", "Warangal", "Rudramadevi", "Hampi").all { it in marked })
-        assertTrue(marked.toString(), listOf("Consider", "statements", "correct", "is/are").none { it in marked })
+        val t2 = t.copy(stem = "Consider the following statements:\n1. The Kakatiya ruler Ganapatideva was the first to build the Warangal fort in 1199.\n2. Rudramadevi ruled only from Hampi.\nWhich of the statements given above is NOT correct?")
+        val a = M.auto(t2)
+        val ws = M.words(t2.stem).map { t2.stem.substring(it) }
+        fun pen(w: String) = ws.indices.filter { ws[it] == w }.map { a["s:$it"] }
+        assertEquals(listOf(M.TRAP), pen("first")); assertEquals(listOf(M.TRAP), pen("only")); assertEquals(listOf(M.TRAP), pen("NOT"))
+        assertEquals(listOf(M.NUM), pen("1199")); assertEquals(listOf(M.SWAP), pen("Ganapatideva")); assertEquals(listOf(M.SWAP), pen("Hampi"))
+        assertTrue(listOf("Consider", "statements", "correct", "1", "2").all { w -> pen(w).all { it == null } })
         assertTrue(a.keys.none { it.startsWith("o") }) // "1 only" has nothing to mark
+        // a decoded PYQ's trap words, once answered
+        val d = M.auto(t2, M.Decoded(listOf("Hampi"), emptyList()), answered = true)
+        assertEquals(M.TRAP, d["s:${ws.indexOf("Hampi")}"])
+        assertTrue(repo.trapMarks.size > 3000)
         assertEquals("t1" to a, M.decode(M.encode("t1", a)))
 
         val q = runBlocking { repo.mcq(3).subQuestions(17, 8) }.first {
@@ -484,7 +490,7 @@ class Group2Test {
         rule.waitForIdle()
         rule.onNodeWithText("Auto-mark").performClick()
         rule.waitForIdle()
-        assertTrue(saved().size >= 1 && saved()["s:0"] == 0)
+        assertTrue(saved().size > 1 && saved()["s:0"] == 0)
         rule.onRoot().captureRoboImage("screenshots/group2/16_mcq_marker.png")
         rule.onNodeWithText("Clear marks").performClick()
         rule.waitForIdle()

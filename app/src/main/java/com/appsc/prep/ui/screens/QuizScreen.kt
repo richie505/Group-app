@@ -452,13 +452,13 @@ internal fun QuizRound(
                         val match = remember(q.id, q.stem) { com.appsc.prep.data.MatchLayout.parse(q.stem, q.options) }
                         if (q.kind != 'f') MarkerBar(
                             count = qMarks.size, on = markOn, pen = pen,
-                            // the words that make the answer right: shown once the question is answered
-                            canAuto = answered,
+                            canAuto = true,
                             onToggle = { markOn = !markOn },
                             onPen = { pen = it },
                             onAuto = {
-                                val auto = com.appsc.prep.data.McqMarks.auto(q).filterKeys { match == null || it.startsWith("s:") }
-                                store.setMcqMarks(q.id, qMarks + auto)
+                                // the trap points; a decoded APPSC PYQ's own trap words once it is answered
+                                val auto = com.appsc.prep.data.McqMarks.auto(q, app.repo.trapMarks[q.id], answered, options = match == null)
+                                store.setMcqMarks(q.id, auto + qMarks) // the reader's own marks stay as they are
                             },
                             onClear = { store.setMcqMarks(q.id, emptyMap()) },
                         )
@@ -747,6 +747,19 @@ private fun MarkerBar(count: Int, on: Boolean, pen: Int, canAuto: Boolean, onTog
         }
         if (canAuto) Chip("Auto-mark", androidx.compose.material.icons.Icons.Filled.AutoAwesome, false, onAuto)
         if (count > 0) Chip("Clear marks", androidx.compose.material.icons.Icons.Filled.Close, false, onClear)
+    }
+    if (count > 0 && !on) FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = Modifier.padding(bottom = 8.dp),
+    ) {
+        com.appsc.prep.data.McqMarks.legend.forEach { (pen, label) ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(10.dp).clip(CircleShape).background(com.appsc.prep.data.Markers.pens[pen].fill).border(1.dp, com.appsc.prep.data.Markers.pens[pen].ink, CircleShape))
+                Spacer(Modifier.width(4.dp))
+                Text(label, style = TextStyle(fontSize = 11.sp, color = C.Muted))
+            }
+        }
     }
     if (on) Text(
         "Tap a word, or drag over words, to mark them in the pen you picked. Tap a marked word again to take it off.",

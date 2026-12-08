@@ -32,46 +32,98 @@ object McqMarks {
         }.toAnnotatedString()
     }
 
-    private val STOP = (
-        "the a an of in on at to for and or is was were are be been by with which who whom whose what when where why how " +
-            "from as its it that this these those there their they he she his her has have had not no nor but if then than " +
-            "so such into about over under after before between during also only both either neither all any each other " +
-            "following given below above correct incorrect statement statements consider choose select answer code codes " +
-            "true false right wrong pair pairs matched match list option options among one two three four none more most " +
-            "does did do can could would should may might will shall is/are was/were i ii iii iv v vi"
-        ).split(" ").toSet()
+    /** A decoded APPSC PYQ's trap words (a change of them makes a statement false) and the qualifiers that matter. */
+    data class Decoded(val traps: List<String>, val qualifiers: List<String>)
 
-    private fun norm(w: String) = w.lowercase().trimEnd('.', '\'', '’').removeSuffix("'s").let {
-        if (it.length > 4 && it.endsWith("s") && !it.endsWith("ss")) it.dropLast(1) else it
-    }
+    /** The pens Auto-mark uses, and what each colour means on an MCQ. */
+    const val SWAP = 0 // yellow: names, places, authorities, institutions - what APPSC swaps
+    const val NUM = 1 // green: numbers, dates, Articles, fractions - what APPSC alters
+    const val TRAP = 2 // pink: extremes, superlatives and firsts, NOT / EXCEPT - and a decoded PYQ's trap words
+    const val QUAL = 3 // blue: comparisons, direction, sequence and scope words
+    val legend = listOf(TRAP to "Traps: extremes, superlatives, NOT", SWAP to "Swap points: names, authorities", NUM to "Numbers & dates", QUAL to "Comparisons & scope")
 
-    private fun content(w: String) = norm(w).let { n -> n !in STOP && (n.length >= 3 || n.any { it.isDigit() }) }
+    private fun set(vararg w: String) = w.joinToString(" ").split(" ").filter { it.isNotEmpty() }.toSet()
 
-    /** The options that only point at statements ("1 and 2 only", "Both", "All of the above"): nothing to mark in them. */
-    private val CODE = Regex("""^[\s\d,()&a-dA-D]*(and|only|both|neither|nor|all|none|of|the|above|correct|incorrect|\s|\d|,|\(|\)|[a-dA-D]\b|[ivxIVX]+\b)*$""")
+    private val NEG = set("not no never neither nor none without cannot can't isn't wasn't doesn't don't except excepting",
+        "incorrect false wrong odd untrue invalid unmatched mismatched")
+    private val EXTREME = set("only all always every entirely exclusively solely sole completely wholly must invariably",
+        "necessarily absolutely alone totally fully whole universally universal compulsorily mandatory automatically any")
+    private val SUPER = set("first last largest highest lowest oldest newest biggest smallest longest shortest tallest deepest",
+        "earliest latest most least maximum minimum best worst top foremost greatest fastest richest poorest youngest",
+        "nearest farthest hottest coldest wettest driest heaviest lightest densest second third")
+    private val NOT_EST = set("interest forest west suggest request protest harvest honest modest digest contest test manifest",
+        "invest arrest rest chest guest nest pest quest crest conquest southwest northwest midwest pretest priest unrest")
+    private val QUALS = set("more less fewer greater higher lower larger smaller before after earlier later prior since until",
+        "above below increase increased increases decrease decreased decreases rise rose fall fell north south east west",
+        "northern southern eastern western upstream downstream both either mainly mostly largely partly partially some many",
+        "majority minority usually generally often rarely sometimes also unless within beyond between than instead",
+        "directly indirectly simultaneously respectively")
+    private val NUM_WORDS = set("one two three four five six seven eight nine ten eleven twelve hundred thousand lakh crore",
+        "million billion half third quarter twice thrice double triple fourth fifth sixth seventh eighth ninth tenth")
+    private val AUTH = set("president governor prime minister chief speaker chairman chairperson parliament lok rajya sabha",
+        "assembly council court justice judge commission commissioner cabinet union centre central state rbi sebi niti",
+        "cag upsc appsc eci bank ministry board authority tribunal committee collector panchayat municipality",
+        "comptroller attorney advocate solicitor election finance planning nabard sidbi isro drdo who unesco imf")
+    private val GENERIC_CAPS = set("which consider select choose statement statements list code codes the a an in of who what",
+        "when where why how match given following assertion reason answer correct incorrect both neither none all these",
+        "this that it its options option pair pairs column only")
 
     /**
-     * The words to mark in [q]: in the question, the words the explanation (and the correct option) also uses; in the
-     * correct option, its own key words. Numbers and dates take the green pen, other words the yellow one.
+     * The trap points of [q] as APPSC builds them (the decoding of its PYQs): in pink the extremes ("only", "all",
+     * "never"), superlatives and firsts, and the NOT / EXCEPT a question turns on; in yellow the names, places and
+     * authorities it swaps; in green the numbers and dates it alters; in blue comparison, direction and scope words.
+     * Once [answered], a decoded APPSC PYQ's own trap words ([decoded]) are marked pink too (they give the answer away).
      */
-    fun auto(q: Question): Map<String, Int> {
-        val ref = (listOf(q.explanation, q.answerText) + q.solution + q.extra + listOfNotNull(q.options.getOrNull(q.answer)))
-            .joinToString(" ").replace("**", " ")
-        val known = words(ref).map { ref.substring(it) }.filter(::content).map(::norm).toSet()
+    fun auto(q: Question, decoded: Decoded? = null, answered: Boolean = false, options: Boolean = true): Map<String, Int> {
         val out = LinkedHashMap<String, Int>()
-        fun pen(w: String) = if (w.any { it.isDigit() }) 1 else 0
-        val stemWords = words(q.stem).map { q.stem.substring(it) }
-        val hits = stemWords.withIndex().filter { (_, w) -> content(w) && norm(w) in known }
-        val contentCount = stemWords.count(::content).coerceAtLeast(1)
-        // when the explanation repeats most of the question, keep the words that carry the fact
-        val keep = if (hits.size * 2 > contentCount) hits.filter { (_, w) -> w.any { it.isDigit() } || w[0].isUpperCase() || w.length >= 7 } else hits
-        for ((i, w) in keep) out["s:$i"] = pen(w)
-        val right = q.options.getOrNull(q.answer)
-        if (right != null && !CODE.matches(right.trim())) {
-            words(right).forEachIndexed { i, r -> val w = right.substring(r); if (content(w)) out["o${q.answer}:$i"] = pen(w) }
+        fun scan(part: String, text: String, names: Boolean) {
+            val ws = words(text)
+            ws.forEachIndexed { i, r ->
+                val w = text.substring(r)
+                val l = w.lowercase().trimEnd('.')
+                val lineStart = r.first == 0 || text.substring(0, r.first).trimEnd(' ', '\t').let { it.isEmpty() || it.endsWith("\n") }
+                val afterStop = i > 0 && text.substring(ws[i - 1].last + 1, r.first).let { '.' in it || '?' in it || ':' in it || '\n' in it }
+                // the "1." / "II." that numbers a statement is not a fact
+                if (lineStart && (l.all { it.isDigit() } || l.matches(Regex("[ivx]+|[a-d]")))) return@forEachIndexed
+                val pen = when {
+                    l in NEG || w == "NOT" || w == "EXCEPT" -> TRAP
+                    l in EXTREME || l in SUPER || (l.length >= 6 && l.endsWith("est") && l !in NOT_EST) -> TRAP
+                    l.any { it.isDigit() } || l in NUM_WORDS || Regex("\\d+(st|nd|rd|th)").matches(l) -> NUM
+                    l in QUALS -> QUAL
+                    names && l in AUTH -> SWAP
+                    names && w[0].isUpperCase() && !lineStart && !afterStop && l !in GENERIC_CAPS && l !in STOP && !l.matches(Regex("[ivx]+")) -> SWAP
+                    else -> null
+                }
+                if (pen != null) out["$part:$i"] = pen
+            }
+        }
+        scan("s", q.stem, names = true)
+        if (options) q.options.forEachIndexed { i, o ->
+            // "1 and 2 only" points at statements: nothing of its own to mark; a sentence option is read like a statement
+            if (!CODE.matches(o.trim())) scan("o$i", o, names = o.length > 40)
+        }
+        if (answered && decoded != null) {
+            fun mark(phrases: List<String>, pen: Int) {
+                val parts = listOf("s" to q.stem) + if (options) q.options.mapIndexed { i, o -> "o$i" to o } else emptyList()
+                for (ph in phrases) for ((part, text) in parts) {
+                    var at = text.indexOf(ph, ignoreCase = true)
+                    while (at >= 0) {
+                        val end = at + ph.length
+                        words(text).forEachIndexed { i, r -> if (r.first < end && r.last >= at) out["$part:$i"] = pen }
+                        at = text.indexOf(ph, end, ignoreCase = true)
+                    }
+                }
+            }
+            mark(decoded.qualifiers, QUAL)
+            mark(decoded.traps, TRAP)
         }
         return out
     }
+
+    private val STOP = set("the a an of in on at to for and or is was were are be by with from as it that this these those")
+
+    /** The options that only point at statements ("1 and 2 only", "Both", "All of the above"): nothing to mark in them. */
+    private val CODE = Regex("""^[\s\d,()&a-dA-D]*(and|only|both|neither|nor|all|none|of|the|above|correct|incorrect|\s|\d|,|\(|\)|[a-dA-D]\b|[ivxIVX]+\b)*$""")
 
     /** One MCQ's marks as a stored line: "id\tpart:word=pen,…". */
     fun encode(id: String, marks: Map<String, Int>) = id + "\t" + marks.entries.joinToString(",") { "${it.key}=${it.value}" }
