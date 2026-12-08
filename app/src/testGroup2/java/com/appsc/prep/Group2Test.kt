@@ -94,7 +94,7 @@ class Group2Test {
                 qs.forEach { q -> assertTrue(q.answer in -1 until q.options.size && q.options.size >= 2) }
             }
         }
-        assertEquals(98456, mcqs)
+        assertEquals(98498, mcqs)
         assertEquals(mcqs, repo.planIds.size)
     }
 
