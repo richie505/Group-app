@@ -468,7 +468,7 @@ class Group2Test {
         assertTrue(listOf("Consider", "statements", "correct", "1", "2").all { w -> pen(w).all { it == null } })
         assertTrue(a.keys.none { it.startsWith("o") }) // "1 only" has nothing to mark
         // a decoded PYQ's trap words, once answered
-        val d = M.auto(t2, M.Decoded(listOf("Hampi"), emptyList()), answered = true)
+        val d = M.auto(t2, com.appsc.prep.data.McqMarks.Decoded(listOf("Hampi"), emptyList()), answered = true)
         assertEquals(M.TRAP, d["s:${ws.indexOf("Hampi")}"])
         assertTrue(repo.trapMarks.size > 3000)
         assertEquals("t1" to a, M.decode(M.encode("t1", a)))
