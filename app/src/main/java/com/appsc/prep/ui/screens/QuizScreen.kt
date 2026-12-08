@@ -5,6 +5,9 @@ package com.appsc.prep.ui.screens
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -677,8 +680,8 @@ private fun Modifier.marking(part: String, text: String, layout: androidx.compos
     if (ctx == null || !ctx.on) return this
     val cur = androidx.compose.runtime.rememberUpdatedState(ctx)
     return this.pointerInput(part, text) {
-        androidx.compose.foundation.gestures.awaitEachGesture {
-            val down = androidx.compose.foundation.gestures.awaitFirstDown()
+        awaitEachGesture {
+            val down = awaitFirstDown()
             val l = layout.value ?: return@awaitEachGesture
             fun at(p: androidx.compose.ui.geometry.Offset) = com.appsc.prep.data.McqMarks.wordAt(text, l.getOffsetForPosition(p))
             val w0 = at(down.position)
