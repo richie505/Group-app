@@ -3,11 +3,11 @@ topic's pages into one small zip (WebP) to download, and writes app/src/group2/a
 
     python3 tools/build_visual_index.py <pack id> <unit code> <visual notes dir> <zip out dir> "<title>" <base url>
     e.g. geo P2 /mnt/project-files/visual-notes-prelims/geography /tmp/visual-geo "Prelims Geography" \
-         https://github.com/richie505/Group-app/releases/download/visual-geo-1/
+         https://raw.githubusercontent.com/richie505/Group-app/visual-packs/geo/
 
 <visual notes dir> holds pages.json and images/pageNNN.jpg as visual_notes_full.py wrote them. The pages are rebuilt
 from the book*.json the same way and must match pages.json line for line (else the notes changed: redraw or rebuild).
-Each topic's zip (<book>-<row>.zip, row = the row's index in its book) holds its pages as pNNN.webp; the app downloads
+The zips are published on the visual-packs branch (<pack id>/), served raw. Each topic's zip (<book>-<row>.zip, row = the row's index in its book) holds its pages as pNNN.webp; the app downloads
 <base url><book>-<row>.zip and unpacks it into its files (visual/<pack id>/).
 """
 import io, json, os, sys, zipfile
