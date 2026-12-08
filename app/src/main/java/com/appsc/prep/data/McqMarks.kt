@@ -126,6 +126,27 @@ object McqMarks {
     /** The options that only point at statements ("1 and 2 only", "Both", "All of the above"): nothing to mark in them. */
     private val CODE = Regex("""^[\s\d,()&a-dA-D]*(and|only|both|neither|nor|all|none|of|the|above|correct|incorrect|\s|\d|,|\(|\)|[a-dA-D]\b|[ivxIVX]+\b)*$""", RegexOption.IGNORE_CASE)
 
+    /**
+     * [marks] with the words of a selection marked in [pen] (-1 takes their marks off). [parts] are the MCQ's texts
+     * ("s" the question, "o0".. the options); a selection over several of them comes as several lines, and each line
+     * is marked where it is found first.
+     */
+    fun markSelection(parts: List<Pair<String, String>>, selection: String, pen: Int, marks: Map<String, Int>): Map<String, Int> {
+        val out = marks.toMutableMap()
+        for (piece in selection.split('\n').map { it.trim() }.filter { it.isNotEmpty() }) {
+            for ((part, text) in parts) {
+                val at = text.indexOf(piece)
+                if (at < 0) continue
+                val end = at + piece.length
+                words(text).forEachIndexed { i, r ->
+                    if (r.first < end && r.last >= at) { if (pen < 0) out.remove("$part:$i") else out["$part:$i"] = pen }
+                }
+                break
+            }
+        }
+        return out
+    }
+
     /** One MCQ's marks as a stored line: "id\tpart:word=pen,…". */
     fun encode(id: String, marks: Map<String, Int>) = id + "\t" + marks.entries.joinToString(",") { "${it.key}=${it.value}" }
 

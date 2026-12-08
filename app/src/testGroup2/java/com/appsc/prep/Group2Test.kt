@@ -479,18 +479,18 @@ class Group2Test {
         }
         fun saved() = ProgressStore(PrefsStorage(ctx)).mcqMarks[q.id].orEmpty()
         shot("16_mcq_marker_pre") { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("sub", 3, 17, 8), "all", "Subsection MCQs", nav) }
-        rule.onNodeWithText("Marker").performClick()
-        // a tap on the question's first word marks it
-        rule.onNodeWithText(q.stem.take(15), substring = true).performTouchInput { click(androidx.compose.ui.geometry.Offset(8f, 12f)) }
-        rule.waitForIdle()
-        assertEquals(mapOf("s:0" to 0), saved())
-        // with the marker on an option is not picked; off, it is, and Auto-mark adds the answer's words
-        rule.onNodeWithText("Marker on").performClick()
+        // marking by hand from the selection menu: the selected words, wherever they are in the MCQ
+        val parts = listOf("s" to t2.stem) + t2.options.mapIndexed { i, o -> "o$i" to o }
+        val sel = M.markSelection(parts, "Rudramadevi ruled", 3, emptyMap())
+        assertEquals(setOf("s:${ws.indexOf("Rudramadevi")}", "s:${ws.indexOf("ruled")}"), sel.keys)
+        assertEquals(mapOf("o3:0" to 2), M.markSelection(parts, "Neither", 2, emptyMap()))
+        assertTrue(M.markSelection(parts, "Rudramadevi", -1, sel).size == 1) // Unmark
+        // Auto-mark on the screen, kept; Clear marks takes them off
         rule.onNodeWithText(q.options[q.answer], substring = true).performClick()
         rule.waitForIdle()
         rule.onNodeWithText("Auto-mark").performClick()
         rule.waitForIdle()
-        assertTrue(saved().size > 1 && saved()["s:0"] == 0)
+        assertTrue(saved().isNotEmpty())
         rule.onRoot().captureRoboImage("screenshots/group2/16_mcq_marker.png")
         rule.onNodeWithText("Clear marks").performClick()
         rule.waitForIdle()
