@@ -118,6 +118,11 @@ class Repository(private val caPackText: () -> String? = { null }, private val o
         }.getOrDefault(index)
     }
 
+    /** Visual notes: each topic's hand-drawn pages, downloaded on demand (assets/visual.json; none: empty). */
+    val visual: Map<Pair<Int, Int>, VisualTopic> by lazy {
+        runCatching { VisualIndex.parse(open("visual.json").bufferedReader().use { it.readText() }) }.getOrDefault(emptyMap())
+    }
+
     val plan: Plan by lazy { parsePlan(readJson("plan.json")) }
     val index: List<BookInfo> by lazy { withCa(parseIndex(readJson("index.json"))) }
 

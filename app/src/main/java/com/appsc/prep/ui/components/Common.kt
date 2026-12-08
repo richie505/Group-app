@@ -155,6 +155,12 @@ interface Platform {
 
     /** Read-aloud engine, or null where there is none (the reader then hides the Listen button). */
     val speech: Speech? get() = null
+
+    /** Visual notes on this device (downloaded per topic), or null where there are none (their card is then hidden). */
+    val visual: VisualStore? get() = null
+
+    /** Holds the screen in portrait or landscape while the visual notes viewer shows ([Orientation.Auto]: the phone decides). */
+    fun lockOrientation(mode: Orientation) {}
 }
 
 /** Text taken from a web page: the [selection] ("" if none) and the page's [paragraphs]. */

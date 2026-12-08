@@ -31,6 +31,19 @@ class AndroidPlatform(private val context: Context) : Platform {
 
     override val caUpdate: ((Boolean, (String) -> Unit) -> Unit) get() = { force, done -> CaUpdater.check(context, force, done) }
 
+    private val visualFiles by lazy { VisualFiles(context) }
+    override val visual: com.appsc.prep.ui.components.VisualStore get() = visualFiles
+
+    override fun lockOrientation(mode: com.appsc.prep.ui.components.Orientation) {
+        setOrientation?.invoke(
+            when (mode) {
+                com.appsc.prep.ui.components.Orientation.Portrait -> android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                com.appsc.prep.ui.components.Orientation.Landscape -> android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                com.appsc.prep.ui.components.Orientation.Auto -> android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            },
+        )
+    }
+
     override fun share(title: String, text: String) {
         val send = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
@@ -218,6 +231,8 @@ class AndroidPlatform(private val context: Context) : Platform {
     }
 
     companion object {
+        /** Set by the activity: holds the screen's orientation (the visual notes viewer's Screen setting). */
+        var setOrientation: ((Int) -> Unit)? = null
         private const val GEMINI_APP = "com.google.android.apps.bard"
 
         const val WATCH_SELECTION = "if(!window.__prepSel){window.__prepSel=1;document.addEventListener('selectionchange'," +

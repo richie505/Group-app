@@ -325,6 +325,7 @@ fun ReaderScreen(bookId: Int, rowIndex: Int, secIndex: Int, nav: Nav, day: Int =
         }
     }
 
+    var visualAt by remember(bookId, rowI) { mutableStateOf(-1) } // >= 0: the visual notes viewer is open on this page
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().background(Color.White)) {
         // a wide window (Windows, tablets): the subsections stay listed on the left
         val wide = maxWidth >= 1100.dp
@@ -443,6 +444,13 @@ fun ReaderScreen(bookId: Int, rowIndex: Int, secIndex: Int, nav: Nav, day: Int =
                                     "${(sec.wordCount / 180).coerceAtLeast(1)} min read",
                                     style = TextStyle(fontSize = 14.sp, color = C.Faint),
                                 )
+                            }
+                            // visual notes: this topic's hand-drawn pages (a download per topic)
+                            val vt = app.repo.visual[bookId to rowI]
+                            val vs = app.platform.visual
+                            if (vt != null && vs != null) {
+                                HorizontalDivider(color = C.Line)
+                                com.appsc.prep.ui.components.VisualNotesCard(vt, secI, vs) { visualAt = it }
                             }
                             if (revision && sec.blocks.isEmpty() && sec.map.isEmpty()) {
                                 Text(
@@ -755,6 +763,16 @@ fun ReaderScreen(bookId: Int, rowIndex: Int, secIndex: Int, nav: Nav, day: Int =
                     scope.launch { listState.scrollToItem(0) }
                 }
             }
+        }
+
+        // the visual notes viewer, over the whole screen; closing it opens the notes page it was showing
+        val vt = app.repo.visual[bookId to rowI]
+        val vs = app.platform.visual
+        if (visualAt >= 0 && vt != null && vs != null) {
+            com.appsc.prep.ui.components.VisualViewer(
+                vt, row.title.substringBefore(" – ").substringBefore(" - "), row.secs.map { it.title }, visualAt, vs,
+                onClose = { s -> visualAt = -1; if (s != secI && s in row.secs.indices) go(Pos(rowI, s)) },
+            )
         }
     }
 }
