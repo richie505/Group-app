@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.longClick
 import androidx.test.core.app.ApplicationProvider
 import com.appsc.prep.data.ProgressStore
 import com.appsc.prep.data.McqPattern as P
@@ -495,6 +496,29 @@ class Group2Test {
         rule.onNodeWithText("Clear marks").performClick()
         rule.waitForIdle()
         assertTrue(saved().isEmpty())
+    }
+
+    /** Screens of the MCQ markers: the selection menu with the pens, a question marked, Clear all on Progress. */
+    @Test fun mcqMarkerShots() {
+        val q = runBlocking { repo.mcq(3).subQuestions(17, 8) }.first {
+            it.scored && it.answer in it.options.indices && it.table.isEmpty() && it.stem.first().isLetter() &&
+                com.appsc.prep.data.MatchLayout.parse(it.stem, it.options) == null && com.appsc.prep.data.PairsLayout.parse(it.stem) == null
+        }
+        shot("17_marker_select_pre") { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("sub", 3, 17, 8), "all", "Subsection MCQs", nav) }
+        // a long press selects a word: the menu shows Meaning, the four pens, Unmark, Copy
+        rule.onNodeWithText(q.stem.take(15), substring = true).performTouchInput { longClick(androidx.compose.ui.geometry.Offset(60f, 12f)) }
+        rule.waitForIdle()
+        com.github.takahirom.roborazzi.captureScreenRoboImage("screenshots/group2/17_marker_select_menu.png")
+        // answered and auto-marked, with a word marked by hand
+        val store = ProgressStore(PrefsStorage(ctx))
+        store.setMcqMarks(q.id, com.appsc.prep.data.McqMarks.auto(q, repo.trapMarks[q.id], answered = true) + mapOf("s:0" to 3))
+        shot("18_marker_marked") { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("sub", 3, 17, 8), "all", "Subsection MCQs", nav) }
+        rule.onNodeWithText(q.options[q.answer], substring = true).performClick()
+        rule.waitForIdle()
+        rule.onRoot().captureRoboImage("screenshots/group2/18_marker_marked.png")
+        shot("19_progress_clear_markers") { com.appsc.prep.ui.screens.ProgressScreen(nav) }
+        rule.onNode(androidx.compose.ui.test.hasScrollToNodeAction()).performScrollToNode(hasText("Clear all markers"))
+        rule.onRoot().captureRoboImage("screenshots/group2/19_progress_clear_markers.png")
     }
 
     /** Short notes: every section the syllabus lists has them, with headings; a section opens in them by default. */
