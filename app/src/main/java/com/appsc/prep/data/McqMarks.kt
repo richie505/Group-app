@@ -89,7 +89,8 @@ object McqMarks {
                     l in NEG || w == "NOT" || w == "EXCEPT" -> TRAP
                     l in EXTREME || l in SUPER || (l.length >= 6 && l.endsWith("est") && l !in NOT_EST) -> TRAP
                     l.any { it.isDigit() } || l in NUM_WORDS || Regex("\\d+(st|nd|rd|th)").matches(l) -> NUM
-                    l in QUALS -> QUAL
+                    // "given below" / "the codes below" point at the options, not a fact
+                    l in QUALS && !(l in setOf("below", "above") && i > 0 && text.substring(ws[i - 1]).lowercase() in setOf("given", "codes", "list", "statements")) -> QUAL
                     names && l in AUTH -> SWAP
                     names && w[0].isUpperCase() && !lineStart && !afterStop && l !in GENERIC_CAPS && l !in STOP && !l.matches(Regex("[ivx]+")) -> SWAP
                     else -> null
@@ -123,7 +124,7 @@ object McqMarks {
     private val STOP = set("the a an of in on at to for and or is was were are be by with from as it that this these those")
 
     /** The options that only point at statements ("1 and 2 only", "Both", "All of the above"): nothing to mark in them. */
-    private val CODE = Regex("""^[\s\d,()&a-dA-D]*(and|only|both|neither|nor|all|none|of|the|above|correct|incorrect|\s|\d|,|\(|\)|[a-dA-D]\b|[ivxIVX]+\b)*$""")
+    private val CODE = Regex("""^[\s\d,()&a-dA-D]*(and|only|both|neither|nor|all|none|of|the|above|correct|incorrect|\s|\d|,|\(|\)|[a-dA-D]\b|[ivxIVX]+\b)*$""", RegexOption.IGNORE_CASE)
 
     /** One MCQ's marks as a stored line: "id\tpart:word=pen,…". */
     fun encode(id: String, marks: Map<String, Int>) = id + "\t" + marks.entries.joinToString(",") { "${it.key}=${it.value}" }
