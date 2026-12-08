@@ -212,7 +212,7 @@ def apply(rnd):
     W(f"{G}/edition.json", ed)
     # the pack installed apps download (app/.../platform/CaUpdater.kt): every round so far; an app takes the ones newer than itself
     pack = J(PACK) if os.path.exists(PACK) else {"rounds": []}
-    pack["rounds"].append({"to": str(b), "label": nice(b), "adds": adds})
+    pack["rounds"].append({"to": str(b), "label": span(rnd)[2], "adds": adds})
     W(PACK, pack)
     total = sum(len(v) for bb in range(1, 7) for v in J(f"{G}/mcq{bb}.json")["rows"].values())
     print(f"round {rnd}: news added to {pages} pages ({newp} new), {mcqs} MCQs; notes now cover up to {nice(b)}; MCQs in the app: {total}")
