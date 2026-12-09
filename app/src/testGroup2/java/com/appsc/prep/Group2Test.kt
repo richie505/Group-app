@@ -591,6 +591,27 @@ class Group2Test {
         q.answer in q.options.indices && q.options.all { it.length in 4..40 } && !q.stem.contains('\n') && q.stem.length in 40..140
     }
 
+    /** A long notes page in parts of about 300 words, each part followed by its own MCQs; the parts' MCQs add up to the page's. */
+    @Test fun notesInParts() {
+        val P = com.appsc.prep.data.NoteParts
+        val b = runBlocking { repo.book(1) }
+        val m = runBlocking { repo.mcq(1) }
+        val (r, s) = b.rows.indices.asSequence().flatMap { r -> b.rows[r].secs.indices.asSequence().map { r to it } }
+            .first { (r, s) -> P.split(b.rows[r].secs[s].blocks).size >= 3 && m.subQuestions(r, s).size >= 6 }
+        val blocks = b.rows[r].secs[s].blocks
+        val parts = P.split(blocks)
+        assertEquals(blocks.indices.toList(), parts.flatten())
+        assertTrue(parts.all { p -> p.sumOf { P.text(blocks[it]).split(Regex("\\s+")).size } <= 400 || p.first == p.last })
+        val qs = m.subQuestions(r, s)
+        val at = P.assign(qs, blocks, parts)
+        assertEquals(qs.size, at.size)
+        assertTrue(at.toSet().size >= 2)
+        shot("23_notes_in_parts_pre") { com.appsc.prep.ui.screens.ReaderScreen(1, r, s, nav) }
+        rule.waitUntil(20_000) { rule.onAllNodes(hasText("PART 1 OF", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNode(androidx.compose.ui.test.hasScrollToNodeAction()).performScrollToNode(hasText("Practise Part 1", substring = true))
+        rule.onRoot().captureRoboImage("screenshots/group2/23_notes_in_parts.png")
+    }
+
     /** Progress: "Clear all markers" once MCQs carry marks. */
     @Test fun clearAllMarkersShot() {
         val store = ProgressStore(PrefsStorage(ctx))

@@ -231,6 +231,10 @@ fun ReaderScreen(bookId: Int, rowIndex: Int, secIndex: Int, nav: Nav, day: Int =
         app.repo.checkedAcronyms
         SpeechText.parts(sec.title, shown.map { it.second }, bookId, row.title)
     }
+    // the page in parts of about 300 words, each with its own MCQs right after it
+    val noteParts = remember(id, sec) { com.appsc.prep.data.NoteParts.split(sec.blocks) }
+    val pageQs = mcq?.subQuestions(rowI, secI).orEmpty()
+    val qPart = remember(id, pageQs.size, noteParts) { com.appsc.prep.data.NoteParts.assign(pageQs, sec.blocks, noteParts) }
     var googleFor by remember { mutableStateOf<Pair<String, String>?>(null) } // gap key, search
     var keepExplanation by remember { mutableStateOf<String?>(null) } // a simple explanation to keep with the page
     var editing by remember { mutableStateOf<Pair<String, String>?>(null) } // gap key, text
@@ -488,6 +492,10 @@ fun ReaderScreen(bookId: Int, rowIndex: Int, secIndex: Int, nav: Nav, day: Int =
                         }
                     } else itemsIndexed(shown, key = { i, _ -> "$id-$i" }) { i, (orig, b) ->
                         val reading = here && parts.getOrNull(part)?.first == i
+                        val pk = noteParts.indexOfFirst { orig in it }
+                        if (noteParts.size > 1 && pk >= 0 && noteParts[pk].first == orig && (i == 0 || shown[i - 1].first != orig)) {
+                            PartHeader(pk, noteParts.size, com.appsc.prep.data.NoteParts.title(sec.blocks, noteParts[pk]))
+                        }
                         Box(
                             Modifier
                                 .padding(horizontal = 12.dp)
@@ -514,6 +522,12 @@ fun ReaderScreen(bookId: Int, rowIndex: Int, secIndex: Int, nav: Nav, day: Int =
                                 onSearch = { googleFor = gapKey to UserNotes.query(b) },
                                 onAdd = { editing = gapKey to store.added[gapKey].orEmpty() },
                             )
+                        }
+                        // the end of a part: its MCQs
+                        val lastOfPart = pk >= 0 && orig == noteParts[pk].last && (i == shown.lastIndex || shown[i + 1].first != orig)
+                        if (noteParts.size > 1 && lastOfPart) {
+                            val n = qPart.count { it == pk }
+                            PartPractice(pk, noteParts.size, n) { nav.quiz("part", bookId, rowI, "all", sub = secI * 100 + pk) }
                         }
                     }
                     item(key = "foot-$id") {
@@ -778,6 +792,48 @@ fun ReaderScreen(bookId: Int, rowIndex: Int, secIndex: Int, nav: Nav, day: Int =
 }
 
 /** The section's subsections, the current one in blue and read ones ticked; [compact] for the side panel. */
+/** "PART 2 OF 3" over the first block of a part, with the part's heading. */
+@Composable
+private fun PartHeader(k: Int, of: Int, title: String) {
+    Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = if (k == 0) 4.dp else 18.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            "PART ${k + 1} OF $of",
+            style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold, color = C.Accent, letterSpacing = 0.8.sp),
+            modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(C.AccentSoft).padding(horizontal = 8.dp, vertical = 3.dp),
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(title, style = TextStyle(fontSize = 13.sp, color = C.Muted), maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** At the end of a part: practise the MCQs that come from it. */
+@Composable
+private fun PartPractice(k: Int, of: Int, n: Int, onPractise: () -> Unit) {
+    Row(
+        Modifier
+            .padding(horizontal = 20.dp, vertical = 10.dp)
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .border(1.dp, if (n > 0) C.Accent else C.Line, RoundedCornerShape(12.dp))
+            .background(if (n > 0) C.AccentSoft else C.Surface)
+            .clickable(enabled = n > 0, onClick = onPractise)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                if (n > 0) "Practise Part ${k + 1} · $n MCQ${if (n == 1) "" else "s"}" else "Part ${k + 1}: no MCQs of its own",
+                style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = if (n > 0) C.Accent else C.Muted),
+            )
+            Text(
+                if (k + 1 < of) "Then read Part ${k + 2} below" else "Last part of this page",
+                style = TextStyle(fontSize = 12.sp, color = C.Muted),
+            )
+        }
+        if (n > 0) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = C.Accent)
+    }
+}
+
 @Composable
 private fun TocList(secs: List<Subsection>, current: Int, isRead: (Int) -> Boolean, compact: Boolean = false, onPick: (Int) -> Unit) {
     val tocState = rememberLazyListState(initialFirstVisibleItemIndex = (current - 2).coerceAtLeast(0))

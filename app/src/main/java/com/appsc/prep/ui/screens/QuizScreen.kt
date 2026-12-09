@@ -109,6 +109,15 @@ fun rememberPool(src: QuizSource): List<Question>? {
         val all: List<Question> = when (baseKind) {
             "row" -> app.repo.mcq(src.book).rows[src.index] ?: emptyList()
             "sub" -> app.repo.mcq(src.book).subQuestions(src.index, src.sub)
+            // one part (about 300 words) of a notes page: sub = page * 100 + part ([com.appsc.prep.data.NoteParts])
+            "part" -> {
+                val page = src.sub / 100
+                val qs = app.repo.mcq(src.book).subQuestions(src.index, page)
+                val blocks = app.repo.book(src.book).rows.getOrNull(src.index)?.secs?.getOrNull(page)?.blocks.orEmpty()
+                val parts = com.appsc.prep.data.NoteParts.split(blocks)
+                val at = com.appsc.prep.data.NoteParts.assign(qs, blocks, parts)
+                qs.filterIndexed { i, _ -> at[i] == src.sub % 100 }
+            }
             // the app's own MCQs or the past-paper questions (ids "y") of a subsection / section, apart
             "subapp", "subpyq" -> app.repo.mcq(src.book).subQuestions(src.index, src.sub).filter { com.appsc.prep.ui.components.isPyq(it) == (baseKind == "subpyq") }
             "rowapp", "rowpyq" -> (app.repo.mcq(src.book).rows[src.index] ?: emptyList()).filter { com.appsc.prep.ui.components.isPyq(it) == (baseKind == "rowpyq") }
