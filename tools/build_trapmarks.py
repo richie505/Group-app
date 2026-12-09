@@ -39,6 +39,33 @@ def main(assets):
                             ql.append(piece)
             if t or ql or sts:
                 dec[norm(q["question"])] = {k: v for k, v in (("t", t), ("q", ql), ("st", sts)) if v}
+    # the deciding words written for the other statement MCQs (tools/decisive.py), by question text so copies share them;
+    # an MCQ a helper flagged (its explanation disagrees with the key) is left out
+    sys.path.insert(0, "tools")
+    import decisive
+    allq = {}
+    for b in range(1, 7):
+        try:
+            for qs in json.load(open(f"{assets}/mcq{b}.json"))["rows"].values():
+                for q in qs:
+                    allq[q["id"]] = q
+        except FileNotFoundError:
+            pass
+    own = {}
+    flagged = 0
+    for f in glob.glob("data/decisive/d*.out.jsonl"):
+        for line in open(f):
+            if not line.strip():
+                continue
+            r = json.loads(line)
+            q = allq.get(r.get("id"))
+            if not q or decisive.truth(q) is None:
+                continue
+            if r.get("flag"):
+                flagged += 1
+                own[norm(q["s"]) + "|" + q["o"][q["a"]]] = None  # no green / red: the explanation disagrees with the key
+                continue
+            own[norm(q["s"]) + "|" + q["o"][q["a"]]] = [[l, t, p] for l, t, p in r["st"]]
     out = {}
     for b in range(1, 7):
         try:
@@ -50,8 +77,12 @@ def main(assets):
                 d = dec.get(norm(q["s"]))
                 if d and q["id"].startswith("y"):
                     out[q["id"]] = d
+                elif 0 <= q.get("a", -1) < len(q.get("o") or []):
+                    k = norm(q["s"]) + "|" + q["o"][q["a"]]
+                    if k in own:
+                        out[q["id"]] = {"st": own[k]} if own[k] else {"nt": 1}
     json.dump(out, open(f"{assets}/trapmarks.json", "w"), ensure_ascii=False, separators=(",", ":"))
-    print(len(dec), "decoded questions;", len(out), "app PYQs get their trap words")
+    print(len(dec), "decoded questions;", len(out), "MCQs get trap / deciding words;", flagged, "flagged left out")
 
 
 if __name__ == "__main__":

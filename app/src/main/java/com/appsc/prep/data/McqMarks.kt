@@ -41,7 +41,7 @@ object McqMarks {
      * A decoded APPSC PYQ: its trap words (a change of them makes a statement false), the qualifiers that matter, and
      * each statement (or option) with its truth and the decisive words: [label, "T"/"F", decisive phrase].
      */
-    data class Decoded(val traps: List<String>, val qualifiers: List<String>, val statements: List<List<String>> = emptyList())
+    data class Decoded(val traps: List<String>, val qualifiers: List<String>, val statements: List<List<String>> = emptyList(), val noTruth: Boolean = false)
 
     /** Auto-mark's right / wrong underlines: the words that make a statement (or option) right, or wrong. */
     const val RIGHT = 10
@@ -198,6 +198,8 @@ object McqMarks {
      */
     fun truth(q: Question, decoded: Decoded? = null, options: Boolean = true): Map<String, Int> {
         val out = LinkedHashMap<String, Int>()
+        // the explanation disagrees with the key (found while writing the deciding words): no green / red at all
+        if (decoded?.noTruth == true) return out
         val stems = statements(q.stem)
         val tv = statementTruth(q)
         val swords = words(q.stem)

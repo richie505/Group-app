@@ -590,7 +590,7 @@ class Repository(private val caPackText: () -> String? = { null }, private val o
             readJson("trapmarks.json").jsonObject.mapValues { (_, v) ->
                 val o = v.jsonObject
                 fun list(k: String) = o[k]?.jsonArray?.map { it.jsonPrimitive.content }.orEmpty()
-                McqMarks.Decoded(list("t"), list("q"), o["st"]?.jsonArray?.map { st -> st.jsonArray.map { it.jsonPrimitive.content } }.orEmpty())
+                McqMarks.Decoded(list("t"), list("q"), o["st"]?.jsonArray?.map { st -> st.jsonArray.map { it.jsonPrimitive.content } }.orEmpty(), noTruth = o["nt"] != null)
             }
         }.getOrDefault(emptyMap())
     }
