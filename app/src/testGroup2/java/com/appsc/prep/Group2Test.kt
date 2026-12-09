@@ -493,6 +493,11 @@ class Group2Test {
         val d = M.auto(t2, com.appsc.prep.data.McqMarks.Decoded(listOf("Hampi"), emptyList()), answered = true)
         assertEquals(M.TRAP, d["s:${ws.indexOf("Hampi")}"])
         assertTrue(repo.trapMarks.size > 3000)
+        // every statement MCQ has its deciding words: right / wrong underlines come from them
+        assertTrue(repo.trapMarks.values.count { it.statements.isNotEmpty() } > 10000)
+        val withWords = runBlocking { repo.mcq(1) }.rows.values.flatten().first { q -> repo.trapMarks[q.id]?.statements?.isNotEmpty() == true && M.statementTruth(q) != null }
+        val marks = M.truth(withWords, repo.trapMarks[withWords.id])
+        assertTrue(withWords.id, marks.values.any { it == M.RIGHT || it == M.WRONG })
         assertEquals("t1" to a, M.decode(M.encode("t1", a)))
 
         val q = runBlocking { repo.mcq(3).subQuestions(17, 8) }.first {
