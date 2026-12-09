@@ -168,6 +168,11 @@ object McqMarks {
         if (labels.isEmpty()) return null
         val opt = q.options.getOrNull(q.answer)?.trim() ?: return null
         if (!CODE.matches(opt)) return null
+        // match-the-list / ordering questions: the items are list entries, not statements
+        if (Regex("""\bmatch\b|\blist[\s-]*(i|1)\b|\bcodes?\s*:?\s*a\s*b\s*c""", RegexOption.IGNORE_CASE).containsMatchIn(q.stem) ||
+            q.options.any { Regex("""\s*(\d\s*[-,]?\s*){3,}""").matches(it) }) return null
+        // "A-2, B-3 ..." options: a match-the-list question, its A-D items are list entries, not statements
+        if (q.options.any { o -> Regex("""\b[A-Da-d]\s*[-–—:]\s*(?:\d|[ivxIVX]+)\b""").findAll(o).count() >= 2 }) return null
         val named = Regex("""\b(\d{1,2}|[IVXivx]{1,4}|[a-dA-D])\b""").findAll(opt).map { it.value.uppercase() }.filter { it in labels }.toSet()
         val low = opt.lowercase()
         val listed = when {
