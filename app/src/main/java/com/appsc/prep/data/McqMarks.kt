@@ -151,7 +151,8 @@ object McqMarks {
     fun statements(stem: String): List<Pair<String, IntRange>> {
         val out = ArrayList<Pair<String, IntRange>>()
         var pos = 0
-        for (line in stem.split('\n')) {
+        val lines = stem.split('\n')
+        for ((k, line) in lines.withIndex()) {
             val ar = AR_LINE.find(line)
             val m = Regex("""^\s*\(?(\d{1,2}|[IVXivx]{1,4}|[a-dA-D])[.)]\s+\S""").find(line)
             if (ar != null) {
@@ -162,7 +163,10 @@ object McqMarks {
                     ar.groupValues[3].uppercase() in setOf("I", "1") -> "A"
                     else -> "R"
                 }
-                out += label to (pos until pos + line.length)
+                // "Statement I :" alone on its line: the statement is the next line
+                val next = lines.getOrNull(k + 1)
+                val end = if (line.substring(ar.range.last + 1).isBlank() && next != null && AR_LINE.find(next) == null) pos + line.length + 1 + next.length else pos + line.length
+                out += label to (pos until end)
             } else if (m != null) out += m.groupValues[1].uppercase() to (pos until pos + line.length)
             pos += line.length + 1
         }

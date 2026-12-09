@@ -24,12 +24,17 @@ AR = re.compile(r'^\s*(?:(assertion|reason(?:ing)?)\s*\(?([AR])?\)?|statement[\s
 
 def statements(stem):
     out = []
-    for line in stem.split("\n"):
+    lines = stem.split("\n")
+    for k, line in enumerate(lines):
         m = AR.match(line)
         if m:
             w = (m.group(1) or "").lower()
             lab = "A" if w.startswith("assert") else "R" if w.startswith("reason") else {"I": "A", "1": "A", "II": "R", "2": "R"}[m.group(3).upper()]
-            out.append((lab, line.strip()))
+            text = line.strip()
+            # "Statement I :" alone on its line: the statement is the next line
+            if not line[m.end():].strip() and k + 1 < len(lines) and not AR.match(lines[k + 1]):
+                text += " " + lines[k + 1].strip()
+            out.append((lab, text))
             continue
         m = ST.match(line)
         if m:
