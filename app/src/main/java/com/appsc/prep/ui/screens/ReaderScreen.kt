@@ -741,7 +741,7 @@ fun ReaderScreen(bookId: Int, rowIndex: Int, secIndex: Int, nav: Nav, day: Int =
         if (listening && speech != null) {
             PlayerBar(
                 playing = pb.playing && here,
-                position = if (partOnly >= 0 && here) "Part ${partOnly + 1} · ${pb.part + 1} / ${partLines(partOnly).size}" else "${part + 1} / ${parts.size}",
+                position = if (partOnly >= 0 && here) "P${partOnly + 1} · ${pb.part + 1}/${partLines(partOnly).size}" else "${part + 1} / ${parts.size}",
                 rate = store.speechRate,
                 thisPageOnly = store.speechThisPageOnly,
                 thisPart = partOnly >= 0 && here,

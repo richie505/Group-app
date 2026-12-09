@@ -651,6 +651,7 @@ class Group2Test {
         val app = AppState(repo, ProgressStore(PrefsStorage(ctx)), platform)
         rule.setContent { PrepTheme { CompositionLocalProvider(LocalApp provides app) { com.appsc.prep.ui.screens.ReaderScreen(4, r, s, nav) } } }
         rule.waitUntil(20_000) { rule.onAllNodes(hasContentDescription("Listen to Part 2")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNode(androidx.compose.ui.test.hasScrollToNodeAction()).performScrollToNode(hasText("Practise Part 2", substring = true))
         rule.onNode(hasContentDescription("Listen to Part 2")).performClick()
         rule.waitUntil(20_000) { fake.page != null }
         val page = fake.page!!
@@ -660,7 +661,7 @@ class Group2Test {
         rule.waitForIdle()
         rule.mainClock.advanceTimeBy(1500)
         rule.onNodeWithText("This part").assertExists()
-        rule.onNodeWithText("Part 2 · 2 /", substring = true).assertExists()
+        rule.onNodeWithText("P2 · 2/", substring = true).assertExists()
         rule.onRoot().captureRoboImage("screenshots/group2/29_listen_one_part.png")
     }
 
