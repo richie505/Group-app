@@ -109,7 +109,7 @@ fun rememberPool(src: QuizSource): List<Question>? {
         val all: List<Question> = when (baseKind) {
             "row" -> app.repo.mcq(src.book).rows[src.index] ?: emptyList()
             "sub" -> app.repo.mcq(src.book).subQuestions(src.index, src.sub)
-            // one part (about 300 words) of a notes page: sub = page * 100 + part ([com.appsc.prep.data.NoteParts])
+            // one part (about 300 characters) of a notes page: sub = page * 100 + part ([com.appsc.prep.data.NoteParts])
             "part" -> {
                 val page = src.sub / 100
                 val qs = app.repo.mcq(src.book).subQuestions(src.index, page)

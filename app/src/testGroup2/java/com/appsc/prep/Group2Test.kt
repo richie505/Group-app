@@ -613,6 +613,32 @@ class Group2Test {
         rule.onRoot().captureRoboImage("screenshots/group2/23_notes_in_parts.png")
     }
 
+    /** More views of the parts: the precipitation page (Geography), part headers, a Practise card and a part's own quiz. */
+    @Test fun notesPartsTour() {
+        val P = com.appsc.prep.data.NoteParts
+        val b = runBlocking { repo.book(4) }
+        val m = runBlocking { repo.mcq(4) }
+        val (r, s) = b.rows.indices.asSequence().flatMap { r -> b.rows[r].secs.indices.asSequence().map { r to it } }
+            .first { (r, s) -> b.rows[r].secs[s].blocks.any { P.text(it).contains("Forms of precipitation") } }
+        val blocks = b.rows[r].secs[s].blocks
+        val parts = P.split(blocks)
+        val pk = parts.indexOfFirst { p -> p.any { P.text(blocks[it]).contains("Forms of precipitation") } }
+        val at = P.assign(m.subQuestions(r, s), blocks, parts)
+        shot("24_parts_top") { com.appsc.prep.ui.screens.ReaderScreen(4, r, s, nav) }
+        val scroll = rule.onNode(androidx.compose.ui.test.hasScrollToNodeAction())
+        scroll.performScrollToNode(hasText("PART 2 OF", substring = true))
+        rule.onRoot().captureRoboImage("screenshots/group2/25_parts_part2.png")
+        scroll.performScrollToNode(hasText("PART ${pk + 1} OF", substring = true))
+        rule.onRoot().captureRoboImage("screenshots/group2/26_parts_precipitation.png")
+        val withQs = (pk until parts.size).firstOrNull { k -> at.count { it == k } > 0 }
+        if (withQs != null) {
+            scroll.performScrollToNode(hasText("Practise Part ${withQs + 1} ", substring = true))
+            rule.onRoot().captureRoboImage("screenshots/group2/27_parts_practise_card.png")
+        }
+        val quizPart = withQs ?: at.first()
+        shot("28_part_quiz") { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("part", 4, r, s * 100 + quizPart), "all", "Part ${quizPart + 1} MCQs", nav) }
+    }
+
     /** Progress: "Clear all markers" once MCQs carry marks. */
     @Test fun clearAllMarkersShot() {
         val store = ProgressStore(PrefsStorage(ctx))
