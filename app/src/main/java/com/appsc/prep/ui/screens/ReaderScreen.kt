@@ -231,7 +231,7 @@ fun ReaderScreen(bookId: Int, rowIndex: Int, secIndex: Int, nav: Nav, day: Int =
         app.repo.checkedAcronyms
         SpeechText.parts(sec.title, shown.map { it.second }, bookId, row.title)
     }
-    // the page in parts of about 300 words, each with its own MCQs right after it
+    // the page in parts of about 300 characters (a heading with its short table or bullets), each with its own MCQs right after it
     val noteParts = remember(id, sec) { com.appsc.prep.data.NoteParts.split(sec.blocks) }
     val pageQs = mcq?.subQuestions(rowI, secI).orEmpty()
     val qPart = remember(id, pageQs.size, noteParts) { com.appsc.prep.data.NoteParts.assign(pageQs, sec.blocks, noteParts) }

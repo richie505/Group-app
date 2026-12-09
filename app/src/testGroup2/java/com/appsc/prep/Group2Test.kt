@@ -591,7 +591,7 @@ class Group2Test {
         q.answer in q.options.indices && q.options.all { it.length in 4..40 } && !q.stem.contains('\n') && q.stem.length in 40..140
     }
 
-    /** A long notes page in parts of about 300 words, each part followed by its own MCQs; the parts' MCQs add up to the page's. */
+    /** A long notes page in parts of about 300 characters, each part followed by its own MCQs; the parts' MCQs add up to the page's. */
     @Test fun notesInParts() {
         val P = com.appsc.prep.data.NoteParts
         val b = runBlocking { repo.book(1) }
@@ -601,7 +601,8 @@ class Group2Test {
         val blocks = b.rows[r].secs[s].blocks
         val parts = P.split(blocks)
         assertEquals(blocks.indices.toList(), parts.flatten())
-        assertTrue(parts.all { p -> p.sumOf { P.text(blocks[it]).split(Regex("\\s+")).size } <= 400 || p.first == p.last })
+        // about 300 characters a part, past it only with a heading's first block or one long block
+        assertTrue(parts.all { p -> p.sumOf { P.text(blocks[it]).trim().length } <= P.MAX_CHARS || p.count() <= 2 })
         val qs = m.subQuestions(r, s)
         val at = P.assign(qs, blocks, parts)
         assertEquals(qs.size, at.size)

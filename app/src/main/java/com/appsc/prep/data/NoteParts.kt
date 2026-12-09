@@ -1,14 +1,14 @@
 package com.appsc.prep.data
 
 /**
- * A notes page cut into parts of about [MAX_WORDS] words (whole blocks, a new part best at a heading), each with the
+ * A notes page cut into small parts of about [MAX_CHARS] characters (whole blocks, every heading a new part), each with the
  * MCQs of the page that come from it - to read a part and practise its MCQs straight after. A page this short stays
  * one part. Worked out on the fly from the page itself, so nothing kept on the device (read marks, bookmarks,
  * markers, notes links) changes.
  */
 object NoteParts {
-    const val MAX_WORDS = 300
-    private const val MIN_AT_HEADING = 120
+    /** About one heading with its short table or few bullets ("Forms of precipitation" + its five rows). */
+    const val MAX_CHARS = 300
 
     fun text(b: Block): String = when (b) {
         is TextBlock -> b.runs.joinToString("") { it.text }
@@ -16,29 +16,31 @@ object NoteParts {
         else -> ""
     }
 
-    private fun words(s: String) = s.split(Regex("""\s+""")).count { it.isNotBlank() }
-
-    /** The parts of a page: index ranges into [blocks]; one part when the page is short. */
+    /**
+     * The parts of a page: index ranges into [blocks]. Every heading starts a part; a part ends before the block that
+     * would take it over [MAX_CHARS]. A heading keeps at least the block after it, and one block longer than the limit
+     * (a big table) stays whole. A page this short is one part.
+     */
     fun split(blocks: List<Block>): List<IntRange> {
         if (blocks.isEmpty()) return emptyList()
-        val w = blocks.map { words(text(it)) }
-        if (w.sum() <= MAX_WORDS) return listOf(blocks.indices)
+        val n = blocks.map { text(it).trim().length }
+        if (n.sum() <= MAX_CHARS) return listOf(blocks.indices)
+        val heading = blocks.map { (it as? TextBlock)?.kind == 'h' }
         val out = ArrayList<IntRange>()
         var start = 0
         var have = 0
         for (i in blocks.indices) {
-            val heading = (blocks[i] as? TextBlock)?.kind == 'h'
-            // cut before a heading once the part is a fair size, or before a block that would take it over the limit
-            if (i > start && ((heading && have >= MIN_AT_HEADING) || have + w[i] > MAX_WORDS)) {
+            val onlyHeading = i - start == 1 && heading[start]
+            if (i > start && !onlyHeading && (heading[i] || have + n[i] > MAX_CHARS)) {
                 out += start until i
                 start = i
                 have = 0
             }
-            have += w[i]
+            have += n[i]
         }
         out += start until blocks.size
-        // a tiny last part goes with the one before
-        if (out.size > 1 && out.last().sumOf { w[it] } < 40) {
+        // a scrap of a last part (a line or two, no heading of its own) goes with the one before
+        if (out.size > 1 && !heading[out.last().first] && out.last().sumOf { n[it] } < 60) {
             val last = out.removeAt(out.size - 1)
             out[out.size - 1] = out.last().first..last.last
         }
