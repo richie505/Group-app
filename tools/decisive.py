@@ -36,7 +36,7 @@ def truth(q):
     if not labels or not (0 <= a < len(o)) or not CODE.match(o[a].strip()):
         return None
     # match-the-list / ordering questions: the items are list entries, not statements
-    if re.search(r"\bmatch\b|\blist[\s-]*(i|1)\b|\bcodes?\s*:?\s*a\s*b\s*c", q["s"], re.I) or any(re.fullmatch(r"\s*(\d\s*[-,]?\s*){3,}", x) for x in o):
+    if re.search(r"\bmatch\b|\blist[\s-]*(i|1)\b|\bcodes?\s*:?\s*a\s*b\s*c", q["s"], re.I) or any(re.fullmatch(r"\s*\d(\s*[-–]?\s*\d){2,}\s*", x) for x in o):
         return None
     # "A-2, B-3 ..." options: a match-the-list question, its A-D items are list entries, not statements
     if any(len(re.findall(r'\b[A-Da-d]\s*[-–—:]\s*(?:\d|[ivxIVX]+)\b', x)) >= 2 for x in o):
