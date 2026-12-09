@@ -223,7 +223,10 @@ fun ReaderScreen(bookId: Int, rowIndex: Int, secIndex: Int, nav: Nav, day: Int =
     val pb = speech?.playback?.value ?: Playback()
     val listening = pb.active
     val here = pb.pageId == id
-    val part = if (here) pb.part else 0
+    // listening to one part of the page only: the speech holds just that part's lines, from [partFrom] in [parts]
+    var partOnly by remember(id) { mutableStateOf(-1) }
+    var partFrom by remember(id) { mutableStateOf(0) }
+    val part = if (here) pb.part + (if (partOnly >= 0) partFrom else 0) else 0
     // the page with the reader's own notes under the "Not in your sources" lines they fill
     val shown = remember(id, store.added, sec) { UserNotes.withAdded(sec.blocks, id, store.added) }
     val parts = remember(id, store.added, sec) {
@@ -271,8 +274,25 @@ fun ReaderScreen(bookId: Int, rowIndex: Int, secIndex: Int, nav: Nav, day: Int =
         return SpeechPage(pid, s.title, SpeechText.parts(s.title, blocks, bookId, book.rows[p.row].title).map { it.second })
     }
 
+    // the read-aloud lines of note part k: those of its blocks (the page title goes with part 1)
+    fun partLines(k: Int): List<Int> = parts.indices.filter { j ->
+        val at = parts[j].first
+        if (at < 0) k == 0 else shown.getOrNull(at)?.first?.let { it in noteParts[k] } == true
+    }
+
+    /** Read note part [k] only, then stop. */
+    fun playPart(k: Int) {
+        val s = speech ?: return
+        val lines = partLines(k)
+        if (lines.isEmpty()) return
+        partOnly = k
+        partFrom = lines.first()
+        s.play(SpeechPage(id, sec.title, lines.map { parts[it].second }), 0, store.speechRate) { null }
+    }
+
     fun play(from: Int) {
         val s = speech ?: return
+        partOnly = -1
         var cursor = pos
         s.play(SpeechPage(id, sec.title, parts.map { it.second }), from, store.speechRate) {
             // then on through the book, page by page - unless the reader chose this subsection only
@@ -494,7 +514,11 @@ fun ReaderScreen(bookId: Int, rowIndex: Int, secIndex: Int, nav: Nav, day: Int =
                         val reading = here && parts.getOrNull(part)?.first == i
                         val pk = noteParts.indexOfFirst { orig in it }
                         if (noteParts.size > 1 && pk >= 0 && noteParts[pk].first == orig && (i == 0 || shown[i - 1].first != orig)) {
-                            PartHeader(pk, noteParts.size, com.appsc.prep.data.NoteParts.title(sec.blocks, noteParts[pk]))
+                            PartHeader(
+                                pk, noteParts.size, com.appsc.prep.data.NoteParts.title(sec.blocks, noteParts[pk]),
+                                listening = here && partOnly == pk && pb.playing,
+                                onListen = if (speech != null) { { if (here && partOnly == pk && pb.playing) speech.pause() else playPart(pk) } } else null,
+                            )
                         }
                         Box(
                             Modifier
@@ -506,7 +530,10 @@ fun ReaderScreen(bookId: Int, rowIndex: Int, secIndex: Int, nav: Nav, day: Int =
                                         Modifier.clickable {
                                             val at = parts.indexOfFirst { it.first == i }
                                             if (at < 0) return@clickable
-                                            if (here) {
+                                            if (here && partOnly >= 0) {
+                                                val lines = partLines(partOnly)
+                                                if (at in lines) { speech?.seek(at - partFrom); speech?.resume() } else play(at)
+                                            } else if (here) {
                                                 speech?.seek(at)
                                                 speech?.resume()
                                             } else play(at)
@@ -714,9 +741,10 @@ fun ReaderScreen(bookId: Int, rowIndex: Int, secIndex: Int, nav: Nav, day: Int =
         if (listening && speech != null) {
             PlayerBar(
                 playing = pb.playing && here,
-                position = "${part + 1} / ${parts.size}",
+                position = if (partOnly >= 0 && here) "Part ${partOnly + 1} · ${pb.part + 1} / ${partLines(partOnly).size}" else "${part + 1} / ${parts.size}",
                 rate = store.speechRate,
                 thisPageOnly = store.speechThisPageOnly,
+                thisPart = partOnly >= 0 && here,
                 onPlayPause = {
                     when {
                         !here -> play(0)
@@ -724,15 +752,22 @@ fun ReaderScreen(bookId: Int, rowIndex: Int, secIndex: Int, nav: Nav, day: Int =
                         else -> speech.resume()
                     }
                 },
-                onPrev = { if (here) speech.seek(part - 1) else play(0) },
-                onNext = { if (here && part < parts.lastIndex) speech.seek(part + 1) else next?.let { go(it) } },
+                onPrev = { if (here) speech.seek(pb.part - 1) else play(0) },
+                onNext = {
+                    when {
+                        here && partOnly >= 0 -> if (pb.part < partLines(partOnly).lastIndex) speech.seek(pb.part + 1) else if (partOnly < noteParts.lastIndex) playPart(partOnly + 1)
+                        here && part < parts.lastIndex -> speech.seek(part + 1)
+                        else -> next?.let { go(it) }
+                    }
+                },
                 onRate = {
                     val rates = listOf(0.75f, 1f, 1.25f, 1.5f, 2f)
                     val r = rates[(rates.indexOf(store.speechRate) + 1) % rates.size]
                     store.changeSpeechRate(r)
                     speech.setRate(r)
                 },
-                onScope = { store.changeSpeechThisPageOnly(!store.speechThisPageOnly) },
+                // from one part: carry on through the page from here
+                onScope = { if (partOnly >= 0 && here) play(part) else store.changeSpeechThisPageOnly(!store.speechThisPageOnly) },
                 onClose = { speech.stop() },
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
@@ -794,7 +829,7 @@ fun ReaderScreen(bookId: Int, rowIndex: Int, secIndex: Int, nav: Nav, day: Int =
 /** The section's subsections, the current one in blue and read ones ticked; [compact] for the side panel. */
 /** "PART 2 OF 3" over the first block of a part, with the part's heading. */
 @Composable
-private fun PartHeader(k: Int, of: Int, title: String) {
+private fun PartHeader(k: Int, of: Int, title: String, listening: Boolean = false, onListen: (() -> Unit)? = null) {
     Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = if (k == 0) 4.dp else 18.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
             "PART ${k + 1} OF $of",
@@ -802,7 +837,22 @@ private fun PartHeader(k: Int, of: Int, title: String) {
             modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(C.AccentSoft).padding(horizontal = 8.dp, vertical = 3.dp),
         )
         Spacer(Modifier.width(8.dp))
-        Text(title, style = TextStyle(fontSize = 13.sp, color = C.Muted), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(title, style = TextStyle(fontSize = 13.sp, color = C.Muted), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        if (onListen != null) {
+            // listen to this part only
+            Row(
+                Modifier.padding(start = 8.dp).clip(RoundedCornerShape(14.dp))
+                    .background(if (listening) C.Accent else C.AccentSoft)
+                    .clickable(onClick = onListen)
+                    .semantics { contentDescription = if (listening) "Pause Part ${k + 1}" else "Listen to Part ${k + 1}" }
+                    .padding(horizontal = 10.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(if (listening) Icons.Filled.Pause else Icons.Outlined.Headphones, null, tint = if (listening) Color.White else C.Accent, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(4.dp))
+                Text(if (listening) "Pause" else "Listen", style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (listening) Color.White else C.Accent))
+            }
+        }
     }
 }
 
@@ -1022,6 +1072,7 @@ private fun PlayerBar(
     position: String,
     rate: Float,
     thisPageOnly: Boolean,
+    thisPart: Boolean = false,
     onPlayPause: () -> Unit,
     onPrev: () -> Unit,
     onNext: () -> Unit,
@@ -1056,12 +1107,12 @@ private fun PlayerBar(
         // what happens at the end of the subsection: go on to the next one, or stop here
         Box(
             Modifier.padding(start = 6.dp).clip(RoundedCornerShape(8.dp))
-                .background(if (thisPageOnly) C.Accent else C.AccentSoft)
+                .background(if (thisPageOnly || thisPart) C.Accent else C.AccentSoft)
                 .clickable(onClick = onScope)
-                .semantics { contentDescription = if (thisPageOnly) "Reading this subsection only. Tap to read on through the book" else "Reading on through the book. Tap to read this subsection only" }
+                .semantics { contentDescription = if (thisPart) "Reading this part only. Tap to read on through the page" else if (thisPageOnly) "Reading this subsection only. Tap to read on through the book" else "Reading on through the book. Tap to read this subsection only" }
                 .padding(horizontal = 8.dp, vertical = 6.dp),
         ) {
-            Text(if (thisPageOnly) "This page" else "Read on", style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (thisPageOnly) Color.White else C.Accent))
+            Text(if (thisPart) "This part" else if (thisPageOnly) "This page" else "Read on", style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (thisPageOnly || thisPart) Color.White else C.Accent))
         }
         Text(
             position,

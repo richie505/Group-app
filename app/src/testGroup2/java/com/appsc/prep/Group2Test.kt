@@ -2,6 +2,7 @@ package com.appsc.prep
 
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.padding
@@ -633,6 +634,34 @@ class Group2Test {
         rule.onRoot().captureRoboImage("screenshots/group2/26_parts_precipitation.png")
         up()
         rule.onRoot().captureRoboImage("screenshots/group2/27_parts_practise_card.png")
+    }
+
+    /** Listen part-wise: "Listen" on Part 2 reads only Part 2's lines, and the bar says so. */
+    @Test fun listenToOnePart() {
+        val fake = FakeSpeech()
+        val base = AndroidPlatform(ctx)
+        val platform = object : com.appsc.prep.ui.components.Platform by base {
+            override val speech: com.appsc.prep.ui.components.Speech get() = fake
+        }
+        val P = com.appsc.prep.data.NoteParts
+        val b = runBlocking { repo.book(4) }
+        runBlocking { repo.mcq(4) }
+        val (r, s) = b.rows.indices.asSequence().flatMap { r -> b.rows[r].secs.indices.asSequence().map { r to it } }
+            .first { (r, s) -> b.rows[r].secs[s].blocks.any { P.text(it).contains("Forms of precipitation") } }
+        val app = AppState(repo, ProgressStore(PrefsStorage(ctx)), platform)
+        rule.setContent { PrepTheme { CompositionLocalProvider(LocalApp provides app) { com.appsc.prep.ui.screens.ReaderScreen(4, r, s, nav) } } }
+        rule.waitUntil(20_000) { rule.onAllNodes(hasContentDescription("Listen to Part 2")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNode(hasContentDescription("Listen to Part 2")).performClick()
+        rule.waitUntil(20_000) { fake.page != null }
+        val page = fake.page!!
+        // only Part 2: its table, not Part 1's "Forms of precipitation"
+        assertTrue(page.parts.isNotEmpty() && page.parts.none { it.contains("Drizzle") })
+        fake.at(1)
+        rule.waitForIdle()
+        rule.mainClock.advanceTimeBy(1500)
+        rule.onNodeWithText("This part").assertExists()
+        rule.onNodeWithText("Part 2 · 2 /", substring = true).assertExists()
+        rule.onRoot().captureRoboImage("screenshots/group2/29_listen_one_part.png")
     }
 
     /** A part's own quiz: only the MCQs of the precipitation part (or the next part that has some). */
