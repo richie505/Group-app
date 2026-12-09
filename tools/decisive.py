@@ -125,6 +125,8 @@ def check(job):
             probs.append(f"{i}: missing"); continue
         q = allq[i]
         t = truth(q)
+        if t is None:  # left out since the job was made (match-the-list / ordering): nothing to check
+            continue
         sts = dict(statements(q["s"]))
         lab = [s[0] for s in r.get("st", [])]
         if sorted(lab) != sorted(sts):
