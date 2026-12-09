@@ -635,8 +635,21 @@ class Group2Test {
             scroll.performScrollToNode(hasText("Practise Part ${withQs + 1} ", substring = true))
             rule.onRoot().captureRoboImage("screenshots/group2/27_parts_practise_card.png")
         }
-        val quizPart = withQs ?: at.first()
-        shot("28_part_quiz") { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("part", 4, r, s * 100 + quizPart), "all", "Part ${quizPart + 1} MCQs", nav) }
+    }
+
+    /** A part's own quiz: only the MCQs of the precipitation part (or the next part that has some). */
+    @Test fun notesPartQuiz() {
+        val P = com.appsc.prep.data.NoteParts
+        val b = runBlocking { repo.book(4) }
+        val m = runBlocking { repo.mcq(4) }
+        val (r, s) = b.rows.indices.asSequence().flatMap { r -> b.rows[r].secs.indices.asSequence().map { r to it } }
+            .first { (r, s) -> b.rows[r].secs[s].blocks.any { P.text(it).contains("Forms of precipitation") } }
+        val blocks = b.rows[r].secs[s].blocks
+        val parts = P.split(blocks)
+        val pk = parts.indexOfFirst { p -> p.any { P.text(blocks[it]).contains("Forms of precipitation") } }
+        val at = P.assign(m.subQuestions(r, s), blocks, parts)
+        val k = (pk until parts.size).firstOrNull { k -> at.count { it == k } > 0 } ?: at.first()
+        shot("28_part_quiz") { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("part", 4, r, s * 100 + k), "all", "Part ${k + 1} MCQs", nav) }
     }
 
     /** Progress: "Clear all markers" once MCQs carry marks. */

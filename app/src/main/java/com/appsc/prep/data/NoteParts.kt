@@ -51,6 +51,14 @@ object NoteParts {
     fun title(blocks: List<Block>, part: IntRange): String {
         val h = part.firstOrNull { (blocks[it] as? TextBlock)?.kind == 'h' }?.let { text(blocks[it]).trim() }
         if (!h.isNullOrBlank()) return h
+        // a part that opens with a table: its first column, not the column names
+        (blocks[part.first] as? TableBlock)?.let { tb ->
+            val firsts = tb.rows.mapNotNull { r -> r.firstOrNull()?.joinToString("") { it.text }?.trim()?.takeIf { it.isNotEmpty() } }
+            if (firsts.isNotEmpty()) {
+                val t = firsts.take(3).joinToString(", ")
+                return if (firsts.size > 3) "$t…" else t
+            }
+        }
         val t = part.joinToString(" ") { text(blocks[it]) }.trim().split(Regex("""\s+""")).take(7).joinToString(" ")
         return if (t.isEmpty()) "Part" else "$t…"
     }
