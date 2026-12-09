@@ -176,8 +176,11 @@ object McqMarks {
             low.startsWith("both") || low.startsWith("all") -> labels.toSet()
             else -> return null
         }
-        val ask = q.stem.lines().lastOrNull { it.isNotBlank() }.orEmpty().lowercase()
-        val negative = Regex("""\bnot (correct|true|right)|\bincorrect\b|\bfalse\b|\bwrong\b|\bnot correctly""").containsMatchIn(ask)
+        // the question's own lines (before or after the statements) say whether it asks for the correct or the wrong ones
+        val stLines = statements(q.stem).map { q.stem.substring(it.second.first, it.second.last + 1) }.toSet()
+        val ask = q.stem.lines().filter { it.isNotBlank() && it !in stLines }.joinToString(" ").lowercase()
+        if (Regex("""\bhow many\b""").containsMatchIn(ask)) return null
+        val negative = Regex("""\bnot (correct|true|right|properly|rightly)|\bincorrect(ly)?\b|\bfalse\b|\bwrong(ly)?\b|\bnot correctly|\bmis-?matched\b|\buntrue\b""").containsMatchIn(ask)
         return labels.associateWith { (it in listed) != negative }
     }
 
