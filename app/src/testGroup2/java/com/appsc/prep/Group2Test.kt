@@ -558,6 +558,38 @@ class Group2Test {
         rule.onRoot().captureRoboImage("screenshots/group2/18_marker_marked.png")
     }
 
+    /** One MCQ on screen, answered, after Auto-mark: [pick] finds it in book [book]. */
+    private fun autoMarkedShot(name: String, book: Int, pick: (com.appsc.prep.data.Question) -> Boolean) {
+        val q = runBlocking { repo.mcq(book) }.rows.values.flatten().first(pick)
+        val store = ProgressStore(PrefsStorage(ctx))
+        val match = com.appsc.prep.data.MatchLayout.parse(q.stem, q.options)
+        store.setMcqMarks(q.id, com.appsc.prep.data.McqMarks.auto(q, repo.trapMarks[q.id], true, options = match == null) +
+            (if (match != null) mapOf("m:0" to com.appsc.prep.data.McqMarks.RIGHT) else emptyMap()))
+        shot("${name}_pre", AppState(repo, store, AndroidPlatform(ctx))) {
+            com.appsc.prep.ui.screens.QuizRound("shot-$name", listOf(q), listOf(q), onNext = {}, onDone = {})
+        }
+        rule.onNodeWithText(q.options[q.answer].take(20), substring = true).performClick()
+        rule.waitForIdle()
+        rule.onRoot().captureRoboImage("screenshots/group2/$name.png")
+    }
+
+    /** Assertion (A) / Reason (R): the line's deciding words green (true) or red (false). */
+    @Test fun autoMarkAssertionReasonShot() = autoMarkedShot("20_automark_assertion_reason", 2) { q ->
+        com.appsc.prep.data.McqMarks.statements(q.stem).map { it.first } == listOf("A", "R") && repo.trapMarks[q.id]?.statements?.isNotEmpty() == true &&
+            com.appsc.prep.data.McqMarks.statementTruth(q)?.values?.toSet() == setOf(true, false) && q.stem.length < 400
+    }
+
+    /** Match List I with List II: each List I item with its keyed partner. */
+    @Test fun autoMarkMatchShot() = autoMarkedShot("21_automark_match", 1) { q ->
+        val m = com.appsc.prep.data.MatchLayout.parse(q.stem, q.options)
+        m != null && m.left.size == 4 && q.answer in q.options.indices && q.stem.length < 500
+    }
+
+    /** One plain answer: the correct option underlined green, the others red. */
+    @Test fun autoMarkOneAnswerShot() = autoMarkedShot("22_automark_one_answer", 4) { q ->
+        q.answer in q.options.indices && q.options.all { it.length in 4..40 } && !q.stem.contains('\n') && q.stem.length in 40..140
+    }
+
     /** Progress: "Clear all markers" once MCQs carry marks. */
     @Test fun clearAllMarkersShot() {
         val store = ProgressStore(PrefsStorage(ctx))
