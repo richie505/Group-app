@@ -1169,7 +1169,9 @@ private fun MatchTable(m: com.appsc.prep.data.MatchLayout, key: Map<String, Stri
                         Text("$l.", style = lab, modifier = Modifier.width(28.dp))
                         Column {
                             Text(t, style = cell)
-                            key?.get(l.trim('(', ')', ' ', '.').uppercase())?.let { partner ->
+                            key?.get(l.trim('(', ')', ' ', '.').uppercase())?.let { k ->
+                                // List II's own label as printed ("iii", "3")
+                                val partner = m.right.firstOrNull { it.first.trim('(', ')', ' ', '.').uppercase() == k }?.first?.trim('(', ')', ' ', '.') ?: k
                                 Text(
                                     "→ $partner",
                                     style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color(0xFF0B6B2B), textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline),

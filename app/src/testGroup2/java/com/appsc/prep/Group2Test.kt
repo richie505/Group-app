@@ -568,7 +568,8 @@ class Group2Test {
         shot("${name}_pre", AppState(repo, store, AndroidPlatform(ctx))) {
             com.appsc.prep.ui.screens.QuizRound("shot-$name", listOf(q), listOf(q), onNext = {}, onDone = {})
         }
-        rule.onNodeWithText(q.options[q.answer].take(20), substring = true).performClick()
+        val shown = if (match != null) com.appsc.prep.data.MatchLayout.option(q.options[q.answer]) else q.options[q.answer]
+        rule.onNodeWithText(shown, substring = true).performClick()
         rule.waitForIdle()
         rule.onRoot().captureRoboImage("screenshots/group2/$name.png")
     }
