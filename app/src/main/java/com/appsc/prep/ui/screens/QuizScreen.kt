@@ -706,9 +706,9 @@ private fun MarkerBar(count: Int, onAuto: () -> Unit, onClear: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(4.dp),
         modifier = Modifier.padding(bottom = 8.dp),
     ) {
-        com.appsc.prep.data.McqMarks.legend.forEach { (pen, label) ->
+        com.appsc.prep.data.McqMarks.key.forEach { (fill, ink, label) ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(10.dp).clip(CircleShape).background(com.appsc.prep.data.Markers.pens[pen].fill).border(1.dp, com.appsc.prep.data.Markers.pens[pen].ink, CircleShape))
+                Box(Modifier.size(10.dp).clip(CircleShape).background(fill).border(1.dp, ink, CircleShape))
                 Spacer(Modifier.width(4.dp))
                 Text(label, style = TextStyle(fontSize = 11.sp, color = C.Muted))
             }

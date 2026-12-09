@@ -3,7 +3,7 @@
 
     python3 tools/build_trapmarks.py app/src/group2/assets
 
-Writes <assets>/trapmarks.json: app question id -> {"t": [trap phrases], "q": [qualifier phrases]} for every app PYQ
+Writes <assets>/trapmarks.json: app question id -> {"t": [trap phrases], "q": [qualifier phrases], "st": [[label, "T"/"F", decisive phrase]]} for every app PYQ
 whose question matches a decoded one. A trap phrase is a word or words whose change makes a statement false (the
 decoding's role "trap"); the app marks it only after the question is answered (it gives the answer away).
 """
@@ -24,8 +24,10 @@ def main(assets):
             o = outs.get(q["id"])
             if not o:
                 continue
-            t, ql = [], []
+            t, ql, sts = [], [], []
             for st in o.get("statements", []):
+                if st.get("truth") in ("T", "F") and st.get("decisive_phrase"):
+                    sts.append([str(st.get("label", "")), st["truth"], st["decisive_phrase"]])
                 for ph in st.get("phrases", []):
                     for piece in re.split(r"\s*(?:\.\.\.|…)\s*", ph.get("phrase", "")):
                         piece = piece.strip(" \"'“”")
@@ -35,8 +37,8 @@ def main(assets):
                             t.append(piece)
                         elif ph.get("role") == "qualifier" and piece not in ql:
                             ql.append(piece)
-            if t or ql:
-                dec[norm(q["question"])] = {k: v for k, v in (("t", t), ("q", ql)) if v}
+            if t or ql or sts:
+                dec[norm(q["question"])] = {k: v for k, v in (("t", t), ("q", ql), ("st", sts)) if v}
     out = {}
     for b in range(1, 7):
         try:

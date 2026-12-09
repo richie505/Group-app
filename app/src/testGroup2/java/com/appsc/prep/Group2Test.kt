@@ -462,14 +462,33 @@ class Group2Test {
             emptyList(), listOf("1 only", "2 only", "Both 1 and 2", "Neither 1 nor 2"), 0, "", false,
             "Ganapatideva completed the Warangal fort; Rudramadevi ruled from Warangal, not Hampi.", emptyList(),
         )
-        val t2 = t.copy(stem = "Consider the following statements:\n1. The Kakatiya ruler Ganapatideva was the first to build the Warangal fort in 1199.\n2. Rudramadevi ruled only from Hampi.\nWhich of the statements given above is NOT correct?")
+        val t2 = t.copy(stem = "The Kakatiya ruler Ganapatideva was the first to build the Warangal fort in 1199 and Rudramadevi ruled only from Hampi. Which of the following is NOT correct?")
         val a = M.auto(t2)
         val ws = M.words(t2.stem).map { t2.stem.substring(it) }
         fun pen(w: String) = ws.indices.filter { ws[it] == w }.map { a["s:$it"] }
         assertEquals(listOf(M.TRAP), pen("first")); assertEquals(listOf(M.TRAP), pen("only")); assertEquals(listOf(M.TRAP), pen("NOT"))
         assertEquals(listOf(M.NUM), pen("1199")); assertEquals(listOf(M.SWAP), pen("Ganapatideva")); assertEquals(listOf(M.SWAP), pen("Hampi"))
-        assertTrue(listOf("Consider", "statements", "correct", "1", "2").all { w -> pen(w).all { it == null } })
+        assertTrue(listOf("Which", "following", "correct").all { w -> pen(w).all { it == null } })
         assertTrue(a.keys.none { it.startsWith("o") }) // "1 only" has nothing to mark
+
+        // right / wrong: the key "Neither 1 nor 2" makes both statements false - their deciding words in red
+        val fa = com.appsc.prep.data.Question(
+            "t3", "Consider the following statements:\n1. The Chinese pilgrim Fa-Hien attended the fourth Great Buddhist Council held by Kanishka.\n2. The Chinese pilgrim Hiuen-Tsang met Harsha and found him to be antagonistic to Buddhism.\nWhich of these statements given above is/are correct?",
+            emptyList(), listOf("1 only", "2 only", "Both 1 and 2", "Neither 1 nor 2"), 3, "", false,
+            "Fa-Hien came to India during the reign of Chandragupta II, long after the fourth Buddhist Council of Kanishka's time. Hiuen-Tsang met Harsha, who was a great patron of Buddhism.", emptyList(),
+        )
+        assertEquals(mapOf("1" to false, "2" to false), M.statementTruth(fa))
+        val fw = M.words(fa.stem).map { fa.stem.substring(it) }
+        val tr = M.truth(fa)
+        fun red(w: String) = tr["s:${fw.indexOf(w)}"] == M.WRONG
+        assertTrue(tr.toString(), red("attended") && red("antagonistic"))
+        assertTrue(tr.toString(), !red("Chinese") && !red("pilgrim") && tr.values.all { it == M.WRONG })
+        // "2 only": statement 2 right (green), statement 1 wrong (red)
+        val tr2 = M.truth(fa.copy(answer = 1))
+        assertTrue(tr2.toString(), tr2["s:${fw.indexOf("attended")}"] == M.WRONG && tr2.values.contains(M.RIGHT))
+        // a decoded PYQ's own deciding words are used where it has them
+        val dd = M.truth(fa, com.appsc.prep.data.McqMarks.Decoded(emptyList(), emptyList(), listOf(listOf("1", "F", "attended the fourth Great Buddhist Council"), listOf("2", "F", "antagonistic to Buddhism"))))
+        assertEquals(dd.toString(), setOf("attended", "the", "fourth", "Great", "Buddhist", "Council", "antagonistic", "to", "Buddhism"), dd.keys.map { fw[it.substringAfter(':').toInt()] }.toSet())
         // a decoded PYQ's trap words, once answered
         val d = M.auto(t2, com.appsc.prep.data.McqMarks.Decoded(listOf("Hampi"), emptyList()), answered = true)
         assertEquals(M.TRAP, d["s:${ws.indexOf("Hampi")}"])
