@@ -1,5 +1,7 @@
 package com.appsc.prep
 
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.padding
@@ -624,7 +626,7 @@ class Group2Test {
         val parts = P.split(blocks)
         shot("24_parts_top") { com.appsc.prep.ui.screens.ReaderScreen(4, r, s, nav) }
         val scroll = rule.onNode(androidx.compose.ui.test.hasScrollToNodeAction())
-        fun up() { androidx.compose.ui.test.performTouchInput(scroll) { androidx.compose.ui.test.swipeUp(this, startY = bottom * 0.9f, endY = top + 10f) }; rule.waitForIdle() }
+        fun up() { scroll.performTouchInput { swipeUp(startY = bottom * 0.9f, endY = top + 10f) }; rule.waitForIdle() }
         up()
         rule.onRoot().captureRoboImage("screenshots/group2/25_parts_part2.png")
         up()
