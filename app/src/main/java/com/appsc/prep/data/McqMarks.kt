@@ -152,8 +152,18 @@ object McqMarks {
         val out = ArrayList<Pair<String, IntRange>>()
         var pos = 0
         for (line in stem.split('\n')) {
+            val ar = AR_LINE.find(line)
             val m = Regex("""^\s*\(?(\d{1,2}|[IVXivx]{1,4}|[a-dA-D])[.)]\s+\S""").find(line)
-            if (m != null) out += m.groupValues[1].uppercase() to (pos until pos + line.length)
+            if (ar != null) {
+                val w = ar.groupValues[1].lowercase()
+                val label = when {
+                    w.startsWith("assert") -> "A"
+                    w.startsWith("reason") -> "R"
+                    ar.groupValues[3].uppercase() in setOf("I", "1") -> "A"
+                    else -> "R"
+                }
+                out += label to (pos until pos + line.length)
+            } else if (m != null) out += m.groupValues[1].uppercase() to (pos until pos + line.length)
             pos += line.length + 1
         }
         return if (out.size >= 2) out else emptyList()
@@ -166,6 +176,7 @@ object McqMarks {
     fun statementTruth(q: Question): Map<String, Boolean>? {
         val labels = statements(q.stem).map { it.first }
         if (labels.isEmpty()) return null
+        if (labels == listOf("A", "R")) return arTruth(q)
         val opt = q.options.getOrNull(q.answer)?.trim() ?: return null
         if (!CODE.matches(opt)) return null
         // match-the-list / ordering questions: the items are list entries, not statements
@@ -189,6 +200,23 @@ object McqMarks {
         return labels.associateWith { (it in listed) != negative }
     }
 
+    /** "Assertion (A):" / "Reason (R):" / "Statement-I:" / "Statement-II:" lines. */
+    private val AR_LINE = Regex("""^\s*(?:(assertion|reason(?:ing)?)\s*\(?([AR])?\)?|statement[\s-]*(I{1,2}|1|2)\b)\s*[:.\-–]""", RegexOption.IGNORE_CASE)
+
+    /** Assertion (A) / Reason (R): the truth of each, from the keyed option ("A is true, but R is false"). */
+    private fun arTruth(q: Question): Map<String, Boolean>? {
+        var t = q.options.getOrNull(q.answer)?.lowercase() ?: return null
+        t = t.replace("‘", "").replace("’", "").replace("'", "")
+            .replace(Regex("""assertion\s*\(?a\)?"""), "a").replace(Regex("""reason(ing)?\s*\(?r\)?"""), "r")
+            .replace("(a)", "a").replace("(r)", "r")
+            .replace(Regex("""statement[\s-]*(ii|2)\b"""), "r").replace(Regex("""statement[\s-]*(i|1)\b"""), "a")
+            .replace(Regex("""\b(incorrect|wrong|not true|not correct)\b"""), "false").replace(Regex("""\b(correct|right)\b"""), "true")
+        if (Regex("""(both )?a and r (are|is) (individually )?false|neither a nor r""").containsMatchIn(t)) return mapOf("A" to false, "R" to false)
+        if (Regex("""(both )?a and r (are|is) (individually )?true""").containsMatchIn(t)) return mapOf("A" to true, "R" to true)
+        val m = Regex("""\ba is (true|false)\b.*\br is (true|false)\b""").find(t) ?: return null
+        return mapOf("A" to (m.groupValues[1] == "true"), "R" to (m.groupValues[2] == "true"))
+    }
+
     private fun simple(w: String) = w.lowercase().trimEnd('.', '\'', '’').removeSuffix("'s").let { if (it.length > 4 && it.endsWith("s") && !it.endsWith("ss")) it.dropLast(1) else it }
 
     /**
@@ -201,7 +229,9 @@ object McqMarks {
         // the explanation disagrees with the key (found while writing the deciding words): no green / red at all
         if (decoded?.noTruth == true) return out
         val stems = statements(q.stem)
-        val tv = statementTruth(q)
+        // "how many statements are correct": the key gives only a count; the deciding-words job decided each one
+        val tv = statementTruth(q) ?: decoded?.statements?.takeIf { d -> stems.isNotEmpty() && d.size == stems.size && d.all { it.size >= 3 && it[1] in setOf("T", "F") } }
+            ?.let { d -> stems.mapIndexed { i, (label, _) -> label to (d[i][1] == "T") }.toMap() }
         val swords = words(q.stem)
         fun markIn(range: IntRange, phrase: String, pen: Int): Boolean {
             val line = q.stem.substring(range.first, range.last + 1)
@@ -241,6 +271,10 @@ object McqMarks {
             // one answer: the correct option green; a decoded PYQ's wrong options in red at their decisive words
             val o = q.options[q.answer]
             words(o).forEachIndexed { i, r -> val l = o.substring(r).lowercase(); if (l !in STOP) out["o${q.answer}:$i"] = RIGHT }
+            // the other options: underlined red (a decoded PYQ's deciding words below narrow it to those words)
+            q.options.forEachIndexed { k, t ->
+                if (k != q.answer && !CODE.matches(t.trim())) words(t).forEachIndexed { i, r -> if (t.substring(r).lowercase() !in STOP) out["o$k:$i"] = WRONG }
+            }
             for (d in decoded?.statements.orEmpty()) {
                 val k = d.getOrNull(0)?.removePrefix("opt")?.toIntOrNull()?.minus(1) ?: continue
                 if (k == q.answer || k !in q.options.indices || d.getOrNull(1) != "F") continue
@@ -248,6 +282,7 @@ object McqMarks {
                 val at = t.indexOf(d.getOrNull(2).orEmpty(), ignoreCase = true)
                 if (d.getOrNull(2).isNullOrBlank() || at < 0) continue
                 val e = at + d[2].length
+                out.keys.removeAll { it.startsWith("o$k:") }
                 words(t).forEachIndexed { i, r -> if (r.first < e && r.last >= at) out["o$k:$i"] = WRONG }
             }
         }

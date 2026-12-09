@@ -53,13 +53,13 @@ def main(assets):
             pass
     own = {}
     flagged = 0
-    for f in glob.glob("data/decisive/d*.out.jsonl"):
+    for f in glob.glob("data/decisive/[de]*.out.jsonl"):
         for line in open(f):
             if not line.strip():
                 continue
             r = json.loads(line)
             q = allq.get(r.get("id"))
-            if not q or decisive.truth(q) is None:
+            if not q or (decisive.truth(q) is None and decisive.ar_truth(q) is None and decisive.hm_count(q) is None):
                 continue
             if r.get("flag"):
                 flagged += 1

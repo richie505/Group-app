@@ -457,12 +457,13 @@ internal fun QuizRound(
                             count = qMarks.size,
                             onAuto = {
                                 // the trap points; a decoded APPSC PYQ's own trap words once it is answered
-                                val auto = com.appsc.prep.data.McqMarks.auto(q, app.repo.trapMarks[q.id], answered, options = match == null)
+                                val auto = com.appsc.prep.data.McqMarks.auto(q, app.repo.trapMarks[q.id], answered, options = match == null) +
+                                    (if (match != null) mapOf("m:0" to com.appsc.prep.data.McqMarks.RIGHT) else emptyMap())
                                 store.setMcqMarks(q.id, auto + qMarks) // the reader's own marks stay as they are
                             },
                             onClear = { store.setMcqMarks(q.id, emptyMap()) },
                         )
-                        StemText(q.stem, match, TextStyle(fontSize = 17.sp, lineHeight = 25.sp, fontWeight = FontWeight.Medium, color = Color.Black))
+                        StemText(q.stem, match, TextStyle(fontSize = 17.sp, lineHeight = 25.sp, fontWeight = FontWeight.Medium, color = Color.Black), keyOption = q.options.getOrNull(q.answer))
                         if (q.table.isNotEmpty()) QuestionTable(q.table)
                         Spacer(Modifier.height(14.dp))
                         when (q.kind) {
@@ -1036,7 +1037,7 @@ private fun optText(opt: String, match: com.appsc.prep.data.MatchLayout?) = if (
 
 /** The question text; a "Match List I with List II" question is drawn as the paper's two-list table. */
 @Composable
-private fun StemText(stem: String, match: com.appsc.prep.data.MatchLayout?, style: TextStyle) {
+private fun StemText(stem: String, match: com.appsc.prep.data.MatchLayout?, style: TextStyle, keyOption: String? = null) {
     if (match == null) {
         val pairs = remember(stem) { com.appsc.prep.data.PairsLayout.parse(stem) }
         if (pairs == null) {
@@ -1083,7 +1084,8 @@ private fun StemText(stem: String, match: com.appsc.prep.data.MatchLayout?, styl
         return
     }
     if (match.intro.isNotBlank()) Text(match.intro, style = style)
-    MatchTable(match)
+    // after Auto-mark: each List I item with its keyed partner from List II
+    MatchTable(match, if (LocalMcqMark.current?.marks?.containsKey("m:0") == true && keyOption != null) matchKey(match, keyOption) else null)
     if (match.outro.isNotBlank()) Text(match.outro, style = style.copy(fontWeight = FontWeight.Normal, fontSize = style.fontSize * 0.94f), modifier = Modifier.padding(top = 10.dp))
 }
 
@@ -1124,7 +1126,18 @@ private fun PairsTable(p: com.appsc.prep.data.PairsLayout) {
 }
 
 @Composable
-private fun MatchTable(m: com.appsc.prep.data.MatchLayout) {
+/** The keyed option of a match question ("3 4 2 1", "A-3, B-4 ...") as List I label -> List II label; null when it cannot be read. */
+private fun matchKey(m: com.appsc.prep.data.MatchLayout, opt: String): Map<String, String>? {
+    val norm = { x: String -> x.trim('(', ')', ' ', '.').uppercase() }
+    val pairs = Regex("""\(?([A-Ha-h1-8]|[ivxIVX]{1,4})\)?\s*[-–→]\s*\(?([ivxIVX]{1,4}|[1-8]|[A-Ha-h])\)?""").findAll(opt).toList()
+    if (pairs.size >= 2) return pairs.associate { norm(it.groupValues[1]) to norm(it.groupValues[2]) }
+    val toks = Regex("""[ivxIVX]{1,4}|\d|[A-Ha-h]""").findAll(opt).map { norm(it.value) }.toList()
+    if (toks.size != m.left.size) return null
+    return m.left.mapIndexed { i, (l, _) -> norm(l) to toks[i] }.toMap()
+}
+
+@Composable
+private fun MatchTable(m: com.appsc.prep.data.MatchLayout, key: Map<String, String>? = null) {
     val cell = TextStyle(fontSize = 15.sp, lineHeight = 21.sp, color = C.Ink)
     val head = TextStyle(fontSize = 15.sp, lineHeight = 20.sp, color = C.Navy, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
     val lab = TextStyle(fontSize = 14.sp, lineHeight = 21.sp, color = C.Muted, fontWeight = FontWeight.SemiBold)
@@ -1154,7 +1167,16 @@ private fun MatchTable(m: com.appsc.prep.data.MatchLayout) {
                 Row(Modifier.weight(1.1f).padding(horizontal = 8.dp, vertical = 8.dp)) {
                     m.left.getOrNull(r)?.let { (l, t) ->
                         Text("$l.", style = lab, modifier = Modifier.width(28.dp))
-                        Text(t, style = cell)
+                        Column {
+                            Text(t, style = cell)
+                            key?.get(l.trim('(', ')', ' ', '.').uppercase())?.let { partner ->
+                                Text(
+                                    "→ $partner",
+                                    style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color(0xFF0B6B2B), textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline),
+                                    modifier = Modifier.padding(top = 2.dp).clip(RoundedCornerShape(4.dp)).background(Color(0xFFC8F2D0)).padding(horizontal = 4.dp),
+                                )
+                            }
+                        }
                     }
                 }
                 Divider()
