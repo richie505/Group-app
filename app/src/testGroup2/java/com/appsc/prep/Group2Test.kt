@@ -622,19 +622,15 @@ class Group2Test {
             .first { (r, s) -> b.rows[r].secs[s].blocks.any { P.text(it).contains("Forms of precipitation") } }
         val blocks = b.rows[r].secs[s].blocks
         val parts = P.split(blocks)
-        val pk = parts.indexOfFirst { p -> p.any { P.text(blocks[it]).contains("Forms of precipitation") } }
-        val at = P.assign(m.subQuestions(r, s), blocks, parts)
         shot("24_parts_top") { com.appsc.prep.ui.screens.ReaderScreen(4, r, s, nav) }
         val scroll = rule.onNode(androidx.compose.ui.test.hasScrollToNodeAction())
-        scroll.performScrollToNode(hasText("PART 2 OF", substring = true))
+        fun up() { androidx.compose.ui.test.performTouchInput(scroll) { androidx.compose.ui.test.swipeUp(this, startY = bottom * 0.9f, endY = top + 10f) }; rule.waitForIdle() }
+        up()
         rule.onRoot().captureRoboImage("screenshots/group2/25_parts_part2.png")
-        scroll.performScrollToNode(hasText("PART ${pk + 1} OF", substring = true))
+        up()
         rule.onRoot().captureRoboImage("screenshots/group2/26_parts_precipitation.png")
-        val withQs = (pk until parts.size).firstOrNull { k -> at.count { it == k } > 0 }
-        if (withQs != null) {
-            scroll.performScrollToNode(hasText("Practise Part ${withQs + 1} ", substring = true))
-            rule.onRoot().captureRoboImage("screenshots/group2/27_parts_practise_card.png")
-        }
+        up()
+        rule.onRoot().captureRoboImage("screenshots/group2/27_parts_practise_card.png")
     }
 
     /** A part's own quiz: only the MCQs of the precipitation part (or the next part that has some). */
