@@ -192,13 +192,20 @@ for l in z.read("IN.txt").decode("utf8").splitlines():
         if n:
             GN[fold(n)].append(r)
 WD = J("tools/data/map_wikidata.json")
+NE_REG = {fold(x["properties"].get("name") or ""): x for x in J(f"{GEO}/ne_10m_geography_regions_polys.geojson")["features"]}
 missing = []
 
 
-def gn(names, classes="T", codes=None, near=None):
-    """[lon, lat, elevation] of the first name GeoNames knows in the given feature classes (codes preferred)."""
+AREA = {}  # state / district name -> shape, for "the place must fall inside"
+
+
+def gn(names, classes="T", codes=None, near=None, within=None):
+    """[lon, lat, elevation] of the first name GeoNames knows in the given feature classes (codes preferred);
+    with `within` (a state or district name), only a place inside it."""
     for n in names:
         c = [r for r in GN.get(fold(n), []) if r[6] in classes]
+        if within and within in AREA:
+            c = [r for r in c if AREA[within].buffer(0.08).contains(Point(float(r[5]), float(r[4])))]
         if codes:
             c.sort(key=lambda r: (r[7] not in codes, -int(r[14] or 0)))
         if near:
@@ -208,10 +215,19 @@ def gn(names, classes="T", codes=None, near=None):
             el = int(r[15]) if r[15] not in ("", "-9999") else (int(r[16]) if r[16] not in ("", "-9999") else None)
             return float(r[5]), float(r[4]), el
     for n in names:
+        f = NE_REG.get(fold(n).replace(" range", " ra"))
+        if f is not None:
+            g = shape(f["geometry"]).buffer(0)
+            g = max(g.geoms, key=lambda q: q.area) if g.geom_type == "MultiPolygon" else g
+            pt = polylabel(g, 0.05)
+            if not within or within not in AREA or AREA[within].buffer(0.5).contains(pt):
+                return pt.x, pt.y, None
+    for n in names:
         for k in (n, n.title()):
             if WD.get(k):
                 _, la, lo = WD[k][0][:3]
-                return lo, la, None
+                if not within or within not in AREA or AREA[within].buffer(0.5).contains(Point(lo, la)):
+                    return lo, la, None
     return None
 
 
@@ -235,8 +251,8 @@ def item(name, kind, ll=None, lines=None, desc="", rank=5, terms=(), el=None, la
     return it
 
 
-def place(name, kind, desc="", rank=5, names=(), classes="T", codes=None, terms=(), label=False, near=None, need_el=False):
-    g = gn([name] + list(names), classes, codes, near)
+def place(name, kind, desc="", rank=5, names=(), classes="T", codes=None, terms=(), label=False, near=None, need_el=False, within=None):
+    g = gn([name] + list(names), classes, codes, near, within)
     if not g:
         missing.append(f"{kind}: {name}")
         return None
@@ -271,9 +287,9 @@ def india_political():
     its, seen = [], {}
     for st, cap, alt in CAPITALS:
         if cap in seen:
-            seen[cap]["d"] = seen[cap]["d"].replace("Capital of ", "Capital of ").rstrip() + " and " + st.replace(" (UT)", "")
+            seen[cap]["d"] = seen[cap]["d"] + " and of " + st.replace(" (UT)", " (Union Territory)")
             continue
-        g = gn([cap] + list(alt), "P", codes=("PPLC", "PPLA", "PPLA2"), near=None)
+        g = gn([cap] + list(alt), "P", codes=("PPLC", "PPLA", "PPLA2", "PPL"), within="Chandigarh" if cap == "Chandigarh" else st.replace(" (UT)", "").replace(" (NCT)", ""))
         if not g:
             missing.append(f"capital: {cap}")
             continue
@@ -314,7 +330,7 @@ RANGES = [  # name, kind, rank, GeoNames names, extra terms
     ("Chota Nagpur Plateau", "plateau", 2, (), ("Chotanagpur", "Chota Nagpur")),
     ("Meghalaya Plateau", "plateau", 2, ("Shillong Plateau",), ("Shillong plateau",)), ("Bundelkhand", "plateau", 3, (), ()),
     ("Baghelkhand", "plateau", 4, (), ()), ("Thar Desert", "desert", 1, ("Great Indian Desert", "Thar"), ("Great Indian Desert",)),
-    ("Rann of Kutch", "plain", 2, ("Great Rann of Kutch", "Rann of Kachchh"), ("Rann of Kachchh",)),
+    ("Rann of Kutch", "plain", 2, ("Great Rann of Kutch", "Rann of Kachchh", "Rann of Kutch"), ("Rann of Kachchh",)),
     ("Indo-Gangetic Plain", "plain", 1, (), ("Ganga plain", "Gangetic plain", "Northern Plains")),
     ("Sundarbans", "plain", 3, (), ("Sunderbans",)),
 ]
@@ -340,7 +356,7 @@ PASS_NAMES = {"Rohtang Pass": ("Rohtang La",), "Lipulekh Pass": ("Lipulekh", "Li
 LAKES = [("Wular Lake", 2, "Largest freshwater lake of India"), ("Dal Lake", 3, ""), ("Chilika Lake", 1, "Largest brackish-water lagoon of India"),
          ("Pulicat Lake", 2, "Second largest brackish lagoon"), ("Kolleru Lake", 2, "Largest freshwater lake of AP"), ("Loktak Lake", 2, "Phumdis; Keibul Lamjao, the only floating national park"),
          ("Sambhar Lake", 2, "Largest inland salt lake"), ("Vembanad Lake", 2, "Longest lake of India"), ("Pangong Tso", 3, ""), ("Tso Moriri", 3, ""),
-         ("Hussain Sagar", 4, ""), ("Lonar Lake", 3, "Meteor-impact crater lake")]
+         ("Hussain Sagar", 4, ""), ("Lonar Crater Lake", 3, "Meteor-impact crater lake")]
 GLACIERS = [("Siachen Glacier", 2), ("Gangotri Glacier", 2, ), ("Zemu Glacier", 3), ("Milam Glacier", 3), ("Pindari Glacier", 3)]
 ISLANDS = [("Majuli", 2, ("Majuli Island",), "Largest river island"), ("Barren Island", 2, (), "India's only active volcano"),
            ("Narcondam Island", 3, ("Narcondam",), "Dormant volcano"), ("Sriharikota", 2, ("Sriharikota Island",), "ISRO launch site"),
@@ -378,7 +394,7 @@ def ne_points(name_keys, feats, key="name"):
 def india_physical(rivers):
     its = []
     for name, kind, rank, names, terms in RANGES:
-        it = place(name, kind, rank=rank, names=names, classes="TL", codes=("MTS", "HLLS", "PLAT", "RGN", "DSRT", "PLN"), terms=terms, label=True,
+        it = place(name, kind, rank=rank, names=names, classes="TLH", codes=("MTS", "HLLS", "PLAT", "RGN", "DSRT", "PLN", "MRSH", "SALT"), terms=terms, label=True,
                    desc={"range": "Mountain range / hills", "plateau": "Plateau", "desert": "Desert", "plain": "Plain / lowland"}[kind])
         its.append(it)
     for name, rank, names, desc in PEAKS:
@@ -414,7 +430,7 @@ def india_physical(rivers):
 
 # ---------------------------------------------------------------- Andhra Pradesh
 AP_HQ = [  # district (as on the map), headquarters, other names
-    ("Srikakulam", "Srikakulam", ()), ("Vizianagaram", "Vizianagaram", ()), ("Parvathipuram Manyam", "Parvathipuram", ()),
+    ("Srikakulam", "Srikakulam", ()), ("Vizianagaram", "Vizianagaram", ()), ("Parvathipuram Manyam", "Parvathipuram", ("Parvatipuram", "Parvathipuram")),
     ("Alluri Sitharama Raju", "Paderu", ()), ("Visakhapatnam", "Visakhapatnam", ("Vishakhapatnam",)), ("Anakapalli", "Anakapalle", ("Anakapalli",)),
     ("Kakinada", "Kakinada", ()), ("East Godavari", "Rajahmundry", ("Rajamahendravaram",)), ("Konaseema", "Amalapuram", ()),
     ("Eluru", "Eluru", ()), ("West Godavari", "Bhimavaram", ()), ("NTR", "Vijayawada", ()), ("Krishna", "Machilipatnam", ()),
@@ -430,11 +446,9 @@ AP_PHYS = [
     ("Horsley Hills", "range", 3, ("Horsley Hills",), ()), ("Lankamala Hills", "range", 3, ("Lankamala",), ("Lankamala",)),
     ("Papi Hills", "range", 3, ("Papikonda", "Papi Hills"), ("Papikonda",)), ("Araku Valley", "plain", 3, ("Araku",), ("Araku",)),
 ]
-AP_PEAKS = [("Arma Konda", 1, ("Arma Konda", "Jindhagada"), "Highest peak of AP (1,680 m), Eastern Ghats"),
-            ("Horsley Hills", 3, ("Horsley Hills",), "Hill station, Annamayya district")]
+AP_PEAKS = [("Arma Konda", 1, ("Arma Konda", "Jindhagada"), "Highest peak of AP, Eastern Ghats")]
 AP_WATER = [("Kolleru Lake", 1, "H", ("LK", "LKI"), "Largest freshwater lake of AP (Ramsar site)"), ("Pulicat Lake", 1, "H", ("LGN",), "Brackish lagoon; Sriharikota lies across it"),
-            ("Sriharikota", 1, "T", ("ISL",), "Satish Dhawan Space Centre (ISRO)"), ("Hope Island", 3, "T", ("ISL",), "Off Kakinada"),
-            ("Point Calimere", 4, "T", ("CAPE",), "")]
+            ("Sriharikota", 1, "T", ("ISL",), "Satish Dhawan Space Centre (ISRO)"), ("Hope Island", 3, "T", ("ISL",), "Off Kakinada")]
 RIVERS_AP = {"Godävari": ("Godavari", 1), "Krishna": ("Krishna", 1), "Penner": ("Penna (Pennar)", 1), "Tungabhadra": ("Tungabhadra", 2)}
 AP_RIVER_POINTS = [("Vamsadhara", 2, ("Vamsadhara River", "Vamsadhara")), ("Nagavali", 2, ("Nagavali River", "Languliya")),
                    ("Sabari", 3, ("Sabari River",)), ("Sileru", 3, ("Sileru River",)), ("Gundlakamma", 3, ("Gundlakamma River",)),
@@ -444,11 +458,11 @@ AP_RIVER_POINTS = [("Vamsadhara", 2, ("Vamsadhara River", "Vamsadhara")), ("Naga
 
 def ap_political():
     its = []
-    g = gn(["Amaravati", "Amravati"], "P", codes=("PPL", "PPLA2", "PPLA"), near=(80.5, 16.5))
+    g = gn(["Amaravati", "Amravati"], "P", codes=("PPL", "PPLA2", "PPLA"), within="Andhra Pradesh")
     if g:
         its.append(item("Amaravati", "capital", ll=g[:2], desc="Capital of Andhra Pradesh", rank=1))
     for dist, hq, alt in AP_HQ:
-        g = gn([hq] + list(alt), "P", codes=("PPLA2", "PPLA3", "PPLA", "PPL"), near=(80.0, 16.0))
+        g = gn([hq] + list(alt), "P", codes=("PPLA2", "PPLA3", "PPLA", "PPL"), within=dist)
         if not g:
             missing.append(f"AP HQ: {hq}")
             continue
@@ -459,17 +473,17 @@ def ap_political():
 def ap_physical(rivers):
     its = []
     for name, kind, rank, names, terms in AP_PHYS:
-        its.append(place(name, kind, rank=rank, names=names, classes="TL", codes=("MTS", "HLLS", "MT", "VAL"), terms=terms, label=True, near=(79.5, 15.5),
+        its.append(place(name, kind, rank=rank, names=names, classes="TL", codes=("MTS", "HLLS", "MT", "VAL"), terms=terms, label=True, within="Andhra Pradesh",
                          desc={"range": "Hill range (Eastern Ghats)", "plain": "Valley"}[kind]))
     for name, rank, names, desc in AP_PEAKS:
-        its.append(place(name, "peak", desc=desc, rank=rank, names=names, classes="T", codes=("MT", "PK"), need_el=True, near=(80, 16)))
+        its.append(place(name, "peak", desc=desc, rank=rank, names=names, classes="T", codes=("MT", "PK"), need_el=True, within="Andhra Pradesh"))
     for name, rank, cl, codes, desc in AP_WATER:
-        its.append(place(name, "lake" if cl == "H" else "island", desc=desc, rank=rank, classes=cl, codes=codes, near=(81, 15)))
+        its.append(place(name, "lake" if cl == "H" else "island", desc=desc, rank=rank, classes=cl, codes=codes, within="Andhra Pradesh"))
     for nm, (app, rank) in RIVERS_AP.items():
         if nm in rivers:
             its.append(item(app, "river", lines=rivers[nm], desc="River", rank=rank, terms=[nm, app.split(" (")[0]]))
     for name, rank, names in AP_RIVER_POINTS:
-        its.append(place(name, "river", desc="River (mouth / course point)", rank=rank, names=names, classes="H", codes=("STM",), near=(81, 16)))
+        its.append(place(name, "river", desc="River (mouth / course point)", rank=rank, names=names, classes="H", codes=("STM",), within="Andhra Pradesh"))
     return keep(its)
 
 
@@ -542,6 +556,9 @@ def colours(areas):
 
 def main():
     M = J(f"{A}/map.json")
+    for k in ("states", "districts"):
+        for a_ in M[k]:
+            AREA[a_["n"]] = unary_union([Polygon(r).buffer(0) for r in a_["p"] if len(r) >= 3])
     atlas = {"src": "Relief: ETOPO1 (NOAA). Lakes, glaciers, rivers, seas, ranges and capitals: Natural Earth (public domain). "
                      "Passes, peaks, hills, lakes, islands, capitals and headquarters: GeoNames (CC BY 4.0) and Wikidata.",
              "relief": {}, "col": {}, "lab": {}}
@@ -565,12 +582,12 @@ def main():
         atlas["relief"][v]["rivers"] = [l for n, gs in rv.items() if rv_rank[n] <= rmax for l in lines_in(gs, bx, tl)]
     rivers_in = {n: lines_in(gs, BOX["IN"], 0.02) for n, gs in rv.items()}
     rivers_ap = {n: lines_in(gs, BOX["AP"], 0.008) for n, gs in rv.items()}
-    WORLD_RIVERS = {"Nile": "Nile", "Amazon": "Amazon", "Yangtze": "Yangtze", "Mississippi": "Mississippi", "Missouri": "Missouri",
+    WORLD_RIVERS = {"Nile": "Nile", "Amazonas": "Amazon", "Yangtze": "Yangtze", "Mississippi": "Mississippi", "Missouri": "Missouri",
                     "Yenisey": "Yenisei", "Ob": "Ob", "Lena": "Lena", "Congo": "Congo", "Niger": "Niger", "Volga": "Volga",
                     "Danube": "Danube", "Mekong": "Mekong", "Huang": "Huang He (Yellow River)", "Amur": "Amur", "Murray": "Murray",
                     "Paraná": "Parana", "Zambezi": "Zambezi", "Rhine": "Rhine", "Euphrates": "Euphrates", "Tigris": "Tigris",
                     "Indus": "Indus", "Ganges": "Ganga", "Brahmaputra": "Brahmaputra", "Mackenzie": "Mackenzie", "St. Lawrence": "St. Lawrence",
-                    "Orinoco": "Orinoco", "Irrawaddy": "Irrawaddy", "Ayeyarwady": "Irrawaddy", "Salween": "Salween", "Orange": "Orange", "Limpopo": "Limpopo",
+                    "Orinoco": "Orinoco", "Ayeyarwady": "Irrawaddy", "Salween": "Salween", "Orange": "Orange", "Limpopo": "Limpopo",
                     "Yukon": "Yukon", "Colorado": "Colorado", "Rio Grande": "Rio Grande", "Thames": "Thames", "Seine": "Seine", "Jordan": "Jordan"}
     rivers_w = collections.defaultdict(list)
     for n, app in WORLD_RIVERS.items():
