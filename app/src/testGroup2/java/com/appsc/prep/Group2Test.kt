@@ -2,6 +2,9 @@ package com.appsc.prep
 
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.unit.dp
@@ -575,6 +578,53 @@ class Group2Test {
         rule.onNodeWithText(shown, substring = true).performClick()
         rule.waitForIdle()
         rule.onRoot().captureRoboImage("screenshots/group2/$name.png")
+    }
+
+    /** A wrong tap: marked red with "Not true – find the right one", the answer hidden, Next off; then the right one. */
+    @Test fun wrongTapFindTheRightOne() {
+        val q = runBlocking { repo.mcq(4) }.rows.values.flatten().first { q ->
+            q.scored && q.answer in q.options.indices && q.options.size == 4 && q.stem.length < 120 && q.options.all { it.length in 3..40 } &&
+                q.options.map { it.lowercase() }.distinct().size == 4 && com.appsc.prep.data.MatchLayout.parse(q.stem, q.options) == null &&
+                q.options.none { o -> q.options.any { it != o && it.contains(o) } }
+        }
+        val store = ProgressStore(PrefsStorage(ctx))
+        val before = store.xp
+        shot("30_wrong_tap_pre", AppState(repo, store, AndroidPlatform(ctx))) {
+            androidx.compose.foundation.layout.Box { com.appsc.prep.ui.screens.QuizRound("wrong-tap", listOf(q), listOf(q), onNext = {}, onDone = {}); com.appsc.prep.ui.components.GameFeedback() }
+        }
+        val wrong = (q.answer + 1) % 4
+        rule.onNodeWithText(q.options[wrong]).performClick()
+        rule.waitForIdle()
+        rule.mainClock.advanceTimeBy(800)
+        rule.onNodeWithText("Not true – find the right one").assertExists()
+        rule.onNodeWithText("Next").assertIsNotEnabled()
+        assertEquals(false, store.answers[q.id])
+        rule.onRoot().captureRoboImage("screenshots/group2/30_wrong_tap.png")
+        // the same wrong option again does nothing; the right one closes the question, worth a little
+        rule.onNodeWithText(q.options[wrong]).performClick()
+        rule.onNodeWithText(q.options[q.answer]).performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("Next").assertIsEnabled()
+        assertEquals(false, store.answers[q.id])
+        assertEquals(1, store.comebacks)
+        assertEquals(before + com.appsc.prep.data.Game.FOUND_POINTS, store.xp)
+        rule.mainClock.advanceTimeBy(300)
+        rule.onRoot().captureRoboImage("screenshots/group2/31_wrong_tap_found.png")
+    }
+
+    /** The badges, and the next one with its progress bar. */
+    @Test fun badgesShot() {
+        assertTrue(com.appsc.prep.data.Game.BADGES.map { it.id }.distinct().size == com.appsc.prep.data.Game.BADGES.size)
+        val st = com.appsc.prep.data.Game.Stats(answered = 140, right = 120, pyqs = 30, bestCombo = 12, streak = 4, level = 3, pagesRead = 40, todayMcqs = 60, todayRight = 50, comebacks = 5)
+        val next = com.appsc.prep.data.Game.nextBadge(st, emptySet())
+        assertTrue(next != null)
+        val store = ProgressStore(PrefsStorage(ctx))
+        shot("32_badges", AppState(repo, store, AndroidPlatform(ctx))) {
+            androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(16.dp)) {
+                com.appsc.prep.ui.components.GameCard()
+                com.appsc.prep.ui.components.TrophyShelf(androidx.compose.ui.Modifier.padding(top = 12.dp))
+            }
+        }
     }
 
     /** Assertion (A) / Reason (R): the line's deciding words green (true) or red (false). */
