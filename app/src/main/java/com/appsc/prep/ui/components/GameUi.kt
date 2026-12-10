@@ -85,6 +85,22 @@ fun GameCard(modifier: Modifier = Modifier) {
                 (if (store.combo >= 2) "🔥 Combo ×${store.combo} · " else "") + "Best combo ×${store.bestCombo} · ${store.badges.size} of ${Game.BADGES.size} badges",
                 style = TextStyle(fontSize = 12.sp, color = Color(0xFFD5DAF7)), modifier = Modifier.padding(top = 8.dp),
             )
+            // the badge nearest to done, and how far there is to go
+            val next = Game.nextBadge(store.gameStats(), store.badges)
+            if (next != null) {
+                val (b, g) = next
+                Row(Modifier.padding(top = 10.dp).fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color(0x22FFFFFF)).padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(b.icon, style = TextStyle(fontSize = 20.sp))
+                    Spacer(Modifier.width(8.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("Next badge: ${b.title}", style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White))
+                        Text("${b.how} · %,d / %,d".format(g.first, g.second), style = TextStyle(fontSize = 11.sp, color = Color(0xFFD5DAF7)))
+                        Box(Modifier.padding(top = 4.dp).fillMaxWidth().height(5.dp).clip(RoundedCornerShape(3.dp)).background(Color(0x33FFFFFF))) {
+                            Box(Modifier.fillMaxWidth((g.first / g.second.toFloat()).coerceIn(0.03f, 1f)).height(5.dp).clip(RoundedCornerShape(3.dp)).background(Gold))
+                        }
+                    }
+                }
+            }
         }
     }
 }

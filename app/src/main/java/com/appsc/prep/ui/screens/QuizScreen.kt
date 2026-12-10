@@ -2,6 +2,8 @@
 
 package com.appsc.prep.ui.screens
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -364,6 +366,8 @@ internal fun QuizRound(
     var index by rememberSaveable(key) { mutableIntStateOf(0) }
     val picks = remember(key) { mutableStateListOf<Int>().apply { repeat(set.size) { add(-1) } } }
     val revealed = remember(key) { mutableStateListOf<String>() } // answers shown before picking (not scored)
+    // wrong options tapped per question: the question stays open until the right one is found
+    val tries = remember(key) { androidx.compose.runtime.mutableStateMapOf<Int, List<Int>>() }
     val listState = rememberLazyListState()
     LaunchedEffect(index) { listState.scrollToItem(0) }
 
@@ -392,8 +396,23 @@ internal fun QuizRound(
     val answered = picked >= 0
     val qMarks = store.mcqMarks[q.id].orEmpty()
 
+    val tried = tries[index].orEmpty()
     fun pick(i: Int) {
-        if (answered || q.kind == 'f' || i !in q.options.indices) return
+        if (answered || q.kind == 'f' || i !in q.options.indices || i in tried) return
+        // a wrong tap: marked, the answer not shown - find the right one. The first wrong tap is this MCQ's answer
+        // (it goes to "Answered wrong"); finding the right option after it earns a little, not a right answer.
+        if (q.kind != 'u' && q.scored && q.answer in q.options.indices && i != q.answer) {
+            if (tried.isEmpty()) store.recordAnswer(q.id, false)
+            tries[index] = tried + i
+            store.recordPick(q.id, i)
+            return
+        }
+        if (tried.isNotEmpty()) {
+            picks[index] = tried.first() // the result: wrong at the first try, the right option found
+            store.recordPick(q.id, i)
+            store.recordFound(q.id)
+            return
+        }
         picks[index] = i
         store.recordPick(q.id, i)
         // an answer seen first ("Show the answer") is practice: attempted, not scored
@@ -495,7 +514,8 @@ internal fun QuizRound(
                                 } else HintBox(q) { revealed += q.id }
                             }
                             else -> {
-                                q.options.forEachIndexed { i, opt -> OptionCard(i, optText(opt, match), picked, q.answer) { pick(i) } }
+                                if (!answered && tried.isNotEmpty()) TryAgain(tried, q.options.size)
+                                q.options.forEachIndexed { i, opt -> OptionCard(i, optText(opt, match), picked, q.answer, tried = i in tried) { pick(i) } }
                                 if (answered) {
                                     Spacer(Modifier.height(8.dp))
                                     Explanation(q, picked == q.answer, picked, onOpenNotes, onGoogleExplain, onPeek, listen = true)
@@ -540,12 +560,44 @@ internal fun QuizRound(
     }
 }
 
+/** After a wrong tap: not this one, find the right one (the answer is not shown). */
 @Composable
-private fun OptionCard(i: Int, text: String, picked: Int, answer: Int, onClick: () -> Unit) {
+private fun TryAgain(tried: List<Int>, options: Int) {
+    val left = options - tried.size
+    val scale = remember { androidx.compose.animation.core.Animatable(0.85f) }
+    LaunchedEffect(tried.size) {
+        scale.snapTo(0.85f)
+        scale.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = 500f))
+    }
+    Row(
+        Modifier.padding(bottom = 6.dp).graphicsLayer { scaleX = scale.value; scaleY = scale.value }
+            .clip(RoundedCornerShape(12.dp)).background(C.HighSoft).border(1.dp, C.High, RoundedCornerShape(12.dp))
+            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .semantics { contentDescription = "Not true. Find the right one" },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text("✗", style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold, color = C.High))
+        Spacer(Modifier.width(8.dp))
+        Column {
+            Text(
+                if (tried.size == 1) "Not true – find the right one" else "Not this one either – keep going",
+                style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold, color = C.High),
+            )
+            Text(
+                "Option ${tried.joinToString(", ") { "${it + 1}" }} ruled out · $left left. This MCQ counts as wrong; finding the answer still earns +${com.appsc.prep.data.Game.FOUND_POINTS} XP.",
+                style = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, color = C.Ink),
+            )
+        }
+    }
+}
+
+@Composable
+private fun OptionCard(i: Int, text: String, picked: Int, answer: Int, tried: Boolean = false, onClick: () -> Unit) {
     val answered = picked >= 0
     val isAnswer = i == answer
-    val isPicked = i == picked
+    val isPicked = i == picked || (tried && !answered)
     val (bg, border, ink) = when {
+        !answered && tried -> Triple(C.HighSoft, C.High, C.High)
         answered && answer < 0 && isPicked -> Triple(C.AccentSoft, C.Accent, C.Accent)
         answered && isAnswer -> Triple(C.GreenSoft, C.Green, C.Green)
         answered && isPicked -> Triple(C.HighSoft, C.High, C.High)
@@ -555,6 +607,10 @@ private fun OptionCard(i: Int, text: String, picked: Int, answer: Int, onClick: 
     val wasAnswered = remember { answered }
     val shake = remember { androidx.compose.animation.core.Animatable(0f) }
     val pulse = remember { androidx.compose.animation.core.Animatable(1f) }
+    // a wrong tap while the question is open: it shakes
+    LaunchedEffect(tried) {
+        if (tried && !answered) for (x in listOf(-10f, 9f, -7f, 5f, -3f, 0f)) shake.animateTo(x, androidx.compose.animation.core.tween(45))
+    }
     LaunchedEffect(answered) {
         if (!answered || wasAnswered) return@LaunchedEffect
         if (isPicked && !isAnswer && answer >= 0) {
@@ -572,19 +628,19 @@ private fun OptionCard(i: Int, text: String, picked: Int, answer: Int, onClick: 
             .clip(RoundedCornerShape(12.dp))
             .border(1.5.dp, border, RoundedCornerShape(12.dp))
             .background(bg)
-            .clickable(enabled = !answered, onClick = onClick)
+            .clickable(enabled = !answered && !tried, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            Modifier.size(28.dp).clip(CircleShape).background(if (answered && (isAnswer || isPicked)) border else C.Chip),
+            Modifier.size(28.dp).clip(CircleShape).background(if ((answered && (isAnswer || isPicked)) || (tried && !answered)) border else C.Chip),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 "${i + 1}",
                 style = TextStyle(
                     fontSize = 13.sp, fontWeight = FontWeight.Bold,
-                    color = if (answered && (isAnswer || isPicked)) Color.White else C.Muted,
+                    color = if ((answered && (isAnswer || isPicked)) || (tried && !answered)) Color.White else C.Muted,
                 ),
             )
         }
@@ -597,7 +653,7 @@ private fun OptionCard(i: Int, text: String, picked: Int, answer: Int, onClick: 
             modifier = Modifier.weight(1f),
         )
         if (answered && isAnswer) Icon(Icons.Filled.CheckCircle, null, tint = C.Green, modifier = Modifier.size(22.dp))
-        if (answered && isPicked && !isAnswer && answer >= 0) Icon(Icons.Filled.Cancel, null, tint = C.High, modifier = Modifier.size(22.dp))
+        if (isPicked && !isAnswer && answer >= 0 && (answered || tried)) Icon(Icons.Filled.Cancel, null, tint = C.High, modifier = Modifier.size(22.dp))
     }
 }
 

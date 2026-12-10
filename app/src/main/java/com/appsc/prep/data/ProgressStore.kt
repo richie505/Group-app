@@ -381,6 +381,9 @@ class ProgressStore(private val prefs: Storage) {
         private set
     var bestCombo by mutableStateOf(0)
         private set
+    /** MCQs where a wrong tap was followed by finding the right option ("Never Give Up" badges). */
+    var comebacks by mutableStateOf(0)
+        private set
     /** Ids of the badges unlocked. */
     var badges by mutableStateOf(emptySet<String>())
         private set
@@ -388,20 +391,24 @@ class ProgressStore(private val prefs: Storage) {
     var lastGain by mutableStateOf<Game.Gain?>(null)
         private set
 
-    fun gameStats() = Game.Stats(
-        answered = answers.size, right = answers.count { it.value }, pyqs = answers.keys.count { it.startsWith("y") },
-        bestCombo = bestCombo, streak = streak(), level = Game.levelOf(xp), pagesRead = done.size,
-    )
+    fun gameStats(hour: Int = -1): Game.Stats {
+        val today = ownLog[LocalDate.now().toString()] ?: DayLog()
+        return Game.Stats(
+            answered = answers.size, right = answers.count { it.value }, pyqs = answers.keys.count { it.startsWith("y") },
+            bestCombo = bestCombo, streak = streak(), level = Game.levelOf(xp), pagesRead = done.size,
+            todayMcqs = today.mcqs, todayRight = today.correct, comebacks = comebacks, hour = hour,
+        )
+    }
 
     private fun saveGame() {
-        prefs.putString(KEY_GAME, "$xp|$combo|$bestCombo")
+        prefs.putString(KEY_GAME, "$xp|$combo|$bestCombo|$comebacks")
         prefs.putStringSet(KEY_BADGES, badges)
     }
 
     private fun loadGame() {
         val saved = prefs.getString(KEY_GAME)?.split('|')?.mapNotNull { it.toIntOrNull() }
-        if (saved != null && saved.size == 3) {
-            xp = saved[0]; combo = saved[1]; bestCombo = saved[2]
+        if (saved != null && saved.size >= 3) {
+            xp = saved[0]; combo = saved[1]; bestCombo = saved[2]; comebacks = saved.getOrElse(3) { 0 }
             badges = prefs.getStringSet(KEY_BADGES).toSet()
         } else {
             // first run with the game: what was already done counts, and its badges come without fanfare
@@ -414,7 +421,7 @@ class ProgressStore(private val prefs: Storage) {
     init { loadGame() }
 
     private fun finishReward(correct: Boolean, pts: Int, levelBefore: Int) {
-        val st = gameStats()
+        val st = gameStats(hour = java.time.LocalTime.now().hour)
         val fresh = Game.BADGES.filter { it.id !in badges && it.earned(st) }
         if (fresh.isNotEmpty()) badges = badges + fresh.map { it.id }
         val level = Game.levelOf(xp)
@@ -441,6 +448,17 @@ class ProgressStore(private val prefs: Storage) {
         }
         markActive()
         finishReward(correct, pts, levelBefore)
+    }
+
+    /**
+     * The right option found after a wrong tap on this MCQ (the wrong tap was recorded as its answer): a few points
+     * for not giving up, the comeback count; the answer stays wrong and the combo stays broken.
+     */
+    fun recordFound(questionId: String) {
+        val levelBefore = Game.levelOf(xp)
+        comebacks++
+        xp += Game.FOUND_POINTS
+        finishReward(true, Game.FOUND_POINTS, levelBefore)
     }
 
     /** [viewed]: the answer was shown before picking (not an MCQ without a key, which can only be practised). */
