@@ -403,6 +403,7 @@ class Group2Test {
         mem.sets["answers"] = (1..99).map { "old$it:1" }.toSet()
         val store = ProgressStore(mem)
         store.lucky = { false }
+        store.hourNow = { 12 }
         assertEquals(990, store.xp); assertEquals(setOf("a10"), store.badges) // 10 or more answered before
         store.recordAnswer("q1", true)
         assertEquals(990 + 15, store.xp); assertEquals(1, store.combo)
@@ -427,6 +428,7 @@ class Group2Test {
         val G = com.appsc.prep.data.Game
         val store = ProgressStore(PrefsStorage(ctx))
         store.lucky = { false }
+        store.hourNow = { 12 }
         val qs = G.quests(store.today().date)
         assertEquals(3, qs.size); assertEquals(qs, G.quests(store.today().date))
         // enough of everything for any day's three
@@ -455,6 +457,7 @@ class Group2Test {
     @Test fun badgeUnlockShot() {
         val store = ProgressStore(PrefsStorage(ctx))
         store.lucky = { false }
+        store.hourNow = { 12 }
         for (i in 1..9) store.recordAnswer("u$i", true)
         rule.setContent { PrepTheme { CompositionLocalProvider(LocalApp provides AppState(repo, store, AndroidPlatform(ctx))) {
             androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) { GameFeedback() }
@@ -473,6 +476,7 @@ class Group2Test {
     @Test fun levelUpShot() {
         val store = ProgressStore(PrefsStorage(ctx))
         store.lucky = { false }
+        store.hourNow = { 12 }
         var i = 0
         while (store.xp < 250) store.recordAnswer("lv${i++}", true)
         rule.setContent { PrepTheme { CompositionLocalProvider(LocalApp provides AppState(repo, store, AndroidPlatform(ctx))) {
@@ -691,6 +695,7 @@ class Group2Test {
         assertTrue(next != null)
         val store = ProgressStore(PrefsStorage(ctx))
         store.lucky = { false }
+        store.hourNow = { 12 }
         // some unlocked, some locked
         for (i in 1..130) store.recordAnswer(if (i % 4 == 0) "y$i" else "b$i", i % 23 != 0)
         for (i in 1..12) store.setDone("1:2:$i", true)

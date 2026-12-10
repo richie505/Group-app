@@ -29,6 +29,8 @@ class AndroidPlatform(private val context: Context) : Platform {
 
     override val speech: ReadAloud get() = ReadAloud.init(context)
 
+    override val sounds: (com.appsc.prep.data.Sfx) -> Unit get() = SoundPlayer::play
+
     override val caUpdate: ((Boolean, (String) -> Unit) -> Unit) get() = { force, done -> CaUpdater.check(context, force, done) }
 
     private val visualFiles by lazy { VisualFiles(context) }

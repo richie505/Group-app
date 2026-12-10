@@ -98,7 +98,14 @@ class NavImpl(private val nav: NavHostController) : Nav {
 
 @Composable
 fun AppNavHost(nav: NavHostController, actions: Nav) {
-    NavHost(nav, startDestination = "today", modifier = Modifier.studyClock(
+    NavHost(
+        nav, startDestination = "today",
+        // pages slide in from the right and settle; going back slides them out the other way
+        enterTransition = { androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(220)) + androidx.compose.animation.slideInHorizontally(androidx.compose.animation.core.tween(260)) { it / 5 } },
+        exitTransition = { androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(160)) + androidx.compose.animation.slideOutHorizontally(androidx.compose.animation.core.tween(260)) { -it / 12 } },
+        popEnterTransition = { androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(220)) + androidx.compose.animation.slideInHorizontally(androidx.compose.animation.core.tween(260)) { -it / 12 } },
+        popExitTransition = { androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(160)) + androidx.compose.animation.slideOutHorizontally(androidx.compose.animation.core.tween(260)) { it / 5 } },
+        modifier = Modifier.studyClock(
         route = { nav.currentBackStackEntry?.destination?.route },
         what = {
             nav.currentBackStackEntry?.let { e ->

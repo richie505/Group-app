@@ -3,6 +3,7 @@
 package com.appsc.prep.ui.screens
 
 import androidx.compose.ui.semantics.contentDescription
+import com.appsc.prep.ui.components.pressable
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.ui.input.pointer.pointerInput
@@ -248,6 +249,7 @@ fun QuizScreen(src: QuizSource, mode: String, title: String, nav: Nav) {
                     }
                 }) { Icon(Icons.Filled.ContentCopy, "Copy this MCQ", tint = C.Accent) }
                 IconButton(onClick = { searching = true }) { Icon(Icons.Filled.Search, "Search Google for this MCQ", tint = C.Accent) }
+                com.appsc.prep.ui.components.SoundToggle()
             }
             if (canEdit.value) {
                 IconButton(onClick = { editOpen.value = true }) { Icon(Icons.Filled.Edit, "Correct this MCQ", tint = C.Accent) }
@@ -369,7 +371,20 @@ internal fun QuizRound(
     // wrong options tapped per question: the question stays open until the right one is found
     val tries = remember(key) { androidx.compose.runtime.mutableStateMapOf<Int, List<Int>>() }
     val listState = rememberLazyListState()
-    LaunchedEffect(index) { listState.scrollToItem(0) }
+    // a new question slides in from the side it comes from (and the page turn is heard)
+    val slide = remember(key) { androidx.compose.animation.core.Animatable(0f) }
+    var lastIndex by remember(key) { mutableIntStateOf(index) }
+    val turn = com.appsc.prep.ui.components.rememberSfx()
+    LaunchedEffect(index) {
+        listState.scrollToItem(0)
+        if (index != lastIndex) {
+            val dir = if (index > lastIndex) 1f else -1f
+            lastIndex = index
+            turn(com.appsc.prep.data.Sfx.FLIP)
+            slide.snapTo(dir)
+            slide.animateTo(0f, androidx.compose.animation.core.spring(dampingRatio = 0.85f, stiffness = 420f))
+        }
+    }
 
     val edits = store.edits
     if (index >= set.size) {
@@ -397,12 +412,14 @@ internal fun QuizRound(
     val qMarks = store.mcqMarks[q.id].orEmpty()
 
     val tried = tries[index].orEmpty()
+    val sfx = com.appsc.prep.ui.components.rememberSfx()
     fun pick(i: Int) {
         if (answered || q.kind == 'f' || i !in q.options.indices || i in tried) return
         // a wrong tap: marked, the answer not shown - find the right one. The first wrong tap is this MCQ's answer
         // (it goes to "Answered wrong"); finding the right option after it earns a little, not a right answer.
         if (q.kind != 'u' && q.scored && q.answer in q.options.indices && i != q.answer) {
             if (tried.isEmpty()) store.recordAnswer(q.id, false)
+            sfx(com.appsc.prep.data.Sfx.WRONG)
             tries[index] = tried + i
             store.recordPick(q.id, i)
             return
@@ -411,6 +428,7 @@ internal fun QuizRound(
             picks[index] = tried.first() // the result: wrong at the first try, the right option found
             store.recordPick(q.id, i)
             store.recordFound(q.id)
+            sfx(com.appsc.prep.data.Sfx.RIGHT)
             return
         }
         picks[index] = i
@@ -418,6 +436,7 @@ internal fun QuizRound(
         // an answer seen first ("Show the answer") is practice: attempted, not scored
         // like "From the notes": after "Stuck?" the pick counts as a normal answer (no "answer seen" mark), so it is done
         if (q.kind == 'u') store.markSeen(q.id, viewed = false) else store.recordAnswer(q.id, i == q.answer)
+        sfx(if (q.kind == 'u' || i == q.answer) com.appsc.prep.data.Sfx.RIGHT else com.appsc.prep.data.Sfx.WRONG)
     }
     app.platform.Shortcuts { k ->
         when {
@@ -449,7 +468,7 @@ internal fun QuizRound(
             val parts = listOf("s" to q.stem) + q.options.mapIndexed { i, o -> "o$i" to optText(o, com.appsc.prep.data.MatchLayout.parse(q.stem, q.options)) }
             store.setMcqMarks(q.id, com.appsc.prep.data.McqMarks.markSelection(parts, text, pen, store.mcqMarks[q.id].orEmpty()))
         }
-        DictionaryArea(onOpenNotes, Modifier.weight(1f), onMark = markSel) {
+        DictionaryArea(onOpenNotes, Modifier.weight(1f).graphicsLayer { translationX = slide.value * size.width * 0.35f; alpha = 1f - kotlin.math.abs(slide.value) * 0.6f }, onMark = markSel) {
             PageList(Modifier.fillMaxSize(), state = listState, max = 900.dp) {
                 item(key = "q-${q.id}") {
                   androidx.compose.runtime.CompositionLocalProvider(
@@ -620,15 +639,30 @@ private fun OptionCard(i: Int, text: String, picked: Int, answer: Int, tried: Bo
             pulse.animateTo(1f, androidx.compose.animation.core.tween(160))
         }
     }
+    // the options come in one after another
+    val enter = remember { androidx.compose.animation.core.Animatable(if (wasAnswered) 1f else 0f) }
+    LaunchedEffect(Unit) {
+        if (enter.value < 1f) {
+            kotlinx.coroutines.delay(40L * i)
+            enter.animateTo(1f, androidx.compose.animation.core.tween(260, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+        }
+    }
+    val bgShown by androidx.compose.animation.animateColorAsState(bg, androidx.compose.animation.core.tween(220), label = "optBg")
+    val borderShown by androidx.compose.animation.animateColorAsState(border, androidx.compose.animation.core.tween(220), label = "optBorder")
     Row(
         Modifier
             .padding(vertical = 5.dp)
             .fillMaxWidth()
-            .graphicsLayer { translationX = shake.value * density; scaleX = pulse.value; scaleY = pulse.value }
+            .graphicsLayer {
+                translationX = shake.value * density
+                translationY = (1f - enter.value) * 18 * density
+                alpha = enter.value
+                scaleX = pulse.value; scaleY = pulse.value
+            }
             .clip(RoundedCornerShape(12.dp))
-            .border(1.5.dp, border, RoundedCornerShape(12.dp))
-            .background(bg)
-            .clickable(enabled = !answered && !tried, onClick = onClick)
+            .border(1.5.dp, borderShown, RoundedCornerShape(12.dp))
+            .background(bgShown)
+            .pressable(enabled = !answered && !tried, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

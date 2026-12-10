@@ -1,5 +1,8 @@
 package com.appsc.prep.ui.components
 
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.ui.composed
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -156,6 +159,9 @@ interface Platform {
     /** Read-aloud engine, or null where there is none (the reader then hides the Listen button). */
     val speech: Speech? get() = null
 
+    /** Plays a sound effect ([com.appsc.prep.data.Sfx]); null where the app has no sound (the desktop app). */
+    val sounds: ((com.appsc.prep.data.Sfx) -> Unit)? get() = null
+
     /** Visual notes on this device (downloaded per topic), or null where there are none (their card is then hidden). */
     val visual: VisualStore? get() = null
 
@@ -284,8 +290,10 @@ fun PriorityTag(priority: String) {
 
 @Composable
 fun ProgressLine(fraction: Float, modifier: Modifier = Modifier, color: Color = C.Accent) {
+    // the bar glides to its new length
+    val shown by androidx.compose.animation.core.animateFloatAsState(fraction.coerceIn(0f, 1f), androidx.compose.animation.core.tween(450), label = "progress")
     LinearProgressIndicator(
-        progress = { fraction.coerceIn(0f, 1f) },
+        progress = { shown },
         modifier = modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
         color = if (fraction >= 1f) C.Green else color,
         trackColor = C.Chip,
@@ -677,4 +685,16 @@ private fun FilterPill(label: String, count: Int, on: Boolean, onClick: () -> Un
         Spacer(Modifier.width(6.dp))
         Text("$count", style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium, color = if (on) Color.White.copy(alpha = 0.85f) else C.Muted), maxLines = 1)
     }
+}
+
+
+/** A card that sinks a little while pressed and springs back: the app's tap feel. */
+fun Modifier.pressable(enabled: Boolean = true, onClick: () -> Unit): Modifier = composed {
+    val source = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val scale by androidx.compose.animation.core.animateFloatAsState(
+        if (pressed && enabled) 0.97f else 1f, androidx.compose.animation.core.spring(dampingRatio = 0.5f, stiffness = 900f), label = "press",
+    )
+    this.graphicsLayer { scaleX = scale; scaleY = scale }
+        .clickable(interactionSource = source, indication = androidx.compose.material3.ripple(), enabled = enabled, onClick = onClick)
 }

@@ -29,6 +29,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -77,7 +80,10 @@ fun GameCard(modifier: Modifier = Modifier) {
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(Game.rank(level), style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(Game.rank(level), style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White), modifier = Modifier.weight(1f))
+                SoundToggle(Modifier.size(32.dp), light = true)
+            }
             Text(
                 "%,d XP · %,d more to level %d".format(store.xp, to - store.xp, level + 1),
                 style = TextStyle(fontSize = 12.sp, color = Color(0xFFD5DAF7)), modifier = Modifier.padding(top = 2.dp),
@@ -163,10 +169,21 @@ fun BoxScope.GameFeedback() {
     var banner by remember { mutableStateOf<String?>(null) }
     var levelUp by remember { mutableStateOf(0) }
     var unlocked by remember { mutableStateOf(emptyList<Game.Badge>()) }
+    val sfx = rememberSfx()
     LaunchedEffect(gain?.seq) {
         val g = gain ?: return@LaunchedEffect
         if (g.seq <= since) return@LaunchedEffect
         runCatching { haptic.performHapticFeedback(if (g.correct) HapticFeedbackType.TextHandleMove else HapticFeedbackType.LongPress) }
+        // the bigger moments have their own sound, a little after the answer's own
+        val big = when {
+            g.levelUp > 0 -> com.appsc.prep.data.Sfx.LEVEL
+            g.badges.isNotEmpty() -> com.appsc.prep.data.Sfx.BADGE
+            g.chest > 0 || g.quests.isNotEmpty() -> com.appsc.prep.data.Sfx.QUEST
+            g.lucky -> com.appsc.prep.data.Sfx.LUCKY
+            g.combo > 0 && g.combo % 10 == 0 -> com.appsc.prep.data.Sfx.COMBO
+            else -> null
+        }
+        if (big != null) launch { kotlinx.coroutines.delay(260); sfx(big) }
         if (g.levelUp > 0) levelUp = g.levelUp
         if (g.badges.isNotEmpty()) unlocked = g.badges
         banner = when {
@@ -455,5 +472,34 @@ fun BoxScope.BadgeUnlock(b: Game.Badge, onDone: () -> Unit) {
         BadgeMedal(b, on = true, size = 128.dp, modifier = Modifier.padding(vertical = 10.dp), shine = shine.value)
         Text(b.title, style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White))
         Text(b.how, style = TextStyle(fontSize = 13.sp, color = Color(0xFFD5DAF7), textAlign = TextAlign.Center), modifier = Modifier.padding(top = 4.dp))
+    }
+}
+
+// ---- sounds ----
+
+/** A function that plays a sound effect, or nothing when the reader has muted sounds. */
+@Composable
+fun rememberSfx(): (com.appsc.prep.data.Sfx) -> Unit {
+    val app = LocalApp.current
+    return { s -> if (app.store.soundOn) app.platform.sounds?.invoke(s) }
+}
+
+/** The sound switch: a speaker, struck through when muted. [light] for a dark background. */
+@Composable
+fun SoundToggle(modifier: Modifier = Modifier, light: Boolean = false) {
+    val app = LocalApp.current
+    if (app.platform.sounds == null) return
+    val on = app.store.soundOn
+    val sfx = rememberSfx()
+    val tint = if (light) Color.White else C.Ink
+    androidx.compose.material3.IconButton(
+        onClick = { app.store.changeSound(!on); if (!on) app.platform.sounds?.invoke(com.appsc.prep.data.Sfx.TAP) },
+        modifier = modifier,
+    ) {
+        androidx.compose.material3.Icon(
+            if (on) androidx.compose.material.icons.Icons.AutoMirrored.Filled.VolumeUp else androidx.compose.material.icons.Icons.AutoMirrored.Filled.VolumeOff,
+            if (on) "Sounds on. Tap to mute" else "Sounds muted. Tap to turn on",
+            tint = if (on) tint else tint.copy(alpha = 0.55f),
+        )
     }
 }

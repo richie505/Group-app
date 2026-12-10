@@ -228,6 +228,15 @@ class ProgressStore(private val prefs: Storage) {
     var speechRate by mutableFloatStateOf(prefs.getFloat(KEY_RATE, 1f))
         private set
 
+    /** Sound effects on (the default) or muted. */
+    var soundOn by mutableStateOf(prefs.getString(KEY_SOUND) != "0")
+        private set
+
+    fun changeSound(on: Boolean) {
+        soundOn = on
+        prefs.putString(KEY_SOUND, if (on) "1" else "0")
+    }
+
     /** A section opens in its short revision notes (true, the default) or its full notes. */
     var shortNotes by mutableStateOf(prefs.getString(KEY_SHORT_NOTES) != "0")
         private set
@@ -395,6 +404,8 @@ class ProgressStore(private val prefs: Storage) {
     /** XP earned on each of the last days ("yyyy-mm-dd" -> XP), for the week's chart. */
     var xpDays by mutableStateOf(emptyMap<String, Int>())
         private set
+    /** The hour now (0-23), for the Early Bird / Night Owl badges; tests set it. */
+    var hourNow: () -> Int = { java.time.LocalTime.now().hour }
     /** Whether this right answer is a lucky one (points doubled); tests set it. */
     var lucky: () -> Boolean = { kotlin.random.Random.nextInt(Game.LUCKY_ONE_IN) == 0 }
 
@@ -480,7 +491,7 @@ class ProgressStore(private val prefs: Storage) {
     init { loadGame(); loadDay() }
 
     private fun finishReward(correct: Boolean, pts: Int, levelBefore: Int, lucky: Boolean = false, quests: Pair<List<Game.Quest>, Int> = emptyList<Game.Quest>() to 0) {
-        val st = gameStats(hour = java.time.LocalTime.now().hour)
+        val st = gameStats(hour = hourNow())
         val fresh = Game.BADGES.filter { it.id !in badges && it.earned(st) }
         if (fresh.isNotEmpty()) badges = badges + fresh.map { it.id }
         val level = Game.levelOf(xp)
@@ -923,6 +934,7 @@ class ProgressStore(private val prefs: Storage) {
         const val KEY_SHORT_NOTES = "short_notes"
         const val KEY_BADGES = "game_badges"
         const val KEY_GAMEDAY = "game_day"
+        const val KEY_SOUND = "sound_on"
         const val KEY_XPDAYS = "game_xp_days"
         const val KEY_IDS = "ids_version"
         const val KEY_ADDED = "added_notes"
