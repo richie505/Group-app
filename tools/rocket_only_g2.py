@@ -65,6 +65,23 @@ def main():
             stats["CA filed"] += 1
         rows[i]["q"] = len(qs)
     W(f"{R}/mcq6.json", m6)
+
+    # the study plan: Group 2's, each period topic read on the days of its head topic
+    periods = collections.defaultdict(list)
+    for i in range(len(rows)):
+        h = head(i)
+        if h is not None and h != i:
+            periods[h].append(i)
+    plan = J(f"{G}/plan.json")
+    for d in plan["days"]:
+        out = []
+        for r in d["rows"]:
+            out.append(r)
+            ref = r.get("ref")
+            if ref and ref[0] == 6:
+                out += [dict(r, ref=[6, i], topic=rows[i]["title"]) for i in periods.get(ref[1], [])]
+        d["rows"] = out
+    W(f"{R}/plan.json", plan)
     with open(f"{R}/book6.json", "w") as f:
         f.write(subprocess.check_output(["git", "show", f"{OLD}:{R}/book6.json"]).decode())
     W(f"{R}/index.json", rix)
