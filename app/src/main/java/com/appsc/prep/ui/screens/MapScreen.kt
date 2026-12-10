@@ -189,13 +189,7 @@ fun MapScreen(nav: Nav) {
                     itemIx = -1
                 }, onStop = { quiz = null; itemIx = -1 })
                 item != null -> ItemCard(layer, layerIx, itemIx, item, data, nav)
-                area != null -> {
-                    Text(area!!, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.Bold, color = C.Ink))
-                    Text(
-                        "Not part of this topic. Pick a pin" + (if (layer.kind == "regions") " or a concept" else "") + " to see what the notes say.",
-                        style = TextStyle(fontSize = 13.sp, color = C.Muted),
-                    )
-                }
+                area != null -> AreaCard(data, area!!, layer, nav)
                 else -> LayerCard(layer, layerIx, nav, onQuiz = if (MapQuiz.places(layer).size >= 4) ({ quiz = MapQuiz.next(layer, null); itemIx = -1 }) else null)
             }
         }
@@ -234,7 +228,7 @@ private fun LayerCard(layer: MapLayer, layerIx: Int, nav: Nav, onQuiz: (() -> Un
         diagram.takeIf { it > 0 }?.let { "$it diagram lines" }, counts['r']?.let { "$it concepts" },
     ).joinToString(" · ")
     Text(layer.title, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.Bold, color = C.Ink))
-    Text(listOf(what, "${layer.pyqCount} PYQs").filter { it.isNotBlank() }.joinToString(" · "), style = TextStyle(fontSize = 13.sp, color = C.Muted))
+    Text(listOf(what, "${layer.pyqCount} MCQs").filter { it.isNotBlank() }.joinToString(" · "), style = TextStyle(fontSize = 13.sp, color = C.Muted))
     if (layer.about.isNotBlank()) Text(layer.about, Modifier.padding(top = 6.dp), style = TextStyle(fontSize = 13.sp, color = C.Body))
     Text(
         if (layer.view == "D") "Tap a part of the diagram for what your notes say about it." else "Tap a pin, river or shaded area for what your notes say about it.",
@@ -242,7 +236,7 @@ private fun LayerCard(layer: MapLayer, layerIx: Int, nav: Nav, onQuiz: (() -> Un
     )
     Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Action("Read the topic") { nav.row(layer.book, layer.row) }
-        if (layer.pyqCount > 0) Action("Practise its PYQs (${layer.pyqCount})", filled = true) { nav.quiz("map", 0, MapData.quizIndex(layerIx, 999)) }
+        if (layer.pyqCount > 0) Action("Practise its MCQs (${layer.pyqCount})", filled = true) { nav.quiz("map", 0, MapData.quizIndex(layerIx, 999)) }
     }
     if (onQuiz != null) Row(Modifier.padding(top = 8.dp)) { Action("Find it on the map – quiz", filled = true, onClick = onQuiz) }
 }
@@ -274,11 +268,34 @@ private fun ItemCard(layer: MapLayer, layerIx: Int, itemIx: Int, item: MapItem, 
             Text(f.text, style = TextStyle(fontSize = 14.sp, color = C.Body, lineHeight = 19.sp))
         }
     }
+    if (item.pyqs.isNotEmpty()) Text(
+        "${item.pyqs.size} of your MCQs name it" + item.pyqs.count { it.startsWith("y") }.let { if (it > 0) " ($it past-paper)" else "" },
+        Modifier.padding(top = 6.dp), style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Medium, color = C.Body),
+    )
     if (item.facts.isEmpty() && item.pyqs.isEmpty() && item.symbol.isNotBlank()) Text("Your notes and PYQs do not name it yet: a map fact to know.", Modifier.padding(top = 6.dp), style = TextStyle(fontSize = 13.sp, color = C.Muted))
     else if (item.facts.isEmpty()) Text("Asked in PYQs; the notes have no line on it yet.", Modifier.padding(top = 6.dp), style = TextStyle(fontSize = 13.sp, color = C.Muted))
     Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         item.page?.let { (b, r, s) -> Action("Open notes") { nav.read(b, r, s) } }
-        if (item.pyqs.isNotEmpty()) Action("PYQs (${item.pyqs.size})", filled = true) { nav.quiz("map", 0, MapData.quizIndex(layerIx, itemIx)) }
+        if (item.pyqs.isNotEmpty()) Action("Practise its MCQs (${item.pyqs.size})", filled = true) { nav.quiz("map", 0, MapData.quizIndex(layerIx, itemIx)) }
+    }
+}
+
+/** A state, AP district or country tapped on the map: the MCQs that name it. */
+@Composable
+private fun AreaCard(data: MapData, name: String, layer: MapLayer, nav: Nav) {
+    val (kind, ix) = data.districts.indexOfFirst { it.name == name }.takeIf { it >= 0 && (layer.view == "AP" || layer.scope == "AP") }?.let { 'd' to it }
+        ?: data.states.indexOfFirst { it.name == name }.takeIf { it >= 0 }?.let { 's' to it }
+        ?: data.countries.indexOfFirst { it.name == name }.takeIf { it >= 0 }?.let { 'c' to it }
+        ?: data.districts.indexOfFirst { it.name == name }.let { 'd' to it }
+    val ids = data.atlas?.areaMcqs?.get(kind)?.get(name).orEmpty()
+    Text(name, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.Bold, color = C.Ink))
+    Text(when (kind) { 's' -> "State / union territory"; 'd' -> "District of Andhra Pradesh"; else -> "Country" }, style = TextStyle(fontSize = 12.sp, color = C.Muted))
+    Text(
+        if (ids.isEmpty()) "None of your MCQs names it." else "${ids.size}${if (ids.size >= 600) "+" else ""} of your MCQs name it" + ids.count { it.startsWith("y") }.let { if (it > 0) " ($it past-paper)" else "" },
+        Modifier.padding(top = 6.dp), style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium, color = C.Body),
+    )
+    if (ids.isNotEmpty() && ix >= 0) Row(Modifier.padding(top = 10.dp)) {
+        Action("Practise its MCQs (${ids.size})", filled = true) { nav.quiz("maparea", 0, com.appsc.prep.data.MapAreaQuiz.index(kind, ix)) }
     }
 }
 

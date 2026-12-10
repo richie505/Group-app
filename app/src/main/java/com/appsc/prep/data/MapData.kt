@@ -149,7 +149,11 @@ class MapFact(val text: String, val book: Int, val row: Int, val sec: Int)
  * The atlas: for each view ("IN", "AP", "W") the sea-depth and land-height bands, lakes, glaciers and rivers; for the
  * political map a colour number for each state ('s'), AP district ('d') and country ('c'), and where its name goes.
  */
-class Atlas(val views: Map<String, AtlasView>, val colors: Map<Char, Map<String, Int>>, val labels: Map<Char, Map<String, Pair<Float, Float>>>) {
+class Atlas(
+    val views: Map<String, AtlasView>, val colors: Map<Char, Map<String, Int>>, val labels: Map<Char, Map<String, Pair<Float, Float>>>,
+    /** The MCQs naming each state ('s'), AP district ('d') and country ('c'): tap one on any map to practise them. */
+    val areaMcqs: Map<Char, Map<String, List<String>>> = emptyMap(),
+) {
     companion object {
         fun parse(o: JsonObject): Atlas {
             fun rings(a: JsonElement?) = a?.jsonArray?.map { MapData.flat(it.jsonArray) }.orEmpty()
@@ -162,7 +166,8 @@ class Atlas(val views: Map<String, AtlasView>, val colors: Map<Char, Map<String,
             val labels = o["lab"]!!.jsonObject.entries.associate { (k, v) ->
                 k[0] to v.jsonObject.mapValues { val a = it.value.jsonArray; a[0].jsonPrimitive.float to a[1].jsonPrimitive.float }
             }
-            return Atlas(views, colors, labels)
+            val aq = o["aq"]?.jsonObject?.entries?.associate { (k, v) -> k[0] to v.jsonObject.mapValues { e -> e.value.jsonArray.map { it.jsonPrimitive.content } } }.orEmpty()
+            return Atlas(views, colors, labels, aq)
         }
     }
 }
@@ -171,3 +176,14 @@ class AtlasView(val sea: List<AtlasBand>, val land: List<AtlasBand>, val lakes: 
 
 /** Everything at least [e] metres high (or, for the sea, at least -[e] deep): its rings, holes included. */
 class AtlasBand(val e: Int, val rings: List<FloatArray>)
+
+/** A state ('s'), AP district ('d') or country ('c') as a quiz index for the "maparea" quiz: kind * 10000 + its place in the list. */
+object MapAreaQuiz {
+    private val kinds = listOf('s', 'd', 'c')
+    fun index(kind: Char, i: Int) = kinds.indexOf(kind) * 10000 + i
+    fun ids(data: MapData, index: Int): List<String> {
+        val kind = kinds.getOrNull(index / 10000) ?: return emptyList()
+        val area = when (kind) { 's' -> data.states; 'd' -> data.districts; else -> data.countries }.getOrNull(index % 10000) ?: return emptyList()
+        return data.atlas?.areaMcqs?.get(kind)?.get(area.name).orEmpty()
+    }
+}

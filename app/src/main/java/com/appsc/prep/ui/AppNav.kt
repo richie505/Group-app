@@ -164,8 +164,12 @@ fun AppNavHost(nav: NavHostController, actions: Nav) {
                 } ?: "Syllabus MCQs"
                 "paper" -> app.repo.syllabus?.papers?.getOrNull(src.index)?.name ?: "Official paper"
                 "map" -> app.repo.mapData?.layers?.getOrNull(src.index / 1000)?.let { l ->
-                    (l.items.getOrNull(src.index % 1000)?.name ?: l.title) + " · PYQs"
-                } ?: "Map PYQs"
+                    (l.items.getOrNull(src.index % 1000)?.name ?: l.title) + " · MCQs"
+                } ?: "Map MCQs"
+                "maparea" -> app.repo.mapData?.let { d ->
+                    val k = src.index / 10000; val i = src.index % 10000
+                    (when (k) { 0 -> d.states; 1 -> d.districts; else -> d.countries }.getOrNull(i)?.name ?: "Map") + " · MCQs"
+                } ?: "Map MCQs"
                 else -> "MCQ Practice"
             }
             val title = baseTitle + when (fSrc) { "app" -> " · app MCQs"; "pyq" -> " · PYQs"; else -> "" } + (fPat?.let { " · ${it.label}" } ?: "")

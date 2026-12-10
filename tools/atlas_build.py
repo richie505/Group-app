@@ -587,6 +587,196 @@ def new_districts(M):
         M["src"] += " AP's two new districts (Dec 2025): OpenStreetMap (ODbL)."
 
 
+# ---------------------------------------------------------------- MCQs reachable from the map
+ALLQ = []  # (id, raw stem + options) of every MCQ in the app, PYQs first
+for b_ in range(1, 7):
+    for r_, qs_ in J(f"{A}/mcq{b_}.json")["rows"].items():
+        for q_ in qs_:
+            ALLQ.append((q_["id"], q_.get("s", "") + " \n " + " \n ".join(q_.get("o", []))))
+ALLQ.sort(key=lambda t: not t[0].startswith("y"))
+
+
+_PHRASES = None
+
+
+def phrase_index():
+    """Every run of one to four words in the MCQs' questions and options -> the MCQs it is in (built once)."""
+    global _PHRASES
+    if _PHRASES is None:
+        _PHRASES = collections.defaultdict(set)
+        for n_, (i, t) in enumerate(ALLQ):
+            words = re.findall(r"[\w'.-]+", t)
+            for k in range(len(words)):
+                for w in range(1, 5):
+                    if k + w <= len(words):
+                        _PHRASES[" ".join(words[k:k + w]).strip(".")].add(n_)
+    return _PHRASES
+
+
+def name_variants(n):
+    """'Penna (Pennar)' -> Penna, Pennar; 'K2 (Godwin Austen)' -> K2, Godwin Austen; 'Mount Everest' also Everest."""
+    out = set()
+    for part in re.split(r"\s*[()/–]\s*|\s+-\s+", n):
+        part = part.strip(" ,.")
+        if len(part) >= 3 or part.isupper():
+            out.add(part)
+    for v in list(out):
+        for pre in ("Mount ", "Mt. ", "Lake ", "River "):
+            if v.startswith(pre) and len(v) > len(pre) + 3:
+                out.add(v[len(pre):])
+    return out
+
+
+def mcq_ids(names, cap=400):
+    """Every MCQ whose question or options name the place (as written, or in capitals / title case for a longer
+    name); a short name (5 letters or fewer) must match exactly, so 'Son' (the river) is not 'son'."""
+    P = phrase_index()
+    hits = set()
+    for n in names:
+        forms = {n} if len(n) <= 5 else {n, n.title(), n.upper()}
+        for f in forms:
+            hits |= P.get(f, set())
+    return [ALLQ[k][0] for k in sorted(hits)][:cap]
+
+
+# ---------------------------------------------------------------- places named in the MCQs
+MCQ_KINDS = [  # layer id, title, GeoNames feature codes, symbol
+    ("mcq_cities", "Cities and towns", {"P": ("PPLC", "PPLA", "PPLA2", "PPLA3", "PPL")}, "city"),
+    ("mcq_history", "Historical sites, forts, caves and temples", {"S": ("HSTS", "RUIN", "ANS", "TMPL", "FT", "CSTL", "MNMT", "PAL", "CAVE", "SHRN", "MSQE", "CH"), "T": ("CAVE",)}, "site"),
+    ("mcq_parks", "National parks, sanctuaries and reserves", {"L": ("PRK", "RESN", "RESW", "RESF", "RES")}, "park"),
+    ("mcq_water", "Dams, reservoirs, lakes and waterfalls", {"H": ("RSV", "LK", "LKN", "LGN", "LKI", "WTRF", "CNL", "BAY", "GULF"), "S": ("DAM",)}, "lake"),
+    ("mcq_coast", "Ports, islands and capes", {"S": ("PRT", "HBR"), "L": ("PRT",), "T": ("ISL", "ISLS", "CAPE", "PEN")}, "island"),
+    ("mcq_relief", "Hills, peaks, passes and plateaus", {"T": ("MT", "MTS", "PK", "HLL", "HLLS", "PASS", "PLAT", "VAL", "GAP")}, "peak"),
+    ("mcq_rivers", "Rivers", {"H": ("STM",)}, "river"),
+]
+COMMON = set("""india indian state states north south east west central great little lower upper new old river lake hill hills
+temple fort port island city town nagar pur palli puram bad abad district taluk mandal village delhi east coast west coast
+nanda rama sita krishna ganga lakshmi shiva vishnu buddha jain gandhi nehru raja rani maha sri shri durga kali surya chandra
+bharat hindustan andhra pradesh telangana deccan canal samudram subcontinent valley mandi sagar""".split())
+# the words that show an MCQ means the place, by layer
+CONTEXT = {
+    "mcq_cities": r"\b(city|cities|town|district|capital|located|situated|headquarter|municipal|metropolitan|port city|held at|founded)\b",
+    "mcq_history": r"\b(fort|temple|cave|stupa|site|excavat|monument|mosque|palace|inscription|built|archaeolog|ruins|shrine|minar|tomb)\w*",
+    "mcq_parks": r"\b(park|sanctuary|reserve|tiger|wildlife|biosphere|forest|ramsar)\w*",
+    "mcq_water": r"\b(dam|reservoir|lake|canal|project|waterfall|falls|barrage|gulf|bay|irrigation)\w*",
+    "mcq_coast": r"\b(port|island|cape|harbou?r|coast|archipelago)\w*",
+    "mcq_relief": r"\b(hill|peak|mount|pass|plateau|range|valley|ghat|summit|highest)\w*",
+    "mcq_rivers": r"\b(river|tributar|basin|flows|originat|confluence|delta)\w*",
+}
+TYPE_IN_NAME = re.compile(r"\b(Fort|Temple|Caves?|Stupa|Mosque|Palace|Minar|Masjid|Park|Sanctuary|Reserve|Dam|Reservoir|Lake|Canal|Falls|Barrage|Gulf|Bay|Port|Island|Islands|Cape|Hills?|Peak|Pass|Plateau|River)\b")
+QTEXT = None
+
+
+def add_mcq_places(M):
+    """Layers of the places the MCQs name that no other map shows: GeoNames India entries of those kinds, named
+    (with their capitals) in at least two MCQs; a name GeoNames gives to several places of the kind is left out
+    unless one of them is a big town or a district / state seat."""
+    on_map = {fold(v) for l in M["layers"] if not l["id"].startswith("mcq_") for it in l["i"] for v in name_variants(it["n"])}
+    by_name = collections.defaultdict(list)
+    for key, rows in GN.items():
+        for r in rows:
+            by_name[r[1]].append(r)
+    cand = {}
+    for name, rows in by_name.items():
+        bare = re.sub(r"\s+(River|Lake|Fort|Island|Islands|Port|Hills?|Range|Valley|Dam|Reservoir|Canal)$", "", name)
+        if (len(name) < 5 or not name[0].isupper() or fold(name) in on_map or fold(bare) in on_map or fold(name) in COMMON
+                or not re.fullmatch(r"[A-Z][A-Za-z .'-]+", name) or re.match(r"(Right|Left|Bank|High Level|Low Level|Main|Branch|Link)\b", name)
+                or name in ("Ganges", "Indus Valley", "Indian Subcontinent")):
+            continue
+        for lid, title, codes, sym in MCQ_KINDS:
+            rs = [r for r in rows if r[7] in codes.get(r[6], ())]
+            if not rs:
+                continue
+            if lid == "mcq_cities":
+                rs = [r for r in rs if r[7] != "PPL" or int(r[14] or 0) >= 50000]
+                if not rs:
+                    continue
+            big = [r for r in rs if r[7] in ("PPLC", "PPLA", "PPLA2") or int(r[14] or 0) >= 100000]
+            if len(rs) > 1 and len(big) != 1 and len({(round(float(r[4])), round(float(r[5]))) for r in rs}) > 1:
+                continue  # several places of that name far apart: not sure which one the MCQs mean
+            pick = (big or rs)[0]
+            cand.setdefault(name, (lid, sym, pick))
+            break
+    layers = {lid: [] for lid, *_ in MCQ_KINDS}
+    for name, (lid, sym, r) in cand.items():
+        ids = mcq_ids({name}, cap=2000)
+        if len(ids) < 2:
+            continue
+        # the MCQs must use it as a place of its kind: most of them say so (or its name does: "Red Fort")
+        global QTEXT
+        if QTEXT is None:
+            QTEXT = dict(ALLQ)
+        ctx = re.compile(CONTEXT[lid], re.I)
+        sure = [i for i in ids if ctx.search(QTEXT[i])]
+        if not TYPE_IN_NAME.search(name):
+            if len(sure) < 2 or len(sure) * 2 < len(ids):
+                continue
+            ids = sure
+        ids = ids[:300]
+        # a common English word in lower case is no place: skip names used mostly in lower case
+        if len(phrase_index().get(name.lower(), ())) > 3 * len(ids):
+            continue
+        facts, page, _ = notes_for([name])
+        ll = (float(r[5]), float(r[4]))
+        kind = {"PRK": "park", "RESN": "park", "RESW": "park", "RESF": "park", "RES": "park", "DAM": "lake", "RSV": "lake", "WTRF": "lake",
+                "PASS": "pass", "MT": "peak", "PK": "peak", "MTS": "range", "HLLS": "range", "PLAT": "plateau", "STM": "river",
+                "ISL": "island", "ISLS": "island", "CAPE": "island", "PRT": "port", "HBR": "port"}.get(r[7], sym)
+        it = {"t": "p", "n": name, "y": kind, "rk": 1 if len(ids) >= 15 else 2 if len(ids) >= 6 else 3, "ll": rnd(*ll), "f": facts, "q": ids,
+              "d": f"Named in {len(ids)} of your MCQs"}
+        if page:
+            it["l"] = page
+        layers[lid].append(it)
+    out = []
+    for lid, title, _, _ in MCQ_KINDS:
+        its = sorted(layers[lid], key=lambda i: -len(i["q"]))
+        if not its:
+            continue
+        ap = [i for i in its if AREA.get("Andhra Pradesh") is not None and AREA["Andhra Pradesh"].buffer(0.05).contains(Point(*i["ll"]))]
+        out.append({"id": lid, "g": "Atlas: places in your MCQs", "t": f"India – {title.lower()}", "b": 4, "r": 0, "k": "places", "sc": "IN", "v": "IN", "o": "political",
+                    "a": f"Places your MCQs name that the other maps do not show: {len(its)} {title.lower()}. Tap one to practise its MCQs.", "i": its})
+        if len(ap) >= 3:
+            out.append({"id": lid + "_ap", "g": "Atlas: places in your MCQs", "t": f"AP – {title.lower()}", "b": 4, "r": 0, "k": "places", "sc": "AP", "v": "AP", "o": "political",
+                        "a": f"Andhra Pradesh's {title.lower()} named in your MCQs ({len(ap)}).", "i": ap})
+    keep_ = [l for l in M["layers"] if not l["id"].startswith("mcq_")]
+    first = [l for l in keep_ if l["id"].startswith("atlas_")]
+    M["layers"] = first + out + [l for l in keep_ if not l["id"].startswith("atlas_")]
+    print("MCQ places:", {l["id"]: len(l["i"]) for l in out})
+
+
+AREA_ALIASES = {"Odisha": ("Orissa",), "Uttarakhand": ("Uttaranchal",), "Puducherry": ("Pondicherry",), "Tamil Nadu": ("Madras State",),
+                "Jammu and Kashmir": ("Jammu & Kashmir", "J&K"), "YSR": ("Kadapa", "Cuddapah", "YSR Kadapa"), "Anantapuramu": ("Anantapur",),
+                "Sri Potti Sriramulu Nellore": ("Nellore",), "NTR": ("NTR district",), "Konaseema": ("Konaseema", "Ambedkar Konaseema"),
+                "Alluri Sitharama Raju": ("ASR district", "Alluri Sitarama Raju"), "Dadra and Nagar Haveli and Daman and Diu": ("Dadra and Nagar Haveli", "Daman and Diu"),
+                "United States of America": ("USA", "United States", "U.S."), "United Kingdom": ("UK", "Britain", "England"), "Myanmar": ("Burma",),
+                "Sri Lanka": ("Ceylon",), "Democratic Republic of the Congo": ("DR Congo", "Congo"), "Russia": ("Russian Federation", "USSR", "Soviet Union")}
+
+
+def area_mcqs(M):
+    """{'s': {state: [MCQ ids]}, 'd': {AP district: ...}, 'c': {country: ...}}: the MCQs naming each area."""
+    out = {}
+    for k, key in (("states", "s"), ("districts", "d"), ("countries", "c")):
+        out[key] = {}
+        for a_ in M[k]:
+            n = a_["n"]
+            names = {n} | set(AREA_ALIASES.get(n, ()))
+            if key == "d" and n in ("Krishna", "Guntur", "Kurnool", "Chittoor", "Tirupati", "Eluru", "Kakinada", "Anakapalli", "Nandyal", "Bapatla", "Prakasam", "Palnadu", "Srikakulam", "Vizianagaram", "Visakhapatnam", "Polavaram", "Markapuram"):
+                names = {n + " district", n + " District"} | ({n} if n not in ("Krishna", "Polavaram") else set())
+            ids = mcq_ids(names, cap=600)
+            if ids:
+                out[key][n] = ids
+    return out
+
+
+def link_mcqs(M):
+    """Each place on every map (not the concept diagrams) gets every MCQ naming it, past papers first."""
+    for l in M["layers"]:
+        if l.get("v") == "D":
+            continue
+        for it in l["i"]:
+            found = mcq_ids(name_variants(it["n"]))
+            it["q"] = list(dict.fromkeys(it.get("q", []) + found))[:400]
+
+
 def main():
     M = J(f"{A}/map.json")
     new_districts(M)
@@ -634,6 +824,7 @@ def main():
         col, lab = colours(M[k])
         atlas["col"][k[0]] = col
         atlas["lab"][k[0]] = lab
+    atlas["aq"] = area_mcqs(M)
     json.dump(atlas, open(f"{A}/atlas.json", "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
 
     # the six atlas layers, first in the map
@@ -659,10 +850,24 @@ def main():
     M["layers"] = new + [l for l in M["layers"] if not l["id"].startswith("atlas_")]
     if "ETOPO1" not in M["src"]:
         M["src"] += " Atlas: relief ETOPO1 (NOAA), Natural Earth, GeoNames."
+    add_mcq_places(M)
+    link_mcqs(M)
     json.dump(M, open(f"{A}/map.json", "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
     for l in new:
         print(f"{l['id']}: {len(l['i'])} items, {sum(1 for it in l['i'] if it['f'])} with notes lines, {len({q for it in l['i'] for q in it['q']})} PYQs")
     print("not found:", "; ".join(missing) or "none")
 
 
-main()
+if len(sys.argv) > 3 and sys.argv[3] == "link":
+    # only re-link the map's places to the MCQs (after the MCQs change): python3 tools/atlas_build.py <geo> <assets> link
+    _M = J(f"{A}/map.json")
+    for a_ in _M["states"] + _M["districts"]:
+        AREA[a_["n"]] = unary_union([Polygon(r).buffer(0) for r in a_["p"] if len(r) >= 3])
+    add_mcq_places(_M)
+    link_mcqs(_M)
+    _At = J(f"{A}/atlas.json")
+    _At["aq"] = area_mcqs(_M)
+    json.dump(_At, open(f"{A}/atlas.json", "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
+    json.dump(_M, open(f"{A}/map.json", "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
+else:
+    main()

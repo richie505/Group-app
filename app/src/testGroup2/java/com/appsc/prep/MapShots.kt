@@ -123,6 +123,25 @@ class MapShots {
         rule.onNodeWithText("Physical").performClick()
     }
 
+    /** The MCQs are reachable from the map: places, states, AP districts and countries each lead to the MCQs naming them. */
+    @Test fun mcqsReachable() {
+        val m = repo.mapData!!
+        val a = m.atlas!!
+        val fromPlaces = m.layers.filter { it.view != "D" }.flatMap { l -> l.items.flatMap { it.pyqs } }.toSet()
+        val fromAreas = a.areaMcqs.values.flatMap { it.values.flatten() }.toSet()
+        val all = fromPlaces + fromAreas
+        assertTrue("reachable ${all.size}", all.size >= 25_000)
+        assertTrue("app MCQs too", all.count { !it.startsWith("y") } >= 10_000)
+        assertTrue("Kerala", (a.areaMcqs['s']!!["Kerala"]?.size ?: 0) >= 100)
+        assertTrue("Prakasam", (a.areaMcqs['d']!!["Prakasam"]?.size ?: 0) >= 20)
+        assertTrue(m.layers.any { it.id == "mcq_history" && it.items.any { i -> i.name == "Red Fort" } })
+        // a state's quiz index points back at its MCQs
+        val ix = m.states.indexOfFirst { it.name == "Kerala" }
+        assertEquals(a.areaMcqs['s']!!["Kerala"], com.appsc.prep.data.MapAreaQuiz.ids(m, com.appsc.prep.data.MapAreaQuiz.index('s', ix)))
+    }
+
+    @Test fun mcqPlacesLayer() = shot("28_mcq_places_history") { atlas("Atlas · places in your MCQs", "India – historical sites, forts, caves and temples") }
+
     /** Tapping a capital: its card says what it is. */
     @Test fun atlasCapitalCard() = shot("27_atlas_capital_card") {
         atlas("Atlas · India")
