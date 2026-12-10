@@ -2,6 +2,8 @@ package com.appsc.prep
 
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.test.printToString
+import androidx.compose.foundation.layout.fillMaxSize
 import com.appsc.prep.ui.components.GameFeedback
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.test.assertIsEnabled
@@ -400,6 +402,7 @@ class Group2Test {
         // 99 MCQs answered right before the game existed: 990 XP, no badge yet
         mem.sets["answers"] = (1..99).map { "old$it:1" }.toSet()
         val store = ProgressStore(mem)
+        store.lucky = { false }
         assertEquals(990, store.xp); assertEquals(setOf("a10"), store.badges) // 10 or more answered before
         store.recordAnswer("q1", true)
         assertEquals(990 + 15, store.xp); assertEquals(1, store.combo)
@@ -417,6 +420,55 @@ class Group2Test {
         // kept across a restart
         val again = ProgressStore(mem)
         assertEquals(store.xp, again.xp); assertEquals(10, again.bestCombo); assertEquals(store.badges, again.badges)
+    }
+
+    /** Daily quests: three for the day, each claimed once with its XP; all three open the chest. Lucky answers double. */
+    @Test fun dailyQuestsAndChest() {
+        val G = com.appsc.prep.data.Game
+        val store = ProgressStore(PrefsStorage(ctx))
+        store.lucky = { false }
+        val qs = G.quests(store.today().date)
+        assertEquals(3, qs.size); assertEquals(qs, G.quests(store.today().date))
+        // enough of everything for any day's three
+        for (i in 1..80) store.recordAnswer("q$i", true)
+        for (i in 1..15) store.recordAnswer("y$i", true)
+        for (i in 1..5) store.setDone("1:1:$i", true)
+        for (i in 1..2) { store.recordAnswer("w$i", false); store.recordFound("w$i") }
+        val day = store.today()
+        assertTrue(qs.all { it.id in day.claimed }); assertTrue(day.chest)
+        assertTrue((store.xpDays[day.date] ?: 0) > G.CHEST_XP + qs.sumOf { it.xp })
+        // a lucky right answer counts double
+        store.lucky = { true }
+        val before = store.xp
+        store.recordAnswer("lucky1", true)
+        assertTrue(store.lastGain!!.lucky); assertEquals(store.lastGain!!.points, store.xp - before)
+        assertEquals(0, store.lastGain!!.points % 2)
+        shot("33_quests", AppState(repo, store, AndroidPlatform(ctx))) {
+            androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.padding(16.dp)) {
+                com.appsc.prep.ui.components.GameCard()
+                com.appsc.prep.ui.components.QuestsCard(androidx.compose.ui.Modifier.padding(top = 10.dp))
+            }
+        }
+    }
+
+    /** A new level: the whole screen celebrates. */
+    @Test fun levelUpShot() {
+        val store = ProgressStore(PrefsStorage(ctx))
+        store.lucky = { false }
+        var i = 0
+        while (store.xp < 250) store.recordAnswer("lv${i++}", true)
+        rule.setContent { PrepTheme { CompositionLocalProvider(LocalApp provides AppState(repo, store, AndroidPlatform(ctx))) {
+            androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) { GameFeedback() }
+        } } }
+        rule.waitForIdle()
+        while (com.appsc.prep.data.Game.levelOf(store.xp) < 2) store.recordAnswer("lv${i++}", true)
+        assertEquals(2, store.lastGain!!.levelUp)
+        // the overlay goes by itself after 3 s: hold the clock to look at it
+        rule.mainClock.autoAdvance = false
+        androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications()
+        rule.mainClock.advanceTimeBy(900)
+        rule.onNodeWithText("LEVEL UP!").assertExists()
+        rule.onRoot().captureRoboImage("screenshots/group2/34_level_up.png")
     }
 
     @Test fun gameShots() {
