@@ -352,7 +352,12 @@ class ProgressStore(private val prefs: Storage) {
         if (value == (id in done)) return
         done = if (value) done + id else done - id
         prefs.putStringSet(KEY_DONE, done)
-        if (value) markActive()
+        if (value) {
+            markActive()
+            val levelBefore = Game.levelOf(xp)
+            val q = dayChange { it.copy(pages = it.pages + 1) }
+            if (q.first.isNotEmpty()) finishReward(true, 0, levelBefore, quests = q) else saveGame()
+        }
     }
 
     fun toggleDone(id: String) = setDone(id, id !in done)
@@ -384,6 +389,59 @@ class ProgressStore(private val prefs: Storage) {
     /** MCQs where a wrong tap was followed by finding the right option ("Never Give Up" badges). */
     var comebacks by mutableStateOf(0)
         private set
+    /** Today's counts for the daily quests ([Game.quests]), and what has been claimed. */
+    var gameDay by mutableStateOf(Game.Day(LocalDate.now().toString()))
+        private set
+    /** XP earned on each of the last days ("yyyy-mm-dd" -> XP), for the week's chart. */
+    var xpDays by mutableStateOf(emptyMap<String, Int>())
+        private set
+    /** Whether this right answer is a lucky one (points doubled); tests set it. */
+    var lucky: () -> Boolean = { kotlin.random.Random.nextInt(Game.LUCKY_ONE_IN) == 0 }
+
+    /** Today's quest counts (a new day starts from nothing). */
+    fun today(): Game.Day = LocalDate.now().toString().let { t -> if (gameDay.date == t) gameDay else Game.Day(t) }
+
+    private fun saveDay() {
+        val d = gameDay
+        prefs.putString(KEY_GAMEDAY, listOf(d.date, d.mcqs, d.right, d.pyqs, d.pages, d.bestCombo, d.comebacks, d.claimed.joinToString(","), if (d.chest) 1 else 0).joinToString("|"))
+        prefs.putStringSet(KEY_XPDAYS, xpDays.map { (k, v) -> "$k:$v" }.toSet())
+    }
+
+    private fun loadDay() {
+        prefs.getString(KEY_GAMEDAY)?.split('|')?.takeIf { it.size >= 9 }?.let { p ->
+            val n = { i: Int -> p[i].toIntOrNull() ?: 0 }
+            gameDay = Game.Day(p[0], n(1), n(2), n(3), n(4), n(5), n(6), p[7].split(',').filter { it.isNotBlank() }.toSet(), p[8] == "1")
+        }
+        xpDays = prefs.getStringSet(KEY_XPDAYS).mapNotNull { l -> l.split(':').takeIf { it.size == 2 }?.let { it[0] to (it[1].toIntOrNull() ?: 0) } }.toMap()
+    }
+
+    /** Points into the total and into today's column of the week. */
+    private fun addXp(n: Int) {
+        if (n <= 0) return
+        xp += n
+        val t = LocalDate.now()
+        val key = t.toString()
+        val cut = t.minusDays(30).toString()
+        xpDays = (xpDays + (key to (xpDays[key] ?: 0) + n)).filterKeys { it >= cut }
+    }
+
+    /** Changes today's counts, then claims the quests that are now done (and the chest after all three). */
+    private fun dayChange(change: (Game.Day) -> Game.Day): Pair<List<Game.Quest>, Int> {
+        var d = change(today())
+        val done = Game.quests(d.date).filter { it.id !in d.claimed && it.of(d) >= it.target }
+        done.forEach { addXp(it.xp) }
+        d = d.copy(claimed = d.claimed + done.map { it.id })
+        var chest = 0
+        if (!d.chest && Game.quests(d.date).all { it.id in d.claimed }) {
+            chest = Game.CHEST_XP
+            addXp(chest)
+            d = d.copy(chest = true)
+        }
+        gameDay = d
+        saveDay()
+        return done to chest
+    }
+
     /** Ids of the badges unlocked. */
     var badges by mutableStateOf(emptySet<String>())
         private set
@@ -419,14 +477,14 @@ class ProgressStore(private val prefs: Storage) {
         }
     }
 
-    init { loadGame() }
+    init { loadGame(); loadDay() }
 
-    private fun finishReward(correct: Boolean, pts: Int, levelBefore: Int) {
+    private fun finishReward(correct: Boolean, pts: Int, levelBefore: Int, lucky: Boolean = false, quests: Pair<List<Game.Quest>, Int> = emptyList<Game.Quest>() to 0) {
         val st = gameStats(hour = java.time.LocalTime.now().hour)
         val fresh = Game.BADGES.filter { it.id !in badges && it.earned(st) }
         if (fresh.isNotEmpty()) badges = badges + fresh.map { it.id }
         val level = Game.levelOf(xp)
-        lastGain = Game.Gain((lastGain?.seq ?: 0) + 1, correct, pts, combo, if (level > levelBefore) level else 0, fresh)
+        lastGain = Game.Gain((lastGain?.seq ?: 0) + 1, correct, pts, combo, if (level > levelBefore) level else 0, fresh, lucky, quests.first, quests.second)
         saveGame()
     }
 
@@ -436,8 +494,10 @@ class ProgressStore(private val prefs: Storage) {
         val levelBefore = Game.levelOf(xp)
         combo = if (correct) combo + 1 else 0
         if (combo > bestCombo) bestCombo = combo
-        val pts = Game.points(correct, firstTry, solvedBefore, combo)
-        xp += pts
+        val base = Game.points(correct, firstTry, solvedBefore, combo)
+        val luck = correct && firstTry && !solvedBefore && lucky()
+        val pts = if (luck) base * 2 else base
+        addXp(pts)
         logToday { it.copy(mcqs = it.mcqs + 1, correct = it.correct + if (correct) 1 else 0) }
         practising?.let { spendToday(it, Spent(mcqs = 1)) }
         answers = answers + (questionId to correct)
@@ -448,7 +508,11 @@ class ProgressStore(private val prefs: Storage) {
             prefs.putStringSet(KEY_MISSED, missed)
         }
         markActive()
-        finishReward(correct, pts, levelBefore)
+        val q = dayChange { d ->
+            d.copy(mcqs = d.mcqs + 1, right = d.right + if (correct) 1 else 0, pyqs = d.pyqs + if (questionId.startsWith("y")) 1 else 0,
+                bestCombo = maxOf(d.bestCombo, combo))
+        }
+        finishReward(correct, pts, levelBefore, luck, q)
     }
 
     /**
@@ -458,8 +522,9 @@ class ProgressStore(private val prefs: Storage) {
     fun recordFound(questionId: String) {
         val levelBefore = Game.levelOf(xp)
         comebacks++
-        xp += Game.FOUND_POINTS
-        finishReward(true, Game.FOUND_POINTS, levelBefore)
+        addXp(Game.FOUND_POINTS)
+        val q = dayChange { it.copy(comebacks = it.comebacks + 1) }
+        finishReward(true, Game.FOUND_POINTS, levelBefore, quests = q)
     }
 
     /** [viewed]: the answer was shown before picking (not an MCQ without a key, which can only be practised). */
@@ -857,6 +922,8 @@ class ProgressStore(private val prefs: Storage) {
         const val KEY_LISTEN_EXPLAIN = "listen_explain"
         const val KEY_SHORT_NOTES = "short_notes"
         const val KEY_BADGES = "game_badges"
+        const val KEY_GAMEDAY = "game_day"
+        const val KEY_XPDAYS = "game_xp_days"
         const val KEY_IDS = "ids_version"
         const val KEY_ADDED = "added_notes"
         const val KEY_EDITS = "mcq_edits"

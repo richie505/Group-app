@@ -409,7 +409,12 @@ fun ProgressScreen(nav: Nav) {
                     }
                 }
             }
-            if (!app.repo.reader) item(key = "game") { com.appsc.prep.ui.components.GameCard(Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp)) }
+            if (!app.repo.reader) item(key = "game") {
+                androidx.compose.foundation.layout.Column {
+                    com.appsc.prep.ui.components.GameCard(Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp))
+                    com.appsc.prep.ui.components.QuestsCard(Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp))
+                }
+            }
             if (!app.repo.reader) item(key = "mcq-left") { McqLeft(nav) }
             if (!app.repo.reader) item { HorizontalDivider(color = C.Line) }
             item {

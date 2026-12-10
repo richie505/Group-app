@@ -400,7 +400,7 @@ class Group2Test {
         // 99 MCQs answered right before the game existed: 990 XP, no badge yet
         mem.sets["answers"] = (1..99).map { "old$it:1" }.toSet()
         val store = ProgressStore(mem)
-        assertEquals(990, store.xp); assertTrue(store.badges.isEmpty())
+        assertEquals(990, store.xp); assertEquals(setOf("a10"), store.badges) // 10 or more answered before
         store.recordAnswer("q1", true)
         assertEquals(990 + 15, store.xp); assertEquals(1, store.combo)
         assertEquals(listOf("a100"), store.lastGain!!.badges.map { it.id })

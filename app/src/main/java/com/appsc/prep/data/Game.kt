@@ -121,5 +121,54 @@ object Game {
     const val FOUND_POINTS = 3
 
     /** What an answer earned, for the screen to celebrate: [seq] makes each one a new event. */
-    data class Gain(val seq: Int, val correct: Boolean, val points: Int, val combo: Int, val levelUp: Int = 0, val badges: List<Badge> = emptyList())
+    data class Gain(
+        val seq: Int, val correct: Boolean, val points: Int, val combo: Int, val levelUp: Int = 0, val badges: List<Badge> = emptyList(),
+        /** the points were doubled by luck */
+        val lucky: Boolean = false,
+        /** daily quests completed by this answer, and the bonus chest when the third one is done */
+        val quests: List<Quest> = emptyList(), val chest: Int = 0,
+    )
+
+    // ---- daily quests: three a day, the same all day, a bonus chest for all three ----
+
+    /** One day's counts for the quests. */
+    data class Day(
+        val date: String, val mcqs: Int = 0, val right: Int = 0, val pyqs: Int = 0, val pages: Int = 0,
+        val bestCombo: Int = 0, val comebacks: Int = 0, val claimed: Set<String> = emptySet(), val chest: Boolean = false,
+    )
+
+    data class Quest(val id: String, val icon: String, val title: String, val target: Int, val xp: Int, val of: (Day) -> Int)
+
+    private val QUEST_POOL = listOf(
+        Quest("m20", "📝", "Answer 20 MCQs", 20, 30) { it.mcqs },
+        Quest("m40", "📝", "Answer 40 MCQs", 40, 50) { it.mcqs },
+        Quest("m75", "📝", "Answer 75 MCQs", 75, 80) { it.mcqs },
+        Quest("r15", "✅", "Get 15 MCQs right", 15, 30) { it.right },
+        Quest("r30", "✅", "Get 30 MCQs right", 30, 50) { it.right },
+        Quest("c6", "🔥", "6 right in a row", 6, 40) { it.bestCombo },
+        Quest("c12", "🔥", "12 right in a row", 12, 60) { it.bestCombo },
+        Quest("p5", "📜", "Answer 5 past-paper questions", 5, 40) { it.pyqs },
+        Quest("p15", "📜", "Answer 15 past-paper questions", 15, 60) { it.pyqs },
+        Quest("n2", "📖", "Mark 2 notes pages read", 2, 40) { it.pages },
+        Quest("n5", "📖", "Mark 5 notes pages read", 5, 60) { it.pages },
+        Quest("g2", "🔁", "Find the right answer after a miss 2 times", 2, 30) { it.comebacks },
+    )
+
+    /** XP in the chest for doing all three of the day's quests. */
+    const val CHEST_XP = 100
+
+    /**
+     * The day's three quests, the same all day: one for answering, one for right answers or a run, one for past
+     * papers, notes or not giving up - picked by the date, so each day has a new mix.
+     */
+    fun quests(date: String): List<Quest> {
+        val h = date.hashCode().let { if (it < 0) -it else it }
+        val a = QUEST_POOL.filter { it.id.startsWith("m") }
+        val b = QUEST_POOL.filter { it.id.startsWith("r") || it.id.startsWith("c") }
+        val c = QUEST_POOL.filter { it.id.startsWith("p") || it.id.startsWith("n") || it.id.startsWith("g") }
+        return listOf(a[h % a.size], b[(h / 7) % b.size], c[(h / 49) % c.size])
+    }
+
+    /** 1 right first-time answer in [LUCKY_ONE_IN] (at random) has its points doubled. */
+    const val LUCKY_ONE_IN = 12
 }

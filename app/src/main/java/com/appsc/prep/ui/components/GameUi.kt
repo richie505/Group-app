@@ -48,6 +48,10 @@ import com.appsc.prep.data.Game
 import com.appsc.prep.ui.theme.C
 import kotlin.math.cos
 import kotlin.math.sin
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.graphicsLayer
 
 private val Gold = Color(0xFFF5B301)
 private val Flame = Color(0xFFE8590C)
@@ -156,13 +160,17 @@ fun BoxScope.GameFeedback() {
     val since = remember { gain?.seq ?: 0 }
     val t = remember { Animatable(1f) }
     var banner by remember { mutableStateOf<String?>(null) }
+    var levelUp by remember { mutableStateOf(0) }
     LaunchedEffect(gain?.seq) {
         val g = gain ?: return@LaunchedEffect
         if (g.seq <= since) return@LaunchedEffect
         runCatching { haptic.performHapticFeedback(if (g.correct) HapticFeedbackType.TextHandleMove else HapticFeedbackType.LongPress) }
+        if (g.levelUp > 0) levelUp = g.levelUp
         banner = when {
-            g.levelUp > 0 -> "⬆  Level ${g.levelUp} · ${Game.rank(g.levelUp)}"
+            g.chest > 0 -> "🎁  All 3 quests done · chest +${g.chest} XP"
+            g.quests.isNotEmpty() -> g.quests.joinToString("   ") { "${it.icon} Quest done: ${it.title} +${it.xp} XP" }
             g.badges.isNotEmpty() -> g.badges.joinToString("   ") { "${it.icon} ${it.title}" } + "  unlocked"
+            g.lucky -> "🍀  Lucky answer · points ×2"
             g.combo > 0 && g.combo % 10 == 0 -> "🔥  ${g.combo} right in a row!"
             else -> null
         }
@@ -188,7 +196,7 @@ fun BoxScope.GameFeedback() {
             }
         }
         Text(
-            "+${g.points} XP" + if (g.combo >= 2) "  🔥×${g.combo}" else "",
+            (if (g.lucky) "🍀 " else "") + "+${g.points} XP" + if (g.combo >= 2) "  🔥×${g.combo}" else "",
             style = TextStyle(fontSize = 26.sp, fontWeight = FontWeight.Bold, color = C.Green),
             modifier = Modifier.align(Alignment.Center).offset(y = (-70 * p).dp).alpha((1f - p * p).coerceIn(0f, 1f))
                 .clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.92f)).padding(horizontal = 14.dp, vertical = 6.dp),
@@ -210,6 +218,112 @@ fun BoxScope.GameFeedback() {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(shownText, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White, textAlign = TextAlign.Center))
+        }
+    }
+    if (levelUp > 0) LevelUp(levelUp) { levelUp = 0 }
+}
+
+/** A new level: the whole screen celebrates - confetti, the level in gold, the rank. Tap or wait to go on. */
+@Composable
+private fun BoxScope.LevelUp(level: Int, onDone: () -> Unit) {
+    val t = remember { Animatable(0f) }
+    LaunchedEffect(level) {
+        t.snapTo(0f)
+        t.animateTo(1f, tween(3200, easing = androidx.compose.animation.core.LinearEasing))
+        onDone()
+    }
+    val p = t.value
+    val pop = remember { Animatable(0.3f) }
+    LaunchedEffect(level) { pop.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.4f, stiffness = 300f)) }
+    Box(
+        Modifier.matchParentSize().background(Color(0xCC101433))
+            .clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null, onClick = onDone),
+    ) {
+        // confetti falling from the top
+        Canvas(Modifier.matchParentSize()) {
+            val colors = listOf(Gold, C.Green, Color(0xFF64B5F6), Flame, Color(0xFFE040FB))
+            repeat(60) { i ->
+                val x = ((i * 73) % 100) / 100f * size.width
+                val speed = 0.6f + ((i * 37) % 40) / 100f
+                val y = ((p * speed * 1.4f + (i % 10) / 10f * 0.3f) % 1.1f) * size.height
+                val w = (6 + i % 5) * density
+                rotate(degrees = p * 720f * (if (i % 2 == 0) 1 else -1) + i * 20, pivot = Offset(x, y)) {
+                    drawRect(colors[i % colors.size], topLeft = Offset(x, y), size = androidx.compose.ui.geometry.Size(w, w * 0.5f))
+                }
+            }
+        }
+        Column(Modifier.align(Alignment.Center).graphicsLayer { scaleX = pop.value; scaleY = pop.value }, horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("LEVEL UP!", style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Gold, letterSpacing = 3.sp))
+            Spacer(Modifier.height(14.dp))
+            Box(Modifier.size(140.dp).shadow(16.dp, CircleShape).clip(CircleShape).background(Brush.radialGradient(listOf(Color(0xFFFFE082), Gold))), contentAlignment = Alignment.Center) {
+                Text("$level", style = TextStyle(fontSize = 64.sp, fontWeight = FontWeight.Bold, color = Color(0xFF2B1F00)))
+            }
+            Spacer(Modifier.height(16.dp))
+            Text(Game.rank(level), style = TextStyle(fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Color.White))
+            Text("Tap to keep going", style = TextStyle(fontSize = 13.sp, color = Color(0xFFD5DAF7)), modifier = Modifier.padding(top = 8.dp))
+        }
+    }
+}
+
+/** Today's three quests with their progress, the chest for all three, and the XP of the last 7 days. */
+@Composable
+fun QuestsCard(modifier: Modifier = Modifier) {
+    val store = LocalApp.current.store
+    val day = store.today()
+    val quests = Game.quests(day.date)
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).border(1.dp, C.Line, RoundedCornerShape(16.dp)).background(Color.White).padding(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("TODAY'S QUESTS", style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = C.Accent, letterSpacing = 0.8.sp), modifier = Modifier.weight(1f))
+            Text("${quests.count { it.id in day.claimed }} / 3 done", style = TextStyle(fontSize = 12.sp, color = C.Muted))
+        }
+        quests.forEach { q ->
+            val now = q.of(day).coerceAtMost(q.target)
+            val done = q.id in day.claimed
+            Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(36.dp).clip(CircleShape).background(if (done) C.GreenSoft else C.Surface), contentAlignment = Alignment.Center) {
+                    Text(if (done) "✓" else q.icon, style = TextStyle(fontSize = if (done) 18.sp else 17.sp, fontWeight = FontWeight.Bold, color = C.Green))
+                }
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(q.title, style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = if (done) C.Muted else C.Ink))
+                    Box(Modifier.padding(top = 4.dp).fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(C.Surface)) {
+                        Box(Modifier.fillMaxWidth((now / q.target.toFloat()).coerceIn(0.02f, 1f)).height(6.dp).clip(RoundedCornerShape(3.dp)).background(if (done) C.Green else Gold))
+                    }
+                }
+                Spacer(Modifier.width(10.dp))
+                Text(if (done) "+${q.xp} ✓" else "$now/${q.target}", style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (done) C.Green else C.Muted))
+            }
+        }
+        // the chest: closed until all three are done
+        Row(
+            Modifier.padding(top = 12.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                .background(if (day.chest) Color(0xFFFFF6DA) else C.Surface).padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(if (day.chest) "🎉" else "🎁", style = TextStyle(fontSize = 22.sp))
+            Spacer(Modifier.width(10.dp))
+            Text(
+                if (day.chest) "Chest opened: +${Game.CHEST_XP} XP. New quests tomorrow!" else "Do all three to open the chest: +${Game.CHEST_XP} XP",
+                style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = if (day.chest) Color(0xFF8A5A00) else C.Body),
+            )
+        }
+        // the week
+        Text("XP THIS WEEK", style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = C.Accent, letterSpacing = 0.8.sp), modifier = Modifier.padding(top = 16.dp))
+        val today = java.time.LocalDate.now()
+        val days = (6 downTo 0).map { today.minusDays(it.toLong()) }
+        val vals = days.map { store.xpDays[it.toString()] ?: 0 }
+        val top = (vals.maxOrNull() ?: 0).coerceAtLeast(1)
+        Row(Modifier.padding(top = 8.dp).fillMaxWidth().height(96.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            days.zip(vals).forEach { (d, v) ->
+                Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
+                    if (v > 0) Text("$v", style = TextStyle(fontSize = 10.sp, color = C.Muted), maxLines = 1)
+                    Box(
+                        Modifier.fillMaxWidth().fillMaxHeight((v / top.toFloat() * 0.7f).coerceAtLeast(0.03f)).clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
+                            .background(if (d == today) Gold else Color(0xFF9FA8DA)),
+                    )
+                    Text(d.dayOfWeek.getDisplayName(java.time.format.TextStyle.NARROW, java.util.Locale.ENGLISH), style = TextStyle(fontSize = 11.sp, fontWeight = if (d == today) FontWeight.Bold else FontWeight.Normal, color = if (d == today) C.Ink else C.Muted), modifier = Modifier.padding(top = 3.dp))
+                }
+            }
         }
     }
 }
