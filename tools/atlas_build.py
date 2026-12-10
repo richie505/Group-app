@@ -624,6 +624,9 @@ def name_variants(n):
         for pre in ("Mount ", "Mt. ", "Lake ", "River "):
             if v.startswith(pre) and len(v) > len(pre) + 3:
                 out.add(v[len(pre):])
+        for suf in (" Hills", " Glacier", " Range"):
+            if v.endswith(suf) and len(v) - len(suf) >= 6:
+                out.add(v[:-len(suf)])
     return out
 
 
@@ -771,7 +774,7 @@ def osm_extras(M):
     """What the free atlas data lacked, from OpenStreetMap (tools/data/osm_features.json, ODbL): the smaller rivers'
     whole courses (in place of a point) and a few places (Lonar Lake, Araku Valley, Hope Island)."""
     feats = J("tools/data/osm_features.json")["features"]
-    skip = {"Lankamala Hills"}  # OpenStreetMap's match was a village pond, not the hills
+    skip = set()
     for lid, within in (("atlas_in_phy", None), ("atlas_ap_phy", "Andhra Pradesh")):
         l = next((x for x in M["layers"] if x["id"] == lid), None)
         if l is None:
@@ -792,14 +795,16 @@ def osm_extras(M):
                 rank = old["rk"] if old else 3
                 new = item(name, "river", lines=lines, desc="River (its course from OpenStreetMap)", rank=rank, terms=[name + " River"])
             else:
-                new = item(name, f["kind"], ll=(f["lon"], f["lat"]), desc={"lake": "Lake", "plain": "Valley", "island": "Island"}.get(f["kind"], f["kind"].title()),
-                           rank=3, label=f["kind"] == "plain")
+                new = item(name, f["kind"], ll=(f["lon"], f["lat"]), desc=f.get("desc") or {"lake": "Lake", "plain": "Valley", "island": "Island"}.get(f["kind"], f["kind"].title()),
+                           rank=3, el=f.get("el"), label=f["kind"] == "plain")
             if old:
                 l["i"][l["i"].index(old)] = new
             else:
                 l["i"].append(new)
     if "OpenStreetMap contributors" not in M["src"]:
         M["src"] += " Smaller rivers' courses and a few places: © OpenStreetMap contributors (ODbL)."
+    if "Wikipedia" not in M["src"]:
+        M["src"] += " Saltoro Kangri, Pindari Glacier: Wikipedia coordinates."
 
 
 def link_mcqs(M):
