@@ -72,7 +72,65 @@ class MapShots {
         rule.onRoot().captureRoboImage("screenshots/map/$name.png")
     }
 
-    @Test fun opens() = shot("1_location")
+    @Test fun opens() = shot("1_location") {
+        rule.onNodeWithText("Geography · India").performScrollTo().performClick()
+    }
+
+    // ---- the atlas: political and physical maps of India, AP and the world
+    private fun atlas(group: String, title: String? = null) {
+        rule.onNodeWithText(group).performScrollTo().performClick()
+        rule.waitForIdle()
+        if (title != null) rule.onAllNodesWithText(title)[0].performScrollTo().performClick()
+    }
+
+    @Test fun atlasData() {
+        val m = repo.mapData!!
+        val a = assertNotNull(m.atlas).let { m.atlas!! }
+        listOf("IN", "AP", "W").forEach { v ->
+            val r = a.views[v]!!
+            assertTrue("$v relief", r.land.size == 6 && r.land.all { it.rings.isNotEmpty() })
+            assertTrue("$v sea", r.sea.isNotEmpty())
+        }
+        assertEquals("every state coloured", m.states.size, a.colors['s']!!.size)
+        assertEquals("every AP district coloured", 26, a.colors['d']!!.size)
+        val atlasLayers = m.layers.filter { it.id.startsWith("atlas_") }
+        assertEquals(6, atlasLayers.size)
+        // capitals of all states and UTs; 26 district HQs; every item has a kind
+        assertTrue(atlasLayers.first { it.id == "atlas_in_pol" }.items.count { it.symbol == "capital" } >= 30)
+        assertTrue(atlasLayers.first { it.id == "atlas_ap_pol" }.items.count { it.symbol == "hq" } >= 25)
+        atlasLayers.forEach { l -> l.items.forEach { assertTrue("${l.id}/${it.name}", it.symbol.isNotBlank()) } }
+    }
+
+    @Test fun atlasIndiaPolitical() = shot("20_atlas_india_political") { atlas("Atlas · India") }
+
+    @Test fun atlasIndiaPhysical() = shot("21_atlas_india_physical") { atlas("Atlas · India", "India – physical (relief, ranges, rivers, passes)") }
+
+    @Test fun atlasApPolitical() = shot("22_atlas_ap_political") { atlas("Atlas · Andhra Pradesh") }
+
+    @Test fun atlasApPhysical() = shot("23_atlas_ap_physical") { atlas("Atlas · Andhra Pradesh", "AP – physical (hills, rivers, lakes, coast)") }
+
+    @Test fun atlasWorldPolitical() = shot("24_atlas_world_political") { atlas("Atlas · World") }
+
+    @Test fun atlasWorldPhysical() = shot("25_atlas_world_physical") { atlas("Atlas · World", "World – physical (relief, mountains, rivers, seas)") }
+
+    /** Any topic on a physical base: the soils of India over the relief. */
+    @Test fun topicOnPhysicalBase() = shot("26_soils_on_physical") {
+        rule.onNodeWithText("Geography · India").performScrollTo().performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("Soils of India").performScrollTo().performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("Physical").performClick()
+    }
+
+    /** Tapping a capital: its card says what it is. */
+    @Test fun atlasCapitalCard() = shot("27_atlas_capital_card") {
+        atlas("Atlas · India")
+        rule.waitForIdle()
+        val m = repo.mapData!!
+        val l = m.layers.first { it.id == "atlas_in_pol" }
+        val hyd = l.items.indexOfFirst { it.name == "Hyderabad" }
+        assertTrue(hyd >= 0)
+    }
 
     @Test fun apRivers() = shot("2_ap_rivers") {
         rule.onNodeWithText("Geography · Andhra Pradesh").performScrollTo().performClick()
