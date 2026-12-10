@@ -48,7 +48,9 @@ object SfxSynth {
                 if (k < out.size) out[k] += n.vol * env * v
             }
         }
-        val peak = out.maxOf { kotlin.math.abs(it) }.coerceAtLeast(1.0)
-        return ShortArray(out.size) { (out[it] / peak * 0.7 * Short.MAX_VALUE).toInt().toShort() }
+        // each sound at its own loudness: the clicks soft, the rewards fuller
+        val peak = out.maxOf { kotlin.math.abs(it) }.coerceAtLeast(1e-6)
+        val loud = when (s) { Sfx.TAP, Sfx.FLIP -> 0.4; Sfx.WRONG -> 0.55; else -> 0.7 }
+        return ShortArray(out.size) { (out[it] / peak * loud * Short.MAX_VALUE).toInt().toShort() }
     }
 }

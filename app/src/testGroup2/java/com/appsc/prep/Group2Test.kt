@@ -453,6 +453,47 @@ class Group2Test {
         }
     }
 
+    /** Sounds: each one made, short and not silent; played for a right and a wrong tap; none when muted. */
+    @Test fun soundsAndMute() {
+        for (s in com.appsc.prep.data.Sfx.entries) {
+            val pcm = com.appsc.prep.data.SfxSynth.pcm(s)
+            assertTrue("$s length", pcm.size in 300..(com.appsc.prep.data.SfxSynth.RATE * 2))
+            assertTrue("$s silent", pcm.maxOf { kotlin.math.abs(it.toInt()) } > 10_000)
+            // a .wav of each, to listen to
+            val f = java.io.File("screenshots/sounds/${s.name.lowercase()}.wav").apply { parentFile.mkdirs() }
+            val data = java.nio.ByteBuffer.allocate(44 + pcm.size * 2).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+            data.put("RIFF".toByteArray()).putInt(36 + pcm.size * 2).put("WAVEfmt ".toByteArray()).putInt(16).putShort(1).putShort(1)
+                .putInt(com.appsc.prep.data.SfxSynth.RATE).putInt(com.appsc.prep.data.SfxSynth.RATE * 2).putShort(2).putShort(16)
+                .put("data".toByteArray()).putInt(pcm.size * 2)
+            pcm.forEach { data.putShort(it) }
+            f.writeBytes(data.array())
+        }
+        val played = mutableListOf<com.appsc.prep.data.Sfx>()
+        val base = AndroidPlatform(ctx)
+        val platform = object : com.appsc.prep.ui.components.Platform by base {
+            override val sounds: (com.appsc.prep.data.Sfx) -> Unit get() = { played += it }
+        }
+        val q = runBlocking { repo.mcq(4) }.rows.values.flatten().first { q ->
+            q.scored && q.answer in q.options.indices && q.options.size == 4 && q.options.all { it.length in 3..40 } &&
+                q.options.map { it.lowercase() }.distinct().size == 4 && com.appsc.prep.data.MatchLayout.parse(q.stem, q.options) == null &&
+                q.options.none { o -> q.options.any { it != o && it.contains(o) } }
+        }
+        val store = ProgressStore(PrefsStorage(ctx))
+        rule.setContent { PrepTheme { CompositionLocalProvider(LocalApp provides AppState(repo, store, platform)) {
+            com.appsc.prep.ui.screens.QuizRound("sfx", listOf(q, q), listOf(q), onNext = {}, onDone = {})
+        } } }
+        rule.waitForIdle()
+        rule.onNodeWithText(q.options[(q.answer + 1) % 4]).performClick()
+        rule.waitForIdle()
+        assertEquals(listOf(com.appsc.prep.data.Sfx.WRONG), played)
+        store.changeSound(false)
+        rule.onNodeWithText(q.options[q.answer]).performClick()
+        rule.waitForIdle()
+        assertEquals(1, played.size) // muted: nothing more
+        assertEquals(false, ProgressStore(PrefsStorage(ctx)).soundOn) // kept
+        store.changeSound(true)
+    }
+
     /** A badge unlocked: its medal pops up and catches the light. */
     @Test fun badgeUnlockShot() {
         val store = ProgressStore(PrefsStorage(ctx))
