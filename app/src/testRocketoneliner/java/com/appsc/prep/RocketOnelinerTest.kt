@@ -49,15 +49,13 @@ class RocketOnelinerTest {
         rule.waitForIdle()
     }
 
-    /** The Group 2 app's latest features here too: short notes on matching topics (Group 2's), the MCQs-left block. */
-    @Test fun shortNotesAndProgress() {
-        val g2 = repo.shortNotes
-        assertTrue("${g2.size}", g2.size >= 500)
-        // a topic with short notes opens in them
+    /** Rocket content only: no Group 2 short notes; a topic opens in its Rocket notes. */
+    @Test fun rocketNotesOnly() {
+        assertTrue(repo.shortNotes.isEmpty())
         runBlocking { repo.book(3); repo.mcq(3) }
-        show("r1_section_short_notes") { com.appsc.prep.ui.screens.SectionScreen(3, 17, nav) }
-        rule.waitUntil(20_000) { rule.onAllNodes(hasText("Short notes", substring = true)).fetchSemanticsNodes().isNotEmpty() }
-        rule.onRoot().captureRoboImage("screenshots/rocketoneliner/r1_section_short_notes.png")
+        show("r1_section") { com.appsc.prep.ui.screens.SectionScreen(3, 17, nav) }
+        rule.mainClock.advanceTimeBy(1000)
+        rule.onRoot().captureRoboImage("screenshots/rocketoneliner/r1_section.png")
     }
 
     @Test fun progressShowsMcqsLeft() {
@@ -77,7 +75,7 @@ class RocketOnelinerTest {
     private val repo by lazy { Repository { ApplicationProvider.getApplicationContext<android.content.Context>().assets.open(it) } }
 
     companion object {
-        const val MCQS = 69_895 // Group 2 topics only, Current Affairs from the Group 2 app (tools/rocket_g2.py)
+        const val MCQS = 86_353 // Group 2 topics only, Rocket content only: Rocket's own Current Affairs (tools/rocket_only_g2.py)
     }
 
     @Test fun edition() {
@@ -100,11 +98,12 @@ class RocketOnelinerTest {
         }
         assertEquals(MCQS, n)
         assertEquals(MCQS, syl.leaves.sumOf { it.q })
-        assertEquals("4 Dec 2026", repo.caUpTo)
-        val ups = repo.caUpdates()
-        assertTrue(ups.isNotEmpty() && repo.caUpdateMcqs(ups[0]).size == ups[0].mcqIds.size && ups[0].mcqIds.isNotEmpty())
-        // only Group 2 topics show
-        assertEquals(608, repo.index.sumOf { b -> b.rows.count { !it.hidden } })
+        // Rocket's own Current Affairs: no Group 2 app news, no daily download
+        assertEquals(null, repo.caUpTo)
+        assertTrue(repo.caUpdates().isEmpty())
+        // Group 2 topics, and all of Rocket's Current Affairs topics
+        assertEquals(706, repo.index.sumOf { b -> b.rows.count { !it.hidden } })
+        assertEquals(116, repo.index[5].rows.count { !it.hidden })
     }
 
     /** The MCQ count; every MCQ one line with 4 different options and an answer, filed under a page of its topic. */
