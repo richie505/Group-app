@@ -767,6 +767,41 @@ def area_mcqs(M):
     return out
 
 
+def osm_extras(M):
+    """What the free atlas data lacked, from OpenStreetMap (tools/data/osm_features.json, ODbL): the smaller rivers'
+    whole courses (in place of a point) and a few places (Lonar Lake, Araku Valley, Hope Island)."""
+    feats = J("tools/data/osm_features.json")["features"]
+    skip = {"Lankamala Hills"}  # OpenStreetMap's match was a village pond, not the hills
+    for lid, within in (("atlas_in_phy", None), ("atlas_ap_phy", "Andhra Pradesh")):
+        l = next((x for x in M["layers"] if x["id"] == lid), None)
+        if l is None:
+            continue
+        for name, f in feats.items():
+            if name in skip:
+                continue
+            pt = Point(f["lon"], f["lat"])
+            if within and not AREA[within].buffer(0.3).contains(pt):
+                continue
+            if lid == "atlas_in_phy" and f["kind"] != "river" and name not in ("Lonar Lake", "Pindari Glacier", "Saltoro Kangri"):
+                continue
+            old = next((i for i in l["i"] if i["n"] == name), None)
+            if f["kind"] == "river" and f.get("geometry"):
+                g = shape(f["geometry"]).simplify(0.01)
+                ls = [g] if g.geom_type == "LineString" else list(getattr(g, "geoms", []))
+                lines = [[v for c in x.coords for v in rnd(c[0], c[1])] for x in ls if len(x.coords) >= 2]
+                rank = old["rk"] if old else 3
+                new = item(name, "river", lines=lines, desc="River (its course from OpenStreetMap)", rank=rank, terms=[name + " River"])
+            else:
+                new = item(name, f["kind"], ll=(f["lon"], f["lat"]), desc={"lake": "Lake", "plain": "Valley", "island": "Island"}.get(f["kind"], f["kind"].title()),
+                           rank=3, label=f["kind"] == "plain")
+            if old:
+                l["i"][l["i"].index(old)] = new
+            else:
+                l["i"].append(new)
+    if "OpenStreetMap contributors" not in M["src"]:
+        M["src"] += " Smaller rivers' courses and a few places: © OpenStreetMap contributors (ODbL)."
+
+
 def link_mcqs(M):
     """Each place on every map (not the concept diagrams) gets every MCQ naming it, past papers first."""
     for l in M["layers"]:
@@ -850,6 +885,7 @@ def main():
     M["layers"] = new + [l for l in M["layers"] if not l["id"].startswith("atlas_")]
     if "ETOPO1" not in M["src"]:
         M["src"] += " Atlas: relief ETOPO1 (NOAA), Natural Earth, GeoNames."
+    osm_extras(M)
     add_mcq_places(M)
     link_mcqs(M)
     json.dump(M, open(f"{A}/map.json", "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
@@ -863,6 +899,7 @@ if len(sys.argv) > 3 and sys.argv[3] == "link":
     _M = J(f"{A}/map.json")
     for a_ in _M["states"] + _M["districts"]:
         AREA[a_["n"]] = unary_union([Polygon(r).buffer(0) for r in a_["p"] if len(r) >= 3])
+    osm_extras(_M)
     add_mcq_places(_M)
     link_mcqs(_M)
     _At = J(f"{A}/atlas.json")

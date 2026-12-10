@@ -839,6 +839,7 @@ private val SYMBOL_NAMES = mapOf(
     "capital" to "Capital", "hq" to "District headquarters", "city" to "City", "peak" to "Peak", "pass" to "Pass", "lake" to "Lake",
     "glacier" to "Glacier", "island" to "Island", "river" to "River", "range" to "Range / hills", "plateau" to "Plateau",
     "desert" to "Desert", "plain" to "Plain / lowland", "sea" to "Sea / gulf / strait",
+    "site" to "Historical site", "park" to "National park / sanctuary / reserve", "port" to "Port",
 )
 
 private class ReliefPaths(val sea: List<Pair<Int, Path>>, val land: List<Pair<Int, Path>>, val lakes: Path, val ice: Path, val rivers: Path)
@@ -851,7 +852,7 @@ private fun labelStyle(symbol: String, rank: Int, on: Boolean): Pair<Color, Text
     val c = when (symbol) {
         "range" -> Color(0xFF7A4A1E); "plateau" -> Color(0xFF9A5B12); "desert" -> Color(0xFFA0651A); "plain" -> Color(0xFF2E6B2E)
         "sea" -> Color(0xFF1F5C99); "river", "lake", "glacier" -> Color(0xFF1F6FB0); "peak" -> Color(0xFF6D3B1F); "pass" -> Color(0xFF6B2D8C)
-        "capital" -> Color(0xFFB3261E); else -> C.Ink
+        "capital" -> Color(0xFFB3261E); "site" -> Color(0xFF8D3B2A); "park" -> Color(0xFF2E6B2E); "port" -> Color(0xFF1565C0); else -> C.Ink
     }
     val italic = symbol in setOf("range", "plateau", "desert", "plain", "sea", "river", "lake", "glacier")
     val size = when { on -> 13.sp; rank <= 1 -> 12.sp; rank == 2 -> 11.sp; else -> 10.sp }
@@ -882,6 +883,10 @@ private fun DrawScope.symbol(kind: String, c: Offset, on: Boolean) {
         "lake", "river" -> { drawCircle(Color.White, 5.5f * s, c); drawCircle(if (on) REGION else Color(0xFF1F6FB0), 3.8f * s, c) }
         "glacier" -> { drawCircle(Color(0xFF1F6FB0), 5.5f * s, c); drawCircle(Color.White, 3.8f * s, c) }
         "island" -> { drawCircle(Color.White, 5.5f * s, c); drawCircle(if (on) REGION else Color(0xFF2E7D32), 3.8f * s, c) }
+        // a historical site: a small fort (battlements), a park: a tree, a port: an anchor-blue square
+        "site" -> poly(-5f, 4f, -5f, -4f, -3f, -4f, -3f, -2f, -1f, -2f, -1f, -4f, 1f, -4f, 1f, -2f, 3f, -2f, 3f, -4f, 5f, -4f, 5f, 4f, fill = if (on) REGION else Color(0xFF8D3B2A))
+        "park" -> { poly(0f, -6f, 5f, 2f, -5f, 2f, fill = if (on) REGION else Color(0xFF2E7D32)); drawRect(Color(0xFF5D4037), c + Offset(-1f * s, 2f * s), Size(2f * s, 3f * s)) }
+        "port" -> poly(-4f, -4f, 4f, -4f, 4f, 4f, -4f, 4f, fill = if (on) REGION else Color(0xFF1565C0))
         else -> if (on) drawCircle(REGION, 5f * s, c, style = Stroke(width = 2f * s))
     }
 }
