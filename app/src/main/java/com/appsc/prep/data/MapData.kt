@@ -46,6 +46,17 @@ class MapData(
                     MapLayer(
                         lo.str("id"), lo.str("g"), lo.str("t"), lo.int("b"), lo.int("r"), lo.str("k"), lo.str("sc"),
                         lo.str("v"), lo.str("o"), lo.str("a"),
+                        shapes = lo["sh"]?.jsonArray?.map { sh ->
+                            val so = sh.jsonObject
+                            fun col(k: String) = so.str(k).removePrefix("#").toLongOrNull(16)?.let { it or 0xFF000000 }
+                            MapShape(
+                                kind = so.str("k").firstOrNull() ?: 'p', pts = pairs(so["p"]!!.jsonArray.chunked()),
+                                r = (so["r"] as? JsonPrimitive)?.content?.toFloatOrNull() ?: 0f, fill = col("f"), stroke = col("s"),
+                                width = (so["w"] as? JsonPrimitive)?.content?.toFloatOrNull() ?: 0.4f, dashed = so.int("d") == 1,
+                                arrow = so.int("a") == 1, text = so.str("t"),
+                            )
+                        }.orEmpty(),
+                        items =
                         lo["i"]!!.jsonArray.map { i ->
                             val io = i.jsonObject
                             MapItem(
@@ -70,6 +81,10 @@ class MapData(
             )
         }
 
+        /** A flat [x, y, x, y ...] array as [[x, y], ...]. */
+        private fun JsonArray.chunked(): JsonArray =
+            if (isNotEmpty() && this[0] is JsonArray) this else JsonArray(this.chunked(2).map { JsonArray(it) })
+
         /** [[lon, lat], ...] -> lon, lat, lon, lat ... */
         private fun pairs(a: JsonArray): FloatArray {
             val out = FloatArray(a.size * 2)
@@ -93,6 +108,8 @@ class MapArea(val name: String, val rings: List<FloatArray>)
 class MapLayer(
     val id: String, val group: String, val title: String, val book: Int, val row: Int, val kind: String,
     val scope: String, val view: String, val overlay: String, val about: String, val items: List<MapItem>,
+    /** A concept diagram's drawing (view "D"): circles, shapes, lines and captions, drawn as they are. */
+    val shapes: List<MapShape> = emptyList(),
 ) {
     val pyqCount: Int get() = items.flatMap { it.pyqs }.distinct().size
 }
@@ -105,6 +122,15 @@ class MapItem(
     val color: Long? = null, val arrow: Boolean = false,
     /** A label put on a region by hand (a desert, a range, a cyclone belt) rather than a surveyed place. */
     val regionLabel: Boolean = false,
+)
+
+/**
+ * A piece of a concept diagram, in the diagram's own units (x 0..100 across, y 0..-120 down): kind 'c' a circle at
+ * pts[0..1] with radius r, 'p' a closed shape, 'l' a line (arrow: ends in an arrowhead), 't' a caption.
+ */
+class MapShape(
+    val kind: Char, val pts: FloatArray, val r: Float, val fill: Long?, val stroke: Long?, val width: Float,
+    val dashed: Boolean, val arrow: Boolean, val text: String,
 )
 
 /** A sentence from the notes and the page (book, row, sec) it comes from. */

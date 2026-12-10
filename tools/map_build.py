@@ -49,9 +49,9 @@ def key(s):
 L = []
 
 
-def layer(id_, group, title, book, row, kind, items="", rivers="", scope="IN", overlay=None, view="IN", about="", more=()):
+def layer(id_, group, title, book, row, kind, items="", rivers="", scope="IN", overlay=None, view="IN", about="", more=(), shapes=()):
     L.append(dict(id=id_, group=group, title=title, book=book, row=row, kind=kind, items=items, rivers=rivers,
-                  scope=scope, overlay=overlay, view=view, about=about, more=list(more)))
+                  scope=scope, overlay=overlay, view=view, about=about, more=list(more), shapes=list(shapes)))
 
 
 layer("location", "Geography: India", "Location, extent and standard time", 4, r"^India – Location, Extent", "places",
@@ -495,6 +495,251 @@ New Caledonia Barrier Reef @ 165.5,-21.5 | New Caledonia
 Gulf of Mannar @ 79,9 | Gulf of Mannar
 Lakshadweep @ 72.6,10.5 | Lakshadweep""", view="W", scope="W")
 
+# ---- Geography concepts: diagrams (view "D": a 100 x 120 drawing, y downwards). The shapes are drawn as they are;
+# the items ("Name @ x,y | other names") are the tappable parts, each with its notes lines and PYQs.
+import math as _m
+
+
+def _c(x, y, r, fill=None, stroke=None, w=0.4):
+    return {"k": "c", "p": [x, -y], "r": r, "f": fill, "s": stroke, "w": w}
+
+
+def _poly(pts, fill=None, stroke=None, w=0.4, close=True, dash=0, arrow=0):
+    return {"k": "p" if close else "l", "p": [v for x, y in pts for v in (x, -y)], "f": fill, "s": stroke, "w": w, "d": dash, "a": arrow}
+
+
+def _rect(x, y, w, h, fill=None, stroke=None):
+    return _poly([(x, y), (x + w, y), (x + w, y + h), (x, y + h)], fill, stroke)
+
+
+def _ell(cx, cy, rx, ry, fill=None, stroke=None, w=0.4, dash=0, a0=0, a1=360, close=True):
+    pts = [(cx + rx * _m.cos(_m.radians(a)), cy - ry * _m.sin(_m.radians(a))) for a in range(a0, a1 + 1, 6)]
+    return _poly(pts, fill, stroke, w, close, dash)
+
+
+def _t(x, y, text, color="#5A6B88"):
+    return {"k": "t", "p": [x, -y], "t": text, "s": color}
+
+
+def _on(cx, cy, r, a):
+    return round(cx + r * _m.cos(_m.radians(a)), 1), round(cy - r * _m.sin(_m.radians(a)), 1)
+
+
+_G = "Geography: Concepts"
+# the solar system: orbits and planets (not to scale)
+_orb = [("Mercury", 9, 35, 1.1, "#9CA3AF"), ("Venus", 13, 150, 1.6, "#F59E0B"), ("Earth", 17, 250, 1.7, "#2563EB"),
+        ("Mars", 21, 330, 1.3, "#DC2626"), ("Jupiter", 31, 60, 3.2, "#D97706"), ("Saturn", 37, 200, 2.8, "#CA8A04"),
+        ("Uranus", 43, 300, 2.2, "#22D3EE"), ("Neptune", 48, 120, 2.2, "#4F46E5")]
+layer("d_solar", _G, "The solar system", 4, r"^The Universe and the Solar System", "diagram",
+      "Sun @ 50,60 | the Sun; solar\n" + "\n".join(f"{n} @ {_on(50, 60, r, a)[0]},{_on(50, 60, r, a)[1]}" for n, r, a, _, _ in _orb)
+      + "\nAsteroid belt @ " + "{},{}".format(*_on(50, 60, 25.5, 285)) + " | asteroid belt; asteroids",
+      view="D", scope="D", about="Not to scale: the order of the planets from the Sun, and the asteroid belt between Mars and Jupiter.",
+      shapes=[_c(50, 60, r, None, "#CBD5E1", 0.25) for _, r, _, _, _ in _orb] + [_ell(50, 60, 25.5, 25.5, None, "#A8A29E", 0.8, dash=1)]
+      + [_c(50, 60, 5, "#FBBF24", "#F59E0B")] + [_c(*_on(50, 60, r, a), size, col) for _, r, a, size, col in _orb]
+      + [_ell(*_on(50, 60, 37, 200), 4.6, 1.2, None, "#A16207", 0.35)])
+# the Earth's interior
+layer("d_interior", _G, "Interior of the Earth", 4, r"^Interior of the Earth", "diagram",
+      """Crust @ 50,18.6 | crust; lithosphere
+Asthenosphere @ 65,24.9 | asthenosphere
+Mantle @ 35,40 | mantle
+Repetti discontinuity @ 17,62 | Repetti
+Outer core @ 50,46 | outer core
+Gutenberg discontinuity @ 70.8,50 | Gutenberg
+Inner core @ 50,62 | inner core
+Lehmann discontinuity @ 39.6,68 | Lehmann
+Moho discontinuity @ 80.8,31.2 | Mohorovicic; Mohorovičić; Moho
+Conrad discontinuity @ 19,31 | Conrad""", view="D", scope="D",
+      about="Not to scale: the layers from the crust to the inner core and the discontinuities between them.",
+      shapes=[_c(50, 62, 44.5, "#A16207"), _c(50, 62, 43, "#FB923C"), _ell(50, 62, 40, 40, None, "#EA580C", 0.6, dash=1),
+              _ell(50, 62, 33, 33, None, "#C2410C", 0.4, dash=1), _c(50, 62, 24, "#FBBF24"), _c(50, 62, 12, "#FEF3C7", "#D97706")])
+# seasons: the Earth's revolution
+layer("d_seasons", _G, "Revolution of the Earth and the seasons", 4, r"^Motions of the Earth", "diagram",
+      """Summer solstice @ 10,60 | summer solstice; 21 June; June 21
+Winter solstice @ 90,60 | winter solstice; 22 December; December 22
+Vernal equinox @ 50,82 | vernal equinox; spring equinox; 21 March; March 21
+Autumnal equinox @ 50,38 | autumnal equinox; 23 September; September 23
+Aphelion (about 4 July) @ 14,47 | aphelion
+Perihelion (about 3 January) @ 86,73 | perihelion
+Axial tilt 23½° @ 50,104 | tilt; inclination; 66½; 23½""", view="D", scope="D",
+      about="Not to scale: the Earth keeps its axis tilted the same way all year, so the Sun's rays fall straight on the Tropic of Cancer in June and the Tropic of Capricorn in December.",
+      shapes=[_ell(50, 60, 40, 22, None, "#94A3B8", 0.5), _c(50, 60, 5.5, "#FBBF24", "#F59E0B")]
+      + [_c(x, y, 3, "#3B82F6", "#1E3A8A", 0.3) for x, y in ((10, 60), (90, 60), (50, 82), (50, 38))]
+      + [_poly([(x - 1.2, y + 3.2), (x + 1.2, y - 3.2)], None, "#111827", 0.4, close=False) for x, y in ((10, 60), (90, 60), (50, 82), (50, 38))]
+      + [_ell(50, 60, 40, 22, None, "#64748B", 0.6, close=False, a0=200, a1=240), _poly([(23.5, 76.6), (25.6, 78.2)], None, "#64748B", 0.6, close=False, arrow=1)]
+      + [_c(50, 104, 6, "#3B82F6", "#1E3A8A"), _poly([(47.5, 111), (52.5, 97)], None, "#111827", 0.6, close=False), _poly([(50, 95), (50, 113)], None, "#9CA3AF", 0.3, close=False, dash=1)])
+# atmosphere
+layer("d_atmos", _G, "Layers of the atmosphere", 4, r"^Atmosphere – Structure", "diagram",
+      """Troposphere @ 22,105 | troposphere
+Tropopause @ 78,95 | tropopause
+Stratosphere @ 22,78 | stratosphere
+Ozone layer @ 72,85 | ozone layer; ozonosphere
+Mesosphere @ 22,59 | mesosphere
+Thermosphere @ 22,34 | thermosphere
+Ionosphere @ 72,38 | ionosphere
+Exosphere @ 22,12 | exosphere""", view="D", scope="D",
+      about="Not to scale: the layers from the ground up, with the ozone layer in the stratosphere and the ionosphere in the thermosphere.",
+      shapes=[_rect(0, 95, 100, 20, "#BFDBFE"), _rect(0, 70, 100, 25, "#C7D2FE"), _rect(0, 82, 100, 6, "#818CF8"),
+              _rect(0, 48, 100, 22, "#DDD6FE"), _rect(0, 20, 100, 28, "#FBCFE8"), _rect(0, 5, 100, 15, "#F3F4F6"),
+              _rect(0, 115, 100, 5, "#86EFAC")]
+      + [_poly([(0, y), (100, y)], None, "#475569", 0.4, close=False, dash=1) for y in (95, 70, 48, 20)])
+# landforms
+layer("d_landforms", _G, "Landforms – rivers, glaciers, deserts and karst", 4, r"^Major Landforms – Glacial", "diagram",
+      """V-shaped valley @ 12,14 | V-shaped; V shaped
+Waterfall @ 22,22 | waterfall; waterfalls
+Meander @ 36,30 | meander; meanders
+Ox-bow lake @ 52,26 | ox-bow; oxbow
+Delta @ 84,44 | delta; deltas
+Cirque @ 10,70 | cirque; corrie
+Arete @ 26,64 | arete; arête
+U-shaped valley @ 8,80 | U-shaped; U shaped
+Moraine @ 40,89 | moraine; moraines
+Barchan @ 60,78 | barchan; barchans
+Mushroom rock @ 82,72 | mushroom rock; pedestal rock; zeugen
+Stalactite @ 62,106 | stalactite; stalactites
+Stalagmite @ 72,114 | stalagmite; stalagmites
+Sinkhole @ 88,100 | sinkhole; doline; swallow hole""", view="D", scope="D",
+      about="Sketches, not to scale: a river from mountains to the sea (top), glacial and desert forms (middle), and a limestone (karst) cave (bottom).",
+      shapes=[_rect(0, 0, 100, 50, "#F7F3EA"), _poly([(0, 30), (8, 6), (16, 24), (22, 10), (30, 28)], "#A8A29E", "#78716C"),
+              _poly([(10, 12), (14, 20), (22, 22), (28, 30), (34, 26), (40, 32), (46, 26), (54, 34), (62, 32), (70, 40), (80, 44)], None, "#2563EB", 1.0, close=False),
+              _ell(52, 28, 3.5, 1.8, None, "#2563EB", 0.6), _poly([(76, 42), (92, 40), (100, 50), (70, 50)], "#FDE68A", "#CA8A04"),
+              _poly([(88, 36), (100, 36), (100, 50), (92, 50)], "#BFDBFE"),
+              _rect(0, 52, 100, 38, "#F8FAFC"), _poly([(2, 78), (8, 62), (14, 74), (20, 60), (26, 64), (32, 78)], "#E5E7EB", "#94A3B8"),
+              _ell(10, 70, 4, 3, None, "#64748B", 0.5, close=False, a0=180, a1=360), _ell(18, 84, 8, 5, None, "#64748B", 0.6, close=False, a0=180, a1=360),
+              _poly([(30, 88), (34, 84), (38, 88)], "#A8A29E"), _rect(48, 80, 52, 10, "#FEF3C7"),
+              _ell(60, 80, 6, 3, "#FCD34D", "#B45309", 0.4, a0=0, a1=180), _poly([(81, 80), (81, 74), (79, 72), (85, 72), (83, 74), (83, 80)], "#D6D3D1", "#78716C"),
+              _rect(50, 92, 50, 26, "#E7E5E4"), _ell(70, 108, 18, 8, "#F8FAFC", "#A8A29E", 0.4),
+              _poly([(60, 100), (61, 104), (62, 100)], "#78716C"), _poly([(71, 116), (72, 112), (73, 116)], "#78716C"),
+              _ell(88, 94, 5, 3, "#F8FAFC", "#78716C", 0.4, a0=180, a1=360)]
+      + [_t(2, 3, "River: mountains to sea"), _t(2, 55, "Glacial (left) · Desert (right)"), _t(52, 95, "Karst (limestone)")])
+# ocean floor
+layer("d_oceanfloor", _G, "Relief of the ocean floor", 4, r"^Oceans – Relief", "diagram",
+      """Continental shelf @ 12,41 | continental shelf
+Continental slope @ 30,58 | continental slope
+Continental rise @ 40,79 | continental rise
+Abyssal plain @ 47,90 | abyssal plain; abyssal plains
+Guyot @ 57.5,72 | guyot; guyots; seamount; seamounts
+Mid-ocean ridge @ 73,63 | mid-ocean ridge; oceanic ridge; mid oceanic ridge
+Ocean trench @ 90,104 | trench; trenches; deep""", view="D", scope="D",
+      about="A cross-section from the continent's edge to the deep sea floor (vertical scale exaggerated).",
+      shapes=[_poly([(0, 30), (100, 30), (100, 40), (96, 60), (94, 86), (90, 108), (86, 86), (80, 86), (76, 72), (74, 66), (73, 70),
+                     (72, 66), (70, 72), (66, 86), (61, 86), (59, 74), (56, 74), (54, 86), (50, 86), (42, 82), (34, 70), (26, 46),
+                     (18, 42), (0, 40)], "#BFDBFE"),
+              _poly([(0, 40), (18, 42), (26, 46), (34, 70), (42, 82), (50, 86), (54, 86), (56, 74), (59, 74), (61, 86), (66, 86),
+                     (70, 72), (72, 66), (73, 70), (74, 66), (76, 72), (80, 86), (86, 86), (90, 108), (94, 86), (96, 60), (100, 40),
+                     (100, 118), (0, 118)], "#D6C7A1", "#A16207"),
+              _poly([(0, 30), (100, 30)], None, "#2563EB", 0.6, close=False), _t(2, 27, "Sea level")])
+# volcano and intrusions
+layer("d_volcano", _G, "Volcano and intrusive landforms", 4, r"^Volcanoes – Types", "diagram",
+      """Crater @ 50,24 | crater
+Vent @ 52,48 | vent; volcanic vent
+Lava flow @ 63,48 | lava flow; lava flows; lava
+Composite volcano @ 33,56 | composite volcano; stratovolcano; strato volcano
+Magma chamber @ 50,100 | magma chamber
+Batholith @ 18,110 | batholith; batholiths
+Laccolith @ 80,70 | laccolith; laccoliths
+Sill @ 72,80 | sill; sills
+Dyke @ 88,90 | dyke; dykes; dike""", view="D", scope="D",
+      about="A cross-section: a volcano above ground, and the landforms magma makes when it cools underground (intrusive).",
+      shapes=[_rect(0, 60, 100, 60, "#E7DCC8"), _poly([(0, 66), (100, 66)], None, "#C8B79A", 0.3, close=False),
+              _poly([(0, 74), (100, 74)], None, "#C8B79A", 0.3, close=False), _poly([(0, 84), (100, 84)], None, "#C8B79A", 0.3, close=False),
+              _poly([(30, 60), (47, 24), (53, 24), (70, 60)], "#A8A29E", "#57534E"), _poly([(50, 96), (50, 24)], None, "#DC2626", 1.0, close=False),
+              _poly([(53, 26), (58, 38), (63, 50), (66, 58)], None, "#EA580C", 1.0, close=False),
+              _ell(50, 100, 10, 6, "#EF4444", "#991B1B"), _ell(18, 110, 14, 8, "#F87171", "#991B1B"),
+              _ell(80, 72, 8, 3, "#F87171", "#991B1B", a0=0, a1=180), _poly([(62, 80), (95, 80)], None, "#DC2626", 1.0, close=False),
+              _poly([(88, 98), (88, 64)], None, "#DC2626", 1.0, close=False), _t(2, 57, "Ground")])
+# earthquake
+layer("d_quake", _G, "Earthquake – focus, epicentre and waves", 4, r"^Earthquakes – Causes", "diagram",
+      """Focus (hypocentre) @ 50,80 | focus; hypocentre; hypocenter
+Epicentre @ 50,35 | epicentre; epicenter
+P-waves @ 28,66 | P-wave; P-waves; P waves; primary wave; primary waves
+S-waves @ 72,66 | S-wave; S-waves; S waves; secondary wave; secondary waves
+Surface waves @ 80,31 | surface wave; surface waves; L-wave; L-waves; Love wave; Rayleigh
+Seismograph @ 12,31 | seismograph; seismometer; Richter""", view="D", scope="D",
+      about="The focus is where the rocks break underground; the epicentre is the point on the surface right above it.",
+      shapes=[_rect(0, 35, 100, 85, "#E7DCC8"), _poly([(0, 35), (100, 35)], None, "#57534E", 0.6, close=False),
+              _poly([(30, 118), (70, 42)], None, "#991B1B", 0.6, close=False, dash=1)]
+      + [_ell(50, 80, r, r, None, "#DC2626", 0.35, dash=1) for r in (8, 16, 26, 36)]
+      + [_c(50, 80, 1.6, "#DC2626"), _c(50, 35, 1.6, "#DC2626"), _poly([(50, 78), (50, 37)], None, "#991B1B", 0.4, close=False),
+         _rect(9, 29, 6, 6, "#F8FAFC", "#475569")])
+# folds and faults
+layer("d_folds", _G, "Folding and faulting", 4, r"^Folding, Faulting", "diagram",
+      """Anticline @ 28,18 | anticline; anticlines
+Syncline @ 62,40 | syncline; synclines
+Block mountain (horst) @ 14,70 | horst; block mountain; block mountains
+Rift valley (graben) @ 50,86 | rift valley; graben
+Normal fault @ 36,94 | normal fault; fault; faults""", view="D", scope="D",
+      about="Top: rock layers bent by compression into upfolds and downfolds. Bottom: rocks broken along faults; a block sinks between two faults (rift valley) or stands up (block mountain).",
+      shapes=[_poly([(0, 40)] + [(x, 30 - 12 * _m.sin(_m.radians(x * 4.2))) for x in range(0, 101, 4)] + [(100, 40)], "#FDE68A", "#B45309")]
+      + [_poly([(x, 30 + k - 12 * _m.sin(_m.radians(x * 4.2))) for x in range(0, 101, 4)], None, "#B45309", 0.4, close=False) for k in (4, 8)]
+      + [_poly([(0, 72), (35, 72), (35, 118), (0, 118)], "#D6C7A1", "#78716C"), _poly([(35, 88), (65, 88), (65, 118), (35, 118)], "#C4B48F", "#78716C"),
+         _poly([(65, 72), (100, 72), (100, 118), (65, 118)], "#D6C7A1", "#78716C"),
+         _poly([(31, 66), (39, 118)], None, "#991B1B", 0.6, close=False, dash=1), _poly([(69, 66), (61, 118)], None, "#991B1B", 0.6, close=False, dash=1)])
+# clouds
+layer("d_clouds", _G, "Clouds by height", 4, r"^Humidity, Evaporation", "diagram",
+      """Cirrus @ 18,14 | cirrus
+Cirrostratus @ 45,20 | cirrostratus
+Cirrocumulus @ 70,12 | cirrocumulus
+Altostratus @ 20,46 | altostratus
+Altocumulus @ 52,42 | altocumulus
+Stratus @ 18,86 | stratus
+Nimbostratus @ 46,82 | nimbostratus
+Stratocumulus @ 30,72 | stratocumulus
+Cumulus @ 66,88 | cumulus
+Cumulonimbus @ 86,40 | cumulonimbus; thunderstorm cloud""", view="D", scope="D",
+      about="High clouds (above about 6 km), middle clouds (2–6 km) and low clouds; cumulonimbus towers through all levels.",
+      shapes=[_rect(0, 0, 100, 34, "#EEF2FF"), _rect(0, 34, 100, 30, "#F5F3FF"), _rect(0, 64, 100, 46, "#F0F9FF"), _rect(0, 110, 100, 10, "#86EFAC"),
+              _t(2, 3, "High clouds"), _t(2, 37, "Middle clouds"), _t(2, 67, "Low clouds"),
+              _poly([(8, 12), (14, 10), (22, 12), (28, 9)], None, "#94A3B8", 0.6, close=False), _rect(34, 18, 24, 2, "#CBD5E1"),
+              _rect(8, 44, 26, 3, "#CBD5E1"), _rect(8, 84, 26, 3, "#CBD5E1"), _rect(36, 80, 22, 4, "#94A3B8")]
+      + [_c(x, y, r, "#E2E8F0", "#94A3B8", 0.25) for x, y, r in ((48, 40, 2.2), (53, 40, 2.6), (58, 41, 2), (64, 10, 1.4), (68, 9, 1.6), (72, 10, 1.4),
+                                                                 (24, 71, 2.6), (30, 70, 3), (36, 71, 2.6), (62, 90, 3.2), (67, 87, 4), (72, 90, 3.2))]
+      + [_poly([(78, 108), (78, 60), (74, 52), (76, 40), (82, 32), (88, 26), (98, 24), (100, 30), (94, 34), (94, 60), (96, 108)], "#CBD5E1", "#64748B")])
+# cyclone
+layer("d_cyclone", _G, "Tropical cyclone – eye and rain bands", 4, r"^Atmospheric Disturbances", "diagram",
+      """Eye @ 50,58 | eye of the cyclone; eye of a cyclone; calm eye; the eye
+Eye wall @ 58,52 | eye wall; eyewall
+Rain bands @ 80,30 | rain bands; rainbands; spiral bands
+Low pressure centre @ 50,96 | low pressure; centre of low pressure""", view="D", scope="D",
+      about="Seen from above: winds spiral in towards the calm, low-pressure eye (anticlockwise in the northern hemisphere), with the strongest winds in the eye wall.",
+      shapes=[_rect(0, 0, 100, 120, "#DBEAFE")]
+      + [_poly([(50 + (6 + k * 1.1) * _m.cos(_m.radians(a)) * (1 + a / 300), 58 - (6 + k * 1.1) * _m.sin(_m.radians(a)) * (1 + a / 300))
+                for a in range(0, 721, 12)], None, "#94A3B8", 1.2, close=False) for k in (0, 6, 12)]
+      + [_c(50, 58, 4, "#F8FAFC", "#475569", 0.6), _ell(50, 58, 8, 8, None, "#334155", 1.2)])
+# tides
+layer("d_tides", _G, "Tides – spring and neap", 4, r"^Ocean Movements", "diagram",
+      """Spring tide @ 55,42 | spring tide; spring tides
+Neap tide @ 70,98 | neap tide; neap tides
+Moon @ 86,30 | the moon""", view="D", scope="D",
+      about="Top: Sun, Earth and Moon in a line (new and full moon) – the pulls add up into high spring tides. Bottom: Sun and Moon at right angles (first and last quarter) – lower neap tides.",
+      shapes=[_c(10, 30, 7, "#FBBF24", "#F59E0B"), _ell(55, 30, 11, 7, "#93C5FD", "#2563EB", 0.5), _c(55, 30, 6, "#22C55E", "#15803D"), _c(86, 30, 3, "#E5E7EB", "#6B7280"),
+              _c(10, 85, 7, "#FBBF24", "#F59E0B"), _ell(55, 85, 8.5, 8.5, "#BFDBFE", "#2563EB", 0.5), _c(55, 85, 6, "#22C55E", "#15803D"), _c(55, 110, 3, "#E5E7EB", "#6B7280"),
+              _poly([(18, 30), (44, 30)], None, "#F59E0B", 0.4, close=False, dash=1), _poly([(66, 30), (83, 30)], None, "#6B7280", 0.4, close=False, dash=1),
+              _poly([(18, 85), (46, 85)], None, "#F59E0B", 0.4, close=False, dash=1), _poly([(55, 94), (55, 107)], None, "#6B7280", 0.4, close=False, dash=1),
+              _t(2, 8, "New / full moon"), _t(2, 62, "First / last quarter")])
+# soil profile
+layer("d_soilprofile", _G, "Soil profile – the horizons", 4, r"^India – Soil Types", "diagram",
+      """O – organic litter @ 70,12 | organic litter; humus layer
+A – topsoil @ 70,30 | topsoil; top soil
+E – leached layer @ 70,48 | eluviation; leached
+B – subsoil @ 70,66 | subsoil; illuviation
+C – weathered parent rock @ 70,86 | parent material; parent rock; regolith
+R – bedrock @ 70,108 | bedrock""", view="D", scope="D",
+      about="A soil seen from the side, top to bottom: litter, topsoil, the leached layer, subsoil, weathered rock and bedrock.",
+      shapes=[_rect(5, 6, 50, 10, "#4D7C0F"), _rect(5, 16, 50, 22, "#57400F"), _rect(5, 38, 50, 18, "#C8A97A"), _rect(5, 56, 50, 20, "#A16207"),
+              _rect(5, 76, 50, 22, "#D6C7A1"), _rect(5, 98, 50, 20, "#9CA3AF")]
+      + [_c(x, y, 1.6, "#E5E7EB", "#6B7280", 0.2) for x, y in ((12, 82), (25, 90), (40, 84), (48, 93), (18, 94))])
+# rock cycle
+layer("d_rockcycle", _G, "The rock cycle", 4, r"^India – Rocks and Mineral Belts", "diagram",
+      """Igneous rocks @ 50,16 | igneous
+Sedimentary rocks @ 16,92 | sedimentary
+Metamorphic rocks @ 84,92 | metamorphic
+Magma @ 50,58 | magma""", view="D", scope="D",
+      about="Igneous rock cools from magma; weathered and laid down it becomes sedimentary; heat and pressure change rocks into metamorphic; melted, any rock returns to magma.",
+      shapes=[_c(50, 16, 9, "#FCA5A5", "#B91C1C"), _c(16, 92, 9, "#FDE68A", "#B45309"), _c(84, 92, 9, "#C4B5FD", "#6D28D9"), _c(50, 58, 7, "#F87171", "#991B1B"),
+              _poly([(44, 24), (22, 83)], None, "#475569", 0.6, close=False, arrow=1), _poly([(26, 94), (74, 94)], None, "#475569", 0.6, close=False, arrow=1),
+              _poly([(78, 84), (56, 62)], None, "#475569", 0.6, close=False, arrow=1), _poly([(50, 51), (50, 26)], None, "#475569", 0.6, close=False, arrow=1),
+              _t(8, 50, "Weathering, erosion, deposition"), _t(34, 100, "Heat and pressure"), _t(66, 70, "Melting"), _t(52, 40, "Cooling")])
+
 # ---- History
 layer("ivc", "History: India", "Indus Valley sites in India", 1, r"^Indus Valley Civilization – Discovery", "places",
       """Lothal | Gujarat
@@ -667,10 +912,10 @@ print(f"notes: {len(SENT)} sentences")
 PYQ = []
 for b in range(1, 7):
     m = json.load(open(f"{A}/mcq{b}.json", encoding="utf8"))
-    for qs in m["rows"].values():
+    for r, qs in m["rows"].items():
         for q in qs:
             if q["id"].startswith("y"):
-                PYQ.append((q["id"], fold(q.get("s", "") + " " + " ".join(q.get("o", [])))))
+                PYQ.append((q["id"], fold(q.get("s", "") + " " + " ".join(q.get("o", []))), (b, int(r))))
 print(f"PYQs: {len(PYQ)}")
 
 
@@ -699,8 +944,9 @@ def facts(pattern, row_pref, limit=3):
     return [[SENT[i][3], SENT[i][0], SENT[i][1], SENT[i][2]] for i in pick], (list(secs.most_common(1)[0][0]) if secs else None), len(own) + len(other)
 
 
-def pyqs(pattern):
-    return [i for i, t in PYQ if pattern.search(t)]
+def pyqs(pattern, rows=None):
+    """ids of the PYQs naming it; with rows, only the PYQs filed under those sections"""
+    return [i for i, t, at in PYQ if (rows is None or at in rows) and pattern.search(t)]
 
 
 # ---------------------------------------------------------------- geometry
@@ -939,10 +1185,12 @@ for lay in L:
             name, _, ll = head.partition("@")
             name = name.strip()
             lon, lat = [float(v) for v in ll.split(",")]
+            if lay["view"] == "D":
+                lat = -lat
             alts = [a.strip() for a in alts.split(";") if a.strip()]
             pat = rx([name] + alts)
             fx, link, n = facts(pat, rp)
-            q = pyqs(pat)
+            q = pyqs(pat, rows_ok if lay["view"] == "D" else None)
             if not fx and not q:
                 dropped.append(f"{lay['id']}: {name} (not in the notes or PYQs)")
                 continue
@@ -1015,7 +1263,8 @@ for lay in L:
         dropped.append(f"layer {lay['id']}: nothing left")
         continue
     out_layers.append({"id": lay["id"], "g": lay["group"], "t": lay["title"], "b": lay["book"], "r": row, "k": lay["kind"],
-                       "sc": lay["scope"], "v": lay["view"], "o": lay["overlay"], "a": lay["about"], "i": items})
+                       "sc": lay["scope"], "v": lay["view"], "o": lay["overlay"], "a": lay["about"], "i": items,
+                       **({"sh": [{k: v for k, v in sh.items() if v not in (None, 0)} for sh in lay["shapes"]]} if lay["shapes"] else {})})
 
 os.makedirs("tools/data", exist_ok=True)
 json.dump(WD, open(WD_CACHE, "w", encoding="utf8"), ensure_ascii=False, indent=0)

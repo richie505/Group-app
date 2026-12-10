@@ -170,14 +170,17 @@ private fun <T> ChipRow(items: List<T>, selected: T, label: (T) -> String, small
 private fun LayerCard(layer: MapLayer, layerIx: Int, nav: Nav) {
     val counts = layer.items.groupingBy { it.type }.eachCount()
     val diagram = layer.items.count { it.type == 'l' && it.color != null }
-    val what = listOfNotNull(
+    val what = if (layer.view == "D") "${layer.items.size} parts" else listOfNotNull(
         counts['p']?.let { "$it places" }, (counts['l'] ?: 0).minus(diagram).takeIf { it > 0 }?.let { "$it rivers" },
         diagram.takeIf { it > 0 }?.let { "$it diagram lines" }, counts['r']?.let { "$it concepts" },
     ).joinToString(" · ")
     Text(layer.title, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.Bold, color = C.Ink))
     Text(listOf(what, "${layer.pyqCount} PYQs").filter { it.isNotBlank() }.joinToString(" · "), style = TextStyle(fontSize = 13.sp, color = C.Muted))
     if (layer.about.isNotBlank()) Text(layer.about, Modifier.padding(top = 6.dp), style = TextStyle(fontSize = 13.sp, color = C.Body))
-    Text("Tap a pin, river or shaded area for what your notes say about it.", Modifier.padding(top = 6.dp), style = TextStyle(fontSize = 13.sp, color = C.Body))
+    Text(
+        if (layer.view == "D") "Tap a part of the diagram for what your notes say about it." else "Tap a pin, river or shaded area for what your notes say about it.",
+        Modifier.padding(top = 6.dp), style = TextStyle(fontSize = 13.sp, color = C.Body),
+    )
     Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Action("Read the topic") { nav.row(layer.book, layer.row) }
         if (layer.pyqCount > 0) Action("Practise its PYQs (${layer.pyqCount})", filled = true) { nav.quiz("map", 0, MapData.quizIndex(layerIx, 999)) }
@@ -190,6 +193,7 @@ private fun ItemCard(layer: MapLayer, layerIx: Int, itemIx: Int, item: MapItem, 
         item.type == 'l' && item.color != null -> "Diagram"
         item.type == 'l' -> "River"
         item.type == 'r' -> "Concept"
+        item.regionLabel && layer.view == "D" -> "Part"
         item.regionLabel -> "Region"
         else -> "Place"
     }
@@ -231,12 +235,13 @@ private fun Action(text: String, filled: Boolean = false, onClick: () -> Unit) {
 private fun viewBox(v: String) = when (v) {
     "AP" -> floatArrayOf(76.6f, 12.5f, 84.9f, 19.3f)
     "W" -> floatArrayOf(-180f, -58f, 180f, 80f)
+    "D" -> floatArrayOf(0f, -120f, 100f, 0f) // a concept diagram, 100 x 120 units
     else -> floatArrayOf(68f, 6.5f, 97.5f, 37.2f)
 }
 
 /** Equirectangular projection fitted to the canvas: lon/lat -> base pixels (before pan and zoom). */
-private class Proj(size: IntSize, box: FloatArray) {
-    private val k = cos(Math.toRadians(((box[1] + box[3]) / 2).toDouble())).toFloat()
+private class Proj(size: IntSize, box: FloatArray, flat: Boolean = false) {
+    private val k = if (flat) 1f else cos(Math.toRadians(((box[1] + box[3]) / 2).toDouble())).toFloat()
     private val s = min(size.width / ((box[2] - box[0]) * k), size.height / (box[3] - box[1])) * 0.96f
     private val ox = (size.width - (box[2] - box[0]) * k * s) / 2
     private val oy = (size.height - (box[3] - box[1]) * s) / 2
@@ -244,6 +249,7 @@ private class Proj(size: IntSize, box: FloatArray) {
     private val lat1 = box[3]
     fun x(lon: Float) = ox + (lon - lon0) * k * s
     fun y(lat: Float) = oy + (lat1 - lat) * s
+    fun len(v: Float) = v * s
     fun path(rings: List<FloatArray>, close: Boolean) = Path().apply {
         rings.forEach { r ->
             moveTo(x(r[0]), y(r[1]))
@@ -259,7 +265,11 @@ private fun MapCanvas(data: MapData, layer: MapLayer, itemIx: Int, onItem: (Int)
     var size by remember { mutableStateOf(IntSize.Zero) }
     var zoom by remember(layer.id) { mutableFloatStateOf(1f) }
     var pan by remember(layer.id) { mutableStateOf(Offset.Zero) }
-    val proj = remember(size, layer.view) { if (size == IntSize.Zero) null else Proj(size, viewBox(layer.view)) }
+    val diagram = layer.view == "D"
+    val proj = remember(size, layer.view) { if (size == IntSize.Zero) null else Proj(size, viewBox(layer.view), flat = diagram) }
+    val shapePaths = remember(proj, layer.id) {
+        proj?.let { p -> layer.shapes.map { sh -> sh to if (sh.kind == 'p' || sh.kind == 'l') p.path(listOf(sh.pts), sh.kind == 'p') else null } }
+    }
     val world = layer.view == "W"
     // the world map is wide: on a phone it opens a little zoomed in, on Africa and Asia (pinch out for the whole world)
     androidx.compose.runtime.LaunchedEffect(proj, layer.id) {
@@ -284,7 +294,7 @@ private fun MapCanvas(data: MapData, layer: MapLayer, itemIx: Int, onItem: (Int)
     fun toBase(p: Offset) = (p - pan) / zoom
 
     Canvas(
-        Modifier.fillMaxSize().clipToBounds().background(Color(0xFFDCEBF5)).onSizeChanged { size = it }
+        Modifier.fillMaxSize().clipToBounds().background(if (diagram) Color(0xFFFCFCFA) else Color(0xFFDCEBF5)).onSizeChanged { size = it }
             .pointerInput(layer.id) {
                 detectTransformGestures { centroid, dPan, dZoom, _ ->
                     val z = (zoom * dZoom).coerceIn(1f, 12f)
@@ -312,6 +322,7 @@ private fun MapCanvas(data: MapData, layer: MapLayer, itemIx: Int, onItem: (Int)
                         layer.items.withIndex().filter { it.value.type == 'l' }.minByOrNull { (_, it) -> lineDistance(p, it.lines, b) }
                             ?.takeIf { (_, it) -> lineDistance(p, it.lines, b) < touch * 0.6f }
                             ?.let { onItem(it.index); return@detectTapGestures }
+                        if (diagram) return@detectTapGestures
                         // 3. a shaded concept containing the tapped state / district, else just the area's name
                         val hit = if (world) data.countries.firstOrNull { inside(p, it.rings, b) }?.name
                         else (if (showDistricts) data.districts else emptyList()).firstOrNull { inside(p, it.rings, b) }?.name
@@ -328,13 +339,28 @@ private fun MapCanvas(data: MapData, layer: MapLayer, itemIx: Int, onItem: (Int)
         val p = proj ?: return@Canvas
         val px = 1f / zoom
         withTransform({ translate(pan.x, pan.y); scale(zoom, zoom, Offset.Zero) }) {
+            // a concept diagram: its own drawing, no map
+            shapePaths?.forEach { (sh, path) ->
+                val stroke = Stroke(width = (sh.width * 2.2f).dp.toPx() * px, pathEffect = if (sh.dashed) PathEffect.dashPathEffect(floatArrayOf(8f * px, 6f * px)) else null)
+                when (sh.kind) {
+                    'c' -> {
+                        val c = Offset(p.x(sh.pts[0]), p.y(sh.pts[1])); val r = p.len(sh.r)
+                        sh.fill?.let { drawCircle(Color(it), r, c) }
+                        sh.stroke?.let { drawCircle(Color(it), r, c, style = stroke) }
+                    }
+                    'p', 'l' -> if (path != null) {
+                        sh.fill?.let { if (sh.kind == 'p') drawPath(path, Color(it)) }
+                        sh.stroke?.let { drawPath(path, Color(it), style = stroke) }
+                    }
+                }
+            }
             // the world's countries: the whole map in the world view, India's neighbours elsewhere
-            countryPaths?.forEach { path ->
+            if (!diagram) countryPaths?.forEach { path ->
                 drawPath(path, if (world) LAND else NEIGHBOUR)
                 drawPath(path, BORDER, style = Stroke(width = (if (world) 0.8f else 1f).dp.toPx() * px))
             }
             platePaths?.let { drawPath(it, Color(0xFFC62828), style = Stroke(width = 1.6.dp.toPx() * px)) }
-            if (!world) statePaths?.forEach { (n, path) ->
+            if (!world && !diagram) statePaths?.forEach { (n, path) ->
                 drawPath(path, if (layer.scope == "IN" && n in shaded) REGION.copy(alpha = 0.55f) else LAND)
                 drawPath(path, BORDER, style = Stroke(width = 1.2.dp.toPx() * px))
             }
@@ -358,6 +384,13 @@ private fun MapCanvas(data: MapData, layer: MapLayer, itemIx: Int, onItem: (Int)
             val c = Offset(sx(at.first), sy(at.second))
             if (c.x < -40 || c.y < -40 || c.x > size.width + 40 || c.y > size.height + 40) return@forEachIndexed
             val on = i == itemIx
+            if (it.regionLabel && diagram) {
+                // a part of a diagram: a small dot and its name
+                drawCircle(Color.White, (if (on) 7f else 5f).dp.toPx(), c)
+                drawCircle(if (on) REGION else C.Ink, (if (on) 5f else 3.2f).dp.toPx(), c)
+                label(measurer, it.name, c + Offset(7.dp.toPx(), -8.dp.toPx()), on, if (on) REGION else C.Ink)
+                return@forEachIndexed
+            }
             if (it.regionLabel) {
                 drawCircle(if (on) REGION else Color(0xFF6D28D9), (if (on) 8f else 6f).dp.toPx(), c, style = Stroke(width = 2.dp.toPx()))
                 label(measurer, it.name, c + Offset(9.dp.toPx(), -8.dp.toPx()), on, Color(0xFF6D28D9))
@@ -366,6 +399,19 @@ private fun MapCanvas(data: MapData, layer: MapLayer, itemIx: Int, onItem: (Int)
             drawCircle(Color.White, (if (on) 9 else 6).dp.toPx(), c)
             drawCircle(if (on) REGION else PIN, (if (on) 7f else 4.5f).dp.toPx(), c)
             if (labelAll || on) label(measurer, it.name, c + Offset(7.dp.toPx(), -8.dp.toPx()), on)
+        }
+        // a diagram's arrowheads and captions, at screen size
+        layer.shapes.forEach { sh ->
+            if (sh.kind == 'l' && sh.arrow && sh.pts.size >= 4) {
+                val n = sh.pts.size
+                val a = Offset(sx(sh.pts[n - 4]), sy(sh.pts[n - 3])); val b = Offset(sx(sh.pts[n - 2]), sy(sh.pts[n - 1]))
+                val u = (b - a) / (b - a).getDistance().coerceAtLeast(1f); val h = 9.dp.toPx()
+                drawPath(Path().apply {
+                    moveTo(b.x, b.y); lineTo(b.x - h * u.x + h * 0.55f * u.y, b.y - h * u.y - h * 0.55f * u.x)
+                    lineTo(b.x - h * u.x - h * 0.55f * u.y, b.y - h * u.y + h * 0.55f * u.x); close()
+                }, sh.stroke?.let { Color(it) } ?: C.Muted)
+            }
+            if (sh.kind == 't') label(measurer, sh.text, Offset(sx(sh.pts[0]), sy(sh.pts[1])), false, sh.stroke?.let { Color(it) } ?: C.Muted)
         }
         // arrow heads on diagram lines (currents, winds), at screen size
         layer.items.forEachIndexed { i, it ->

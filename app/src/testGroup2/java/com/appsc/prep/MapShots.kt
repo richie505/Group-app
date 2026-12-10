@@ -116,6 +116,32 @@ class MapShots {
 
     @Test fun worldWater() = shot("12_world_water") { world("World rivers, lakes, seas, straits and canals") }
 
+    private fun concept(title: String) {
+        rule.onNodeWithText("Geography · Concepts").performScrollTo().performClick()
+        rule.waitForIdle()
+        rule.onAllNodesWithText(title)[0].performScrollTo().performClick()
+    }
+
+    @Test fun conceptSolar() = shot("13_solar") { concept("The solar system") }
+
+    @Test fun conceptInterior() = shot("14_interior") { concept("Interior of the Earth") }
+
+    @Test fun conceptSeasons() = shot("15_seasons") { concept("Revolution of the Earth and the seasons") }
+
+    @Test fun conceptAtmosphere() = shot("16_atmosphere") { concept("Layers of the atmosphere") }
+
+    @Test fun conceptLandforms() = shot("17_landforms") { concept("Landforms – rivers, glaciers, deserts and karst") }
+
+    @Test fun conceptOcean() = shot("18_ocean_floor") { concept("Relief of the ocean floor") }
+
+    @Test fun conceptVolcano() = shot("19_volcano") { concept("Volcano and intrusive landforms") }
+
+    @Test fun conceptClouds() = shot("20_clouds") { concept("Clouds by height") }
+
+    @Test fun conceptTides() = shot("21_tides") { concept("Tides – spring and neap") }
+
+    @Test fun conceptRocks() = shot("22_rock_cycle") { concept("The rock cycle") }
+
     @Test fun crops() = shot("7_crops") {
         rule.onNodeWithText("Crops of India – where they grow").performScrollTo().performClick()
         rule.waitForIdle()
