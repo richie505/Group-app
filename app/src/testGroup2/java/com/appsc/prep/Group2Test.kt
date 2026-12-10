@@ -451,6 +451,24 @@ class Group2Test {
         }
     }
 
+    /** A badge unlocked: its medal pops up and catches the light. */
+    @Test fun badgeUnlockShot() {
+        val store = ProgressStore(PrefsStorage(ctx))
+        store.lucky = { false }
+        for (i in 1..9) store.recordAnswer("u$i", true)
+        rule.setContent { PrepTheme { CompositionLocalProvider(LocalApp provides AppState(repo, store, AndroidPlatform(ctx))) {
+            androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) { GameFeedback() }
+        } } }
+        rule.waitForIdle()
+        rule.mainClock.autoAdvance = false
+        store.recordAnswer("u10", true) // the 10th: "First Steps"
+        assertTrue("a10" in store.lastGain!!.badges.map { it.id })
+        androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications()
+        rule.mainClock.advanceTimeBy(1300)
+        rule.onNodeWithText("BADGE UNLOCKED").assertExists()
+        rule.onRoot().captureRoboImage("screenshots/group2/35_badge_unlocked.png")
+    }
+
     /** A new level: the whole screen celebrates. */
     @Test fun levelUpShot() {
         val store = ProgressStore(PrefsStorage(ctx))
@@ -672,6 +690,11 @@ class Group2Test {
         val next = com.appsc.prep.data.Game.nextBadge(st, emptySet())
         assertTrue(next != null)
         val store = ProgressStore(PrefsStorage(ctx))
+        store.lucky = { false }
+        // some unlocked, some locked
+        for (i in 1..130) store.recordAnswer(if (i % 4 == 0) "y$i" else "b$i", i % 23 != 0)
+        for (i in 1..12) store.setDone("1:2:$i", true)
+        assertTrue(store.badges.size >= 6)
         shot("32_badges", AppState(repo, store, AndroidPlatform(ctx))) {
             androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(16.dp)) {
                 com.appsc.prep.ui.components.GameCard()
