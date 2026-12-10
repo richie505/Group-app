@@ -98,8 +98,28 @@ fun MapScreen(nav: Nav) {
         val inGroup = data.layers.withIndex().filter { it.value.group == group }
         ChipRow(inGroup.map { it.index }, layerIx, label = { data.layers[it].title }, small = true) { pickLayer(it) }
 
+        // the base map under any topic: plain, political (states in colours) or physical (height and depth)
+        var baseOverride by rememberSaveable(layer.id) { mutableStateOf<String?>(null) }
+        val base = baseOverride ?: layer.overlay.takeIf { it == "political" || it == "physical" } ?: "plain"
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            MapCanvas(data, layer, itemIx, onItem = { itemIx = it; area = null }, onArea = { itemIx = -1; area = it })
+            MapCanvas(data, layer, itemIx, base, onItem = { itemIx = it; area = null }, onArea = { itemIx = -1; area = it })
+            if (layer.view != "D" && data.atlas != null) {
+                Row(
+                    Modifier.align(Alignment.TopStart).padding(8.dp).clip(RoundedCornerShape(10.dp))
+                        .background(Color.White.copy(alpha = 0.94f)).border(1.dp, C.Line, RoundedCornerShape(10.dp)).padding(3.dp),
+                ) {
+                    listOf("plain" to "Plain", "political" to "Political", "physical" to "Physical").forEach { (k, t) ->
+                        val on = k == base
+                        Text(
+                            t,
+                            Modifier.clip(RoundedCornerShape(8.dp)).background(if (on) C.Accent else Color.Transparent)
+                                .clickable { baseOverride = k }.padding(horizontal = 10.dp, vertical = 6.dp),
+                            style = TextStyle(fontSize = 12.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, color = if (on) Color.White else C.Body),
+                        )
+                    }
+                }
+            }
+            if (base == "physical" && layer.view != "D") ReliefKey(Modifier.align(Alignment.BottomStart).padding(8.dp))
             if (layer.kind == "regions") {
                 // the concepts of a concept map, as a legend to pick from
                 Column(
@@ -190,6 +210,7 @@ private fun LayerCard(layer: MapLayer, layerIx: Int, nav: Nav) {
 @Composable
 private fun ItemCard(layer: MapLayer, layerIx: Int, itemIx: Int, item: MapItem, data: MapData, nav: Nav) {
     val kind = when {
+        item.symbol.isNotBlank() -> SYMBOL_NAMES[item.symbol] ?: item.symbol.replaceFirstChar { it.uppercase() }
         item.type == 'l' && item.color != null -> "Diagram"
         item.type == 'l' -> "River"
         item.type == 'r' -> "Concept"
@@ -199,6 +220,7 @@ private fun ItemCard(layer: MapLayer, layerIx: Int, itemIx: Int, item: MapItem, 
     }
     Text(item.name, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.Bold, color = C.Ink))
     Text("$kind · ${layer.title}", style = TextStyle(fontSize = 12.sp, color = C.Muted))
+    if (item.desc.isNotBlank()) Text(item.desc, Modifier.padding(top = 4.dp), style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = C.Accent))
     if (item.type == 'r') {
         Text(
             if (item.regions.isEmpty()) "The notes name no " + (if (layer.scope == "AP") "district" else "state") + " for it."
@@ -212,7 +234,8 @@ private fun ItemCard(layer: MapLayer, layerIx: Int, itemIx: Int, item: MapItem, 
             Text(f.text, style = TextStyle(fontSize = 14.sp, color = C.Body, lineHeight = 19.sp))
         }
     }
-    if (item.facts.isEmpty()) Text("Asked in PYQs; the notes have no line on it yet.", Modifier.padding(top = 6.dp), style = TextStyle(fontSize = 13.sp, color = C.Muted))
+    if (item.facts.isEmpty() && item.pyqs.isEmpty() && item.symbol.isNotBlank()) Text("Your notes and PYQs do not name it yet: a map fact to know.", Modifier.padding(top = 6.dp), style = TextStyle(fontSize = 13.sp, color = C.Muted))
+    else if (item.facts.isEmpty()) Text("Asked in PYQs; the notes have no line on it yet.", Modifier.padding(top = 6.dp), style = TextStyle(fontSize = 13.sp, color = C.Muted))
     Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         item.page?.let { (b, r, s) -> Action("Open notes") { nav.read(b, r, s) } }
         if (item.pyqs.isNotEmpty()) Action("PYQs (${item.pyqs.size})", filled = true) { nav.quiz("map", 0, MapData.quizIndex(layerIx, itemIx)) }
@@ -261,7 +284,7 @@ private class Proj(size: IntSize, box: FloatArray, flat: Boolean = false) {
 }
 
 @Composable
-private fun MapCanvas(data: MapData, layer: MapLayer, itemIx: Int, onItem: (Int) -> Unit, onArea: (String) -> Unit) {
+private fun MapCanvas(data: MapData, layer: MapLayer, itemIx: Int, base: String, onItem: (Int) -> Unit, onArea: (String) -> Unit) {
     var size by remember { mutableStateOf(IntSize.Zero) }
     var zoom by remember(layer.id) { mutableFloatStateOf(1f) }
     var pan by remember(layer.id) { mutableStateOf(Offset.Zero) }
@@ -286,6 +309,20 @@ private fun MapCanvas(data: MapData, layer: MapLayer, itemIx: Int, onItem: (Int)
     val districtPaths = remember(proj) { proj?.let { p -> data.districts.map { it.name to p.path(it.rings, true) } } }
     val riverPaths = remember(proj, layer.id) { proj?.let { p -> layer.items.mapIndexed { i, it -> if (it.type == 'l') i to p.path(it.lines, false) else null }.filterNotNull() } }
     val overlay = remember(proj, layer.overlay) { proj?.let { overlayPaths(it, layer.overlay) } }
+    val reliefKey = when (layer.view) { "AP" -> "AP"; "W" -> "W"; else -> "IN" }
+    val relief = remember(proj, reliefKey) {
+        val v = data.atlas?.views?.get(reliefKey)
+        if (proj == null || v == null) null else ReliefPaths(
+            v.sea.map { it.e to proj.path(it.rings, true).apply { fillType = androidx.compose.ui.graphics.PathFillType.EvenOdd } },
+            v.land.map { it.e to proj.path(it.rings, true).apply { fillType = androidx.compose.ui.graphics.PathFillType.EvenOdd } },
+            proj.path(v.lakes, true).apply { fillType = androidx.compose.ui.graphics.PathFillType.EvenOdd },
+            proj.path(v.ice, true).apply { fillType = androidx.compose.ui.graphics.PathFillType.EvenOdd },
+            proj.path(v.rivers, false),
+        )
+    }
+    val countryNames = remember { data.countries.map { it.name } }
+    val political = base == "political"
+    val physical = base == "physical" && relief != null
     val measurer = rememberTextMeasurer()
     val showDistricts = layer.scope == "AP" || layer.view == "AP"
     val selected = layer.items.getOrNull(itemIx)
@@ -355,18 +392,48 @@ private fun MapCanvas(data: MapData, layer: MapLayer, itemIx: Int, onItem: (Int)
                 }
             }
             // the world's countries: the whole map in the world view, India's neighbours elsewhere
-            if (!diagram) countryPaths?.forEach { path ->
-                drawPath(path, if (world) LAND else NEIGHBOUR)
-                drawPath(path, BORDER, style = Stroke(width = (if (world) 0.8f else 1f).dp.toPx() * px))
+            // the physical map: the sea's depth under everything
+            if (physical && !diagram) relief!!.sea.forEach { (e, path) -> drawPath(path, if (e <= -2000) DEEP2 else DEEP1) }
+            if (!diagram) countryPaths?.forEachIndexed { ci, path ->
+                val fill = when {
+                    physical -> LOWLAND
+                    political && world -> PALETTE[(data.atlas?.colors?.get('c')?.get(countryNames[ci]) ?: 0) % PALETTE.size]
+                    world -> LAND
+                    else -> NEIGHBOUR
+                }
+                drawPath(path, fill)
+                if (!physical) drawPath(path, BORDER, style = Stroke(width = (if (world) 0.8f else 1f).dp.toPx() * px))
             }
             platePaths?.let { drawPath(it, Color(0xFFC62828), style = Stroke(width = 1.6.dp.toPx() * px)) }
             if (!world && !diagram) statePaths?.forEach { (n, path) ->
-                drawPath(path, if (layer.scope == "IN" && n in shaded) REGION.copy(alpha = 0.55f) else LAND)
-                drawPath(path, BORDER, style = Stroke(width = 1.2.dp.toPx() * px))
+                val fill = when {
+                    layer.scope == "IN" && n in shaded -> REGION.copy(alpha = 0.55f)
+                    physical -> LOWLAND
+                    political && !showDistricts -> PALETTE[(data.atlas?.colors?.get('s')?.get(n) ?: 0) % PALETTE.size]
+                    political -> if (n == "Andhra Pradesh") LAND else NEIGHBOUR
+                    else -> LAND
+                }
+                drawPath(path, fill)
+            }
+            if (showDistricts && political && !diagram) districtPaths?.forEach { (n, path) ->
+                if (!(layer.scope == "AP" && n in shaded)) drawPath(path, PALETTE[(data.atlas?.colors?.get('d')?.get(n) ?: 0) % PALETTE.size])
+            }
+            // the physical map: land by height, glaciers, lakes and rivers
+            if (physical && !diagram) {
+                relief!!.land.forEach { (e, path) -> drawPath(path, HEIGHT[e] ?: LOWLAND) }
+                drawPath(relief.ice, Color.White.copy(alpha = 0.9f))
+            }
+            if ((physical || political) && !diagram && relief != null) {
+                drawPath(relief.lakes, LAKE)
+                if (physical) drawPath(relief.rivers, RIVER.copy(alpha = 0.75f), style = Stroke(width = 0.9.dp.toPx() * px))
+            }
+            if (physical && !diagram) countryPaths?.forEach { path -> drawPath(path, Color(0x99665544), style = Stroke(width = 0.9.dp.toPx() * px)) }
+            if (!world && !diagram) statePaths?.forEach { (_, path) ->
+                drawPath(path, if (physical) Color(0x99665544) else BORDER, style = Stroke(width = (if (political) 1.4f else 1.2f).dp.toPx() * px))
             }
             if (showDistricts) districtPaths?.forEach { (n, path) ->
                 if (layer.scope == "AP" && n in shaded) drawPath(path, REGION.copy(alpha = 0.6f))
-                drawPath(path, DISTRICT, style = Stroke(width = 0.8.dp.toPx() * px))
+                drawPath(path, if (political) BORDER else DISTRICT, style = Stroke(width = 0.8.dp.toPx() * px))
             }
             overlay?.forEach { o -> drawPath(o.path, o.color, style = Stroke(width = o.width.dp.toPx() * px, pathEffect = if (o.dashed) PathEffect.dashPathEffect(floatArrayOf(10f * px, 7f * px)) else null)) }
             riverPaths?.forEach { (i, path) ->
@@ -379,7 +446,40 @@ private fun MapCanvas(data: MapData, layer: MapLayer, itemIx: Int, onItem: (Int)
         fun sx(lon: Float) = p.x(lon) * zoom + pan.x
         fun sy(lat: Float) = p.y(lat) * zoom + pan.y
         val labelAll = layer.items.count { it.type == 'p' } <= 16 || zoom >= 2.2f
+        val placed = mutableListOf<androidx.compose.ui.geometry.Rect>()
+        // the political map's names: states, AP districts or countries (under the places' own labels)
+        val nameSet = when {
+            !political || diagram -> null
+            world -> 'c'
+            showDistricts -> 'd'
+            else -> 's'
+        }
+        // the selected item's label first, then by importance, then the area names
+        val atlasItems = layer.items.withIndex().filter { it.value.symbol.isNotBlank() && it.value.at != null }
+        val order = atlasItems.sortedWith(compareBy({ it.index != itemIx }, { it.value.rank }))
+        order.forEach { (i, it) ->
+            val at = it.at!!
+            val c = Offset(sx(at.first), sy(at.second))
+            if (c.x < -40 || c.y < -40 || c.x > size.width + 40 || c.y > size.height + 40) return@forEach
+            val on = i == itemIx
+            val visible = on || zoom >= minZoom(it.rank, world)
+            if (!visible && it.regionLabel) return@forEach
+            symbol(it.symbol, c, on)
+            if (!visible) return@forEach
+            val (color, style) = labelStyle(it.symbol, it.rank, on)
+            placeLabel(measurer, it.name, c, it.regionLabel, color, style, placed, force = on)
+        }
+        nameSet?.let { k ->
+            val labels = data.atlas?.labels?.get(k).orEmpty()
+            labels.forEach { (n, ll) ->
+                val c = Offset(sx(ll.first), sy(ll.second))
+                if (c.x < 0 || c.y < 0 || c.x > size.width || c.y > size.height) return@forEach
+                if (k == 'c' && zoom < 1.6f && n.length > 9) return@forEach
+                placeLabel(measurer, if (k == 'c') n else n.uppercase(), c, true, AREA_NAME, TextStyle(fontSize = 9.sp, fontWeight = FontWeight.SemiBold, color = AREA_NAME, letterSpacing = if (k == 'c') 0.sp else 0.6.sp), placed, force = false)
+            }
+        }
         layer.items.forEachIndexed { i, it ->
+            if (it.symbol.isNotBlank()) return@forEachIndexed
             val at = it.at ?: return@forEachIndexed
             val c = Offset(sx(at.first), sy(at.second))
             if (c.x < -40 || c.y < -40 || c.x > size.width + 40 || c.y > size.height + 40) return@forEachIndexed
@@ -444,6 +544,117 @@ private fun MapCanvas(data: MapData, layer: MapLayer, itemIx: Int, onItem: (Int)
 }
 
 private val LAND = Color(0xFFF7F3EA)
+private val LOWLAND = Color(0xFFA9CF8E)
+private val DEEP1 = Color(0xFFA8CCE8)
+private val DEEP2 = Color(0xFF86B3DC)
+private val LAKE = Color(0xFF7DB8E3)
+private val AREA_NAME = Color(0xFF5B5346)
+/** Land height colours, from the 200 m band up (a school atlas's: green lowlands to brown mountains and snow). */
+private val HEIGHT = mapOf(
+    200 to Color(0xFFD3E29C), 500 to Color(0xFFF1E2A4), 1000 to Color(0xFFE8C07F), 2000 to Color(0xFFCD955E),
+    3000 to Color(0xFFA6683F), 4500 to Color(0xFFEDE9E4),
+)
+/** The political map's fills: soft colours, neighbours never the same. */
+private val PALETTE = listOf(
+    Color(0xFFF6D7A7), Color(0xFFC9E4C5), Color(0xFFF7C6C7), Color(0xFFC7D8F0), Color(0xFFE8D4F2), Color(0xFFFCE9A9), Color(0xFFCDEBE4), Color(0xFFF2D0B4),
+)
+private val SYMBOL_NAMES = mapOf(
+    "capital" to "Capital", "hq" to "District headquarters", "city" to "City", "peak" to "Peak", "pass" to "Pass", "lake" to "Lake",
+    "glacier" to "Glacier", "island" to "Island", "river" to "River", "range" to "Range / hills", "plateau" to "Plateau",
+    "desert" to "Desert", "plain" to "Plain / lowland", "sea" to "Sea / gulf / strait",
+)
+
+private class ReliefPaths(val sea: List<Pair<Int, Path>>, val land: List<Pair<Int, Path>>, val lakes: Path, val ice: Path, val rivers: Path)
+
+/** From which zoom an item's label shows: the most important at once, the rest as you zoom in. */
+private fun minZoom(rank: Int, world: Boolean) = if (world) when (rank) { 1 -> 1f; 2 -> 1.9f; 3 -> 3f; else -> 4.5f }
+else when (rank) { 1, 2 -> 1f; 3 -> 1.5f; 4 -> 2.2f; else -> 3f }
+
+private fun labelStyle(symbol: String, rank: Int, on: Boolean): Pair<Color, TextStyle> {
+    val c = when (symbol) {
+        "range" -> Color(0xFF7A4A1E); "plateau" -> Color(0xFF9A5B12); "desert" -> Color(0xFFA0651A); "plain" -> Color(0xFF2E6B2E)
+        "sea" -> Color(0xFF1F5C99); "river", "lake", "glacier" -> Color(0xFF1F6FB0); "peak" -> Color(0xFF6D3B1F); "pass" -> Color(0xFF6B2D8C)
+        "capital" -> Color(0xFFB3261E); else -> C.Ink
+    }
+    val italic = symbol in setOf("range", "plateau", "desert", "plain", "sea", "river", "lake", "glacier")
+    val size = when { on -> 13.sp; rank <= 1 -> 12.sp; rank == 2 -> 11.sp; else -> 10.sp }
+    return (if (on) REGION else c) to TextStyle(
+        fontSize = size, color = if (on) REGION else c, fontWeight = if (on || rank <= 2) FontWeight.Bold else FontWeight.Medium,
+        fontStyle = if (italic) androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal,
+        letterSpacing = if (symbol in setOf("range", "sea") && rank <= 2) 0.8.sp else 0.sp,
+    )
+}
+
+/** An atlas symbol at screen size: a star for a capital, a triangle for a peak, a diamond for a pass ... */
+private fun DrawScope.symbol(kind: String, c: Offset, on: Boolean) {
+    val s = (if (on) 1.45f else 1f) * 1.dp.toPx()
+    fun poly(vararg pts: Float, fill: Color) {
+        val p = Path().apply { moveTo(c.x + pts[0] * s, c.y + pts[1] * s); var i = 2; while (i < pts.size) { lineTo(c.x + pts[i] * s, c.y + pts[i + 1] * s); i += 2 }; close() }
+        drawPath(p, Color.White, style = Stroke(width = 3f * s)); drawPath(p, fill)
+    }
+    when (kind) {
+        "capital" -> {
+            val star = FloatArray(20)
+            for (k in 0 until 10) { val r = if (k % 2 == 0) 7f else 3f; val a = Math.toRadians(-90.0 + k * 36.0); star[2 * k] = (r * kotlin.math.cos(a)).toFloat(); star[2 * k + 1] = (r * kotlin.math.sin(a)).toFloat() }
+            poly(*star, fill = if (on) REGION else Color(0xFFC62828))
+        }
+        "hq" -> poly(-4f, -4f, 4f, -4f, 4f, 4f, -4f, 4f, fill = if (on) REGION else Color(0xFF37474F))
+        "city" -> { drawCircle(Color.White, 5f * s, c); drawCircle(if (on) REGION else Color(0xFF455A64), 3.4f * s, c) }
+        "peak" -> poly(0f, -6f, 5.5f, 4f, -5.5f, 4f, fill = if (on) REGION else Color(0xFF6D3B1F))
+        "pass" -> poly(0f, -5f, 4f, 0f, 0f, 5f, -4f, 0f, fill = if (on) REGION else Color(0xFF6B2D8C))
+        "lake", "river" -> { drawCircle(Color.White, 5.5f * s, c); drawCircle(if (on) REGION else Color(0xFF1F6FB0), 3.8f * s, c) }
+        "glacier" -> { drawCircle(Color(0xFF1F6FB0), 5.5f * s, c); drawCircle(Color.White, 3.8f * s, c) }
+        "island" -> { drawCircle(Color.White, 5.5f * s, c); drawCircle(if (on) REGION else Color(0xFF2E7D32), 3.8f * s, c) }
+        else -> if (on) drawCircle(REGION, 5f * s, c, style = Stroke(width = 2f * s))
+    }
+}
+
+/** A label beside its point (or centred on it for a region), skipped if it would cover one already drawn. */
+private fun DrawScope.placeLabel(
+    m: androidx.compose.ui.text.TextMeasurer, text: String, at: Offset, centred: Boolean, color: Color, style: TextStyle,
+    placed: MutableList<androidx.compose.ui.geometry.Rect>, force: Boolean,
+) {
+    val r = m.measure(text, style.copy(color = color))
+    val w = r.size.width.toFloat(); val h = r.size.height.toFloat()
+    val candidates = if (centred) listOf(Offset(at.x - w / 2, at.y - h / 2))
+    else listOf(Offset(at.x + 8.dp.toPx(), at.y - h / 2), Offset(at.x - w - 8.dp.toPx(), at.y - h / 2), Offset(at.x - w / 2, at.y - h - 6.dp.toPx()), Offset(at.x - w / 2, at.y + 6.dp.toPx()))
+    val pick = candidates.firstOrNull { p ->
+        val rect = androidx.compose.ui.geometry.Rect(p, Size(w, h))
+        p.x >= 0 && p.y >= 0 && p.x + w <= size.width && p.y + h <= size.height && placed.none { it.overlaps(rect) }
+    } ?: if (force) candidates.first() else return
+    placed += androidx.compose.ui.geometry.Rect(pick - Offset(2f, 1f), Size(w + 4f, h + 2f))
+    // a soft white halo so names read over any colour
+    drawText(m.measure(text, style.copy(color = Color.White.copy(alpha = 0.9f))), topLeft = pick + Offset(0.8f, 0.8f))
+    drawText(m.measure(text, style.copy(color = Color.White.copy(alpha = 0.9f))), topLeft = pick - Offset(0.8f, 0.8f))
+    drawText(r, topLeft = pick)
+}
+
+/** The physical map's key: land height and sea depth colours. */
+@Composable
+private fun ReliefKey(modifier: Modifier = Modifier) {
+    Column(
+        modifier.clip(RoundedCornerShape(8.dp)).background(Color.White.copy(alpha = 0.92f)).border(1.dp, C.Line, RoundedCornerShape(8.dp)).padding(6.dp),
+    ) {
+        Text("Height (m)", style = TextStyle(fontSize = 9.sp, fontWeight = FontWeight.Bold, color = C.Body))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            (listOf(0 to LOWLAND) + HEIGHT.entries.map { it.key to it.value }).forEach { (e, c) ->
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(Modifier.size(width = 22.dp, height = 9.dp).background(c).border(0.5.dp, Color(0x22000000)))
+                    Text(if (e >= 1000) "${e / 1000}k" else "$e", style = TextStyle(fontSize = 8.sp, color = C.Muted))
+                }
+            }
+        }
+        Text("Sea depth", Modifier.padding(top = 2.dp), style = TextStyle(fontSize = 9.sp, fontWeight = FontWeight.Bold, color = C.Body))
+        Row {
+            listOf("0–200" to Color(0xFFDCEBF5), "200–2k" to DEEP1, "2k+" to DEEP2).forEach { (t, c) ->
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(Modifier.size(width = 30.dp, height = 9.dp).background(c).border(0.5.dp, Color(0x22000000)))
+                    Text(t, style = TextStyle(fontSize = 8.sp, color = C.Muted))
+                }
+            }
+        }
+    }
+}
 private val NEIGHBOUR = Color(0xFFEDE8DD)
 private val BORDER = Color(0xFFB9B1A3)
 private val DISTRICT = Color(0xFFCBBFAE)
