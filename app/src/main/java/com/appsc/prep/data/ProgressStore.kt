@@ -392,7 +392,8 @@ class ProgressStore(private val prefs: Storage) {
         private set
 
     fun gameStats(hour: Int = -1): Game.Stats {
-        val today = ownLog[LocalDate.now().toString()] ?: DayLog()
+        // (the day log is set up after the game is loaded: during that first load, today counts as empty)
+        val today = runCatching { ownLog[LocalDate.now().toString()] }.getOrNull() ?: DayLog()
         return Game.Stats(
             answered = answers.size, right = answers.count { it.value }, pyqs = answers.keys.count { it.startsWith("y") },
             bestCombo = bestCombo, streak = streak(), level = Game.levelOf(xp), pagesRead = done.size,

@@ -103,11 +103,11 @@ object Game {
         Badge("early", "🌅", "Early Bird", "Answer an MCQ before 6 am") { it.hour in 4..5 },
         Badge("night", "🦉", "Night Owl", "Answer an MCQ after 11 pm") { it.hour == 23 },
         // levels
-        Badge("l5", "⭐", "Scholar", "Reach level 6", { it.level to 6 }) { it.level >= 6 },
-        Badge("l10", "🌠", "Achiever", "Reach level 11", { it.level to 11 }) { it.level >= 11 },
-        Badge("l20", "🚀", "Contender", "Reach level 21", { it.level to 21 }) { it.level >= 21 },
-        Badge("l30", "🏆", "Topper", "Reach level 31", { it.level to 31 }) { it.level >= 31 },
-        Badge("l40", "🎖️", "Group 2 Officer", "Reach level 41", { it.level to 41 }) { it.level >= 41 },
+        Badge("l5", "⭐", "Scholar", "Reach level 6", { (it.level - 1) to (6 - 1) }) { it.level >= 6 },
+        Badge("l10", "🌠", "Achiever", "Reach level 11", { (it.level - 1) to (11 - 1) }) { it.level >= 11 },
+        Badge("l20", "🚀", "Contender", "Reach level 21", { (it.level - 1) to (21 - 1) }) { it.level >= 21 },
+        Badge("l30", "🏆", "Topper", "Reach level 31", { (it.level - 1) to (31 - 1) }) { it.level >= 31 },
+        Badge("l40", "🎖️", "Group 2 Officer", "Reach level 41", { (it.level - 1) to (41 - 1) }) { it.level >= 41 },
     )
 
     /** Of the badges not yet earned, the one nearest to done (by share of its goal), with (now, target). */

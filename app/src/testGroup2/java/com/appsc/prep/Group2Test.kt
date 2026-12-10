@@ -2,6 +2,7 @@ package com.appsc.prep
 
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
+import com.appsc.prep.ui.components.GameFeedback
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -590,21 +591,21 @@ class Group2Test {
         val store = ProgressStore(PrefsStorage(ctx))
         val before = store.xp
         shot("30_wrong_tap_pre", AppState(repo, store, AndroidPlatform(ctx))) {
-            androidx.compose.foundation.layout.Box { com.appsc.prep.ui.screens.QuizRound("wrong-tap", listOf(q), listOf(q), onNext = {}, onDone = {}); com.appsc.prep.ui.components.GameFeedback() }
+            androidx.compose.foundation.layout.Box { com.appsc.prep.ui.screens.QuizRound("wrong-tap", listOf(q), listOf(q), onNext = {}, onDone = {}); GameFeedback() }
         }
         val wrong = (q.answer + 1) % 4
         rule.onNodeWithText(q.options[wrong]).performClick()
         rule.waitForIdle()
         rule.mainClock.advanceTimeBy(800)
         rule.onNodeWithText("Not true – find the right one").assertExists()
-        rule.onNodeWithText("Next").assertIsNotEnabled()
+        rule.onNodeWithText("See results").assertIsNotEnabled()
         assertEquals(false, store.answers[q.id])
         rule.onRoot().captureRoboImage("screenshots/group2/30_wrong_tap.png")
         // the same wrong option again does nothing; the right one closes the question, worth a little
         rule.onNodeWithText(q.options[wrong]).performClick()
         rule.onNodeWithText(q.options[q.answer]).performClick()
         rule.waitForIdle()
-        rule.onNodeWithText("Next").assertIsEnabled()
+        rule.onNodeWithText("See results").assertIsEnabled()
         assertEquals(false, store.answers[q.id])
         assertEquals(1, store.comebacks)
         assertEquals(before + com.appsc.prep.data.Game.FOUND_POINTS, store.xp)
