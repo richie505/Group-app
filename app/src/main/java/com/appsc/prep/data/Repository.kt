@@ -621,7 +621,7 @@ class Repository(private val caPackText: () -> String? = { null }, private val o
     }
 
     /** Group 2: the Map tab's data (map.json, tools/map_build.py); null in the other apps. */
-    val mapData: MapData? by lazy { runCatching { MapData.parse(readJson("map.json")) }.getOrNull() }
+    val mapData: MapData? by lazy { runCatching { MapData.parse(readJson("map.json"), runCatching { readJson("atlas.json") }.getOrNull()) }.getOrNull() }
 
     /** Whether this app has a Map tab (checked without reading the map). */
     val hasMap: Boolean by lazy { runCatching { open("map.json").close(); true }.getOrDefault(false) }

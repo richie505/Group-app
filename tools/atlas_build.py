@@ -289,7 +289,7 @@ def india_political():
         if cap in seen:
             seen[cap]["d"] = seen[cap]["d"] + " and of " + st.replace(" (UT)", " (Union Territory)")
             continue
-        g = gn([cap] + list(alt), "P", codes=("PPLC", "PPLA", "PPLA2", "PPL"), within="Chandigarh" if cap == "Chandigarh" else st.replace(" (UT)", "").replace(" (NCT)", ""))
+        g = gn([cap] + list(alt), "P", codes=("PPLC", "PPLA", "PPLA2", "PPL"), within="Chandigarh" if cap == "Chandigarh" else None if "Lakshadweep" in st else st.replace(" (UT)", "").replace(" (NCT)", ""))
         if not g:
             missing.append(f"capital: {cap}")
             continue

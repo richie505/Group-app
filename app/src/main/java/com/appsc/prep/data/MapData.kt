@@ -23,6 +23,8 @@ class MapData(
     /** The world's countries (Natural Earth 110m) and the plates' boundary lines (PB2002), for the world view. */
     val countries: List<MapArea> = emptyList(),
     val plates: List<FloatArray> = emptyList(),
+    /** The atlas base maps (atlas.json, tools/atlas_build.py): relief, lakes, glaciers, rivers; political colours. */
+    val atlas: Atlas? = null,
 ) {
     /** The layer groups in file order ("Geography: India", "History: Andhra Pradesh" ...). */
     val groups: List<String> = layers.map { it.group }.distinct()
@@ -31,7 +33,7 @@ class MapData(
         /** A quiz index for an item ("map" quiz kind): layer * 1000 + item; item 999 = every PYQ of the layer. */
         fun quizIndex(layer: Int, item: Int) = layer * 1000 + item
 
-        fun parse(e: JsonElement): MapData {
+        fun parse(e: JsonElement, atlasJson: JsonElement? = null): MapData {
             val o = e.jsonObject
             fun areas(k: String) = o[k]?.jsonArray?.map { a ->
                 MapArea(a.jsonObject.str("n"), a.jsonObject["p"]!!.jsonArray.map { ring -> pairs(ring.jsonArray) })
@@ -40,6 +42,7 @@ class MapData(
                 o.str("src"), areas("states"), areas("districts"),
                 countries = areas("countries"),
                 plates = o["plates"]?.jsonArray?.map { pairs(it.jsonArray) }.orEmpty(),
+                atlas = atlasJson?.let { runCatching { Atlas.parse(it.jsonObject) }.getOrNull() },
                 layers =
                 o["layers"]!!.jsonArray.map { l ->
                     val lo = l.jsonObject
@@ -74,6 +77,7 @@ class MapData(
                                 color = io.str("c").removePrefix("#").toLongOrNull(16)?.let { it or 0xFF000000 },
                                 arrow = io.int("ar") == 1,
                                 regionLabel = io.int("lab") == 1,
+                                symbol = io.str("y"), desc = io.str("d"), rank = io.int("rk").takeIf { it > 0 } ?: 5,
                             )
                         },
                     )
@@ -91,6 +95,8 @@ class MapData(
             a.forEachIndexed { i, p -> val xy = p.jsonArray; out[2 * i] = xy[0].jsonPrimitive.float; out[2 * i + 1] = xy[1].jsonPrimitive.float }
             return out
         }
+
+        internal fun flat(a: JsonArray) = FloatArray(a.size) { a[it].jsonPrimitive.float }
 
         private fun JsonObject.str(k: String) = (this[k] as? JsonPrimitive)?.takeIf { it.isString || it.content != "null" }?.content ?: ""
         private fun JsonObject.int(k: String) = (this[k] as? JsonPrimitive)?.content?.toIntOrNull() ?: 0
@@ -122,6 +128,9 @@ class MapItem(
     val color: Long? = null, val arrow: Boolean = false,
     /** A label put on a region by hand (a desert, a range, a cyclone belt) rather than a surveyed place. */
     val regionLabel: Boolean = false,
+    /** Atlas items: what it is (capital, hq, city, peak, pass, lake, glacier, island, river, range, plateau, desert,
+     * plain, sea), a line about it ("Capital of Telangana", "Peak · 8,586 m") and how important it is (1 most). */
+    val symbol: String = "", val desc: String = "", val rank: Int = 5,
 )
 
 /**
@@ -135,3 +144,30 @@ class MapShape(
 
 /** A sentence from the notes and the page (book, row, sec) it comes from. */
 class MapFact(val text: String, val book: Int, val row: Int, val sec: Int)
+
+/**
+ * The atlas: for each view ("IN", "AP", "W") the sea-depth and land-height bands, lakes, glaciers and rivers; for the
+ * political map a colour number for each state ('s'), AP district ('d') and country ('c'), and where its name goes.
+ */
+class Atlas(val views: Map<String, AtlasView>, val colors: Map<Char, Map<String, Int>>, val labels: Map<Char, Map<String, Pair<Float, Float>>>) {
+    companion object {
+        fun parse(o: JsonObject): Atlas {
+            fun rings(a: JsonElement?) = a?.jsonArray?.map { MapData.flat(it.jsonArray) }.orEmpty()
+            fun bands(a: JsonElement?) = a?.jsonArray?.map { b -> AtlasBand(b.jsonObject["e"]!!.jsonPrimitive.int, rings(b.jsonObject["r"])) }.orEmpty()
+            val views = o["relief"]!!.jsonObject.mapValues { (_, v) ->
+                val vo = v.jsonObject
+                AtlasView(bands(vo["sea"]), bands(vo["land"]), rings(vo["lakes"]), rings(vo["ice"]), rings(vo["rivers"]))
+            }
+            val colors = o["col"]!!.jsonObject.entries.associate { (k, v) -> k[0] to v.jsonObject.mapValues { it.value.jsonPrimitive.int } }
+            val labels = o["lab"]!!.jsonObject.entries.associate { (k, v) ->
+                k[0] to v.jsonObject.mapValues { val a = it.value.jsonArray; a[0].jsonPrimitive.float to a[1].jsonPrimitive.float }
+            }
+            return Atlas(views, colors, labels)
+        }
+    }
+}
+
+class AtlasView(val sea: List<AtlasBand>, val land: List<AtlasBand>, val lakes: List<FloatArray>, val ice: List<FloatArray>, val rivers: List<FloatArray>)
+
+/** Everything at least [e] metres high (or, for the sea, at least -[e] deep): its rings, holes included. */
+class AtlasBand(val e: Int, val rings: List<FloatArray>)
