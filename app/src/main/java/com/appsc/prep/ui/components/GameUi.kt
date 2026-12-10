@@ -51,6 +51,7 @@ import kotlin.math.sin
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
 
 private val Gold = Color(0xFFF5B301)
@@ -94,7 +95,7 @@ fun GameCard(modifier: Modifier = Modifier) {
             if (next != null) {
                 val (b, g) = next
                 Row(Modifier.padding(top = 10.dp).fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color(0x22FFFFFF)).padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(b.icon, style = TextStyle(fontSize = 20.sp))
+                    BadgeMedal(b, on = false, size = 40.dp)
                     Spacer(Modifier.width(8.dp))
                     Column(Modifier.weight(1f)) {
                         Text("Next badge: ${b.title}", style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White))
@@ -124,7 +125,7 @@ fun TrophyShelf(modifier: Modifier = Modifier) {
                         .border(1.dp, if (on) Gold else C.Line, RoundedCornerShape(12.dp)).padding(horizontal = 6.dp, vertical = 10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Text(b.icon, style = TextStyle(fontSize = 26.sp), modifier = Modifier.alpha(if (on) 1f else 0.25f))
+                    BadgeMedal(b, on, 60.dp)
                     Text(b.title, style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (on) C.Ink else C.Muted, textAlign = TextAlign.Center), maxLines = 2)
                     Text(b.how, style = TextStyle(fontSize = 10.sp, lineHeight = 13.sp, color = C.Muted, textAlign = TextAlign.Center), modifier = Modifier.padding(top = 2.dp))
                 }
@@ -161,11 +162,13 @@ fun BoxScope.GameFeedback() {
     val t = remember { Animatable(1f) }
     var banner by remember { mutableStateOf<String?>(null) }
     var levelUp by remember { mutableStateOf(0) }
+    var unlocked by remember { mutableStateOf(emptyList<Game.Badge>()) }
     LaunchedEffect(gain?.seq) {
         val g = gain ?: return@LaunchedEffect
         if (g.seq <= since) return@LaunchedEffect
         runCatching { haptic.performHapticFeedback(if (g.correct) HapticFeedbackType.TextHandleMove else HapticFeedbackType.LongPress) }
         if (g.levelUp > 0) levelUp = g.levelUp
+        if (g.badges.isNotEmpty()) unlocked = g.badges
         banner = when {
             g.chest > 0 -> "🎁  All 3 quests done · chest +${g.chest} XP"
             g.quests.isNotEmpty() -> g.quests.joinToString("   ") { "${it.icon} Quest done: ${it.title} +${it.xp} XP" }
@@ -221,6 +224,7 @@ fun BoxScope.GameFeedback() {
         }
     }
     if (levelUp > 0) LevelUp(levelUp) { levelUp = 0 }
+    else unlocked.firstOrNull()?.let { b -> androidx.compose.runtime.key(b.id) { BadgeUnlock(b) { unlocked = unlocked.drop(1) } } }
 }
 
 /** A new level: the whole screen celebrates - confetti, the level in gold, the rank. Tap or wait to go on. */
@@ -325,5 +329,131 @@ fun QuestsCard(modifier: Modifier = Modifier) {
                 }
             }
         }
+    }
+}
+
+// ---- badge medals: drawn in the app (no image files) ----
+
+/** Rim colours by tier: bronze, silver, gold, platinum. */
+private val TIER_RIMS = listOf(
+    listOf(Color(0xFFE0A06A), Color(0xFF8C5428), Color(0xFFC98249)),
+    listOf(Color(0xFFF4F6F8), Color(0xFF8E99A4), Color(0xFFD0D6DC)),
+    listOf(Color(0xFFFFE58A), Color(0xFFB8860B), Color(0xFFF2C230)),
+    listOf(Color(0xFFE9F7FF), Color(0xFF6FA8C9), Color(0xFFB6E3FA)),
+)
+
+/** 0 bronze .. 3 platinum: the first badge of a run is bronze, the hardest platinum. */
+fun badgeTier(id: String): Int = when (id) {
+    "a10", "a100", "a500", "r500", "c5", "d50", "s3", "p10", "n10", "l5", "early", "night", "g25" -> 0
+    "a1k", "a5k", "r5k", "c10", "c25", "d100", "s7", "s14", "p100", "n100", "acc90", "l10", "dperfect" -> 1
+    "a10k", "a25k", "r25k", "c50", "d250", "s30", "s60", "p1k", "n500", "acc95", "l20", "l30", "g250" -> 2
+    else -> 3 // a50k, a75k, c100, s100, p5k, n1k, l40
+}
+
+/** The centre colour (light, dark) by the badge's group. */
+private fun badgeHue(id: String): Pair<Color, Color> = when {
+    id.startsWith("acc") -> Color(0xFF4DD0E1) to Color(0xFF00838F)
+    id.startsWith("a") -> Color(0xFF7986CB) to Color(0xFF283593)
+    id.startsWith("r") -> Color(0xFF81C784) to Color(0xFF1B5E20)
+    id.startsWith("c") -> Color(0xFFFFB74D) to Color(0xFFD84315)
+    id.startsWith("d") -> Color(0xFFFFD54F) to Color(0xFFEF6C00)
+    id.startsWith("g") -> Color(0xFFBA68C8) to Color(0xFF6A1B9A)
+    id.startsWith("s") -> Color(0xFFE57373) to Color(0xFFB71C1C)
+    id.startsWith("p") -> Color(0xFFA1887F) to Color(0xFF4E342E)
+    id.startsWith("n") -> Color(0xFF4FC3F7) to Color(0xFF01579B)
+    id == "early" -> Color(0xFFFFCC80) to Color(0xFFE65100)
+    id == "night" -> Color(0xFF7E57C2) to Color(0xFF1A237E)
+    else -> Color(0xFFFFE082) to Color(0xFFFF8F00) // levels
+}
+
+private fun Color.grey(): Color {
+    val l = 0.3f * red + 0.59f * green + 0.11f * blue
+    return Color(l, l, l, alpha)
+}
+
+/**
+ * A badge as a medal: ribbon tails, a rim in its tier's metal, a centre in its group's colour with the symbol, a
+ * highlight. Locked: grey, faded, with a padlock. [shine] 0..1 sweeps a band of light across it (the unlock moment).
+ */
+@Composable
+fun BadgeMedal(b: Game.Badge, on: Boolean, size: androidx.compose.ui.unit.Dp, modifier: Modifier = Modifier, shine: Float = -1f) {
+    val rim = TIER_RIMS[badgeTier(b.id)].map { if (on) it else it.grey() }
+    val (lite, dark) = badgeHue(b.id).let { (l, d) -> if (on) l to d else l.grey() to d.grey() }
+    Box(modifier.size(size), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.matchParentSize()) {
+            val r = this.size.minDimension / 2 * 0.80f
+            val c = Offset(this.size.width / 2, this.size.height / 2 - this.size.height * 0.04f)
+            // ribbon tails behind the medal
+            for (side in listOf(-1f, 1f)) {
+                val p = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(c.x + side * r * 0.15f, c.y + r * 0.4f)
+                    lineTo(c.x + side * r * 0.75f, c.y + r * 1.22f)
+                    lineTo(c.x + side * r * 0.48f, c.y + r * 1.08f)
+                    lineTo(c.x + side * r * 0.32f, c.y + r * 1.3f)
+                    lineTo(c.x - side * r * 0.1f, c.y + r * 0.5f)
+                    close()
+                }
+                drawPath(p, if (side < 0) dark else dark.copy(alpha = 0.85f))
+            }
+            // the rim: a metal ring, light at the top left
+            drawCircle(Brush.linearGradient(listOf(rim[0], rim[1], rim[2], rim[1]), start = c - Offset(r, r), end = c + Offset(r, r)), radius = r, center = c)
+            // notches round the rim
+            repeat(24) { i ->
+                val a = i / 24f * 6.2832f
+                drawCircle(rim[1].copy(alpha = 0.35f), radius = r * 0.035f, center = c + Offset(cos(a) * r * 0.9f, sin(a) * r * 0.9f))
+            }
+            // the centre
+            drawCircle(Brush.radialGradient(listOf(lite, dark), center = c - Offset(r * 0.25f, r * 0.3f), radius = r * 1.1f), radius = r * 0.76f, center = c)
+            drawCircle(Color.White.copy(alpha = 0.35f), radius = r * 0.76f, center = c, style = androidx.compose.ui.graphics.drawscope.Stroke(width = r * 0.04f))
+            // the highlight
+            drawArc(
+                Color.White.copy(alpha = 0.28f), startAngle = 200f, sweepAngle = 110f, useCenter = false,
+                topLeft = c - Offset(r * 0.62f, r * 0.62f), size = androidx.compose.ui.geometry.Size(r * 1.24f, r * 1.24f),
+                style = androidx.compose.ui.graphics.drawscope.Stroke(width = r * 0.12f, cap = androidx.compose.ui.graphics.StrokeCap.Round),
+            )
+            // the unlock: a band of light sweeping across
+            if (shine in 0f..1f) {
+                val x = c.x - r * 1.4f + shine * r * 2.8f
+                clipPath(androidx.compose.ui.graphics.Path().apply { addOval(androidx.compose.ui.geometry.Rect(c, r)) }) {
+                    rotate(25f, pivot = c) {
+                        drawRect(
+                            Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.7f), Color.Transparent), startX = x - r * 0.3f, endX = x + r * 0.3f),
+                            topLeft = Offset(x - r * 0.3f, c.y - r * 1.5f), size = androidx.compose.ui.geometry.Size(r * 0.6f, r * 3f),
+                        )
+                    }
+                }
+            }
+        }
+        Text(
+            b.icon,
+            style = TextStyle(fontSize = (size.value * 0.34f).sp),
+            modifier = Modifier.offset(y = -(size.value * 0.04f).dp).alpha(if (on) 1f else 0.35f),
+        )
+        if (!on) Text("🔒", style = TextStyle(fontSize = (size.value * 0.2f).sp), modifier = Modifier.align(Alignment.BottomEnd))
+    }
+}
+
+/** A badge just unlocked: its medal pops in, turns and catches the light, with its name. */
+@Composable
+fun BoxScope.BadgeUnlock(b: Game.Badge, onDone: () -> Unit) {
+    val pop = remember { Animatable(0f) }
+    val shine = remember { Animatable(0f) }
+    LaunchedEffect(b.id) {
+        pop.snapTo(0f); shine.snapTo(0f)
+        pop.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = 260f))
+        shine.animateTo(1f, tween(700))
+        kotlinx.coroutines.delay(1300)
+        onDone()
+    }
+    Column(
+        Modifier.align(Alignment.Center).graphicsLayer { scaleX = pop.value; scaleY = pop.value; rotationY = (1f - pop.value) * 180f; alpha = pop.value.coerceIn(0f, 1f) }
+            .shadow(18.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp)).background(Color(0xFF1C2259)).padding(horizontal = 28.dp, vertical = 20.dp)
+            .clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null, onClick = onDone),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text("BADGE UNLOCKED", style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Gold, letterSpacing = 2.sp))
+        BadgeMedal(b, on = true, size = 128.dp, modifier = Modifier.padding(vertical = 10.dp), shine = shine.value)
+        Text(b.title, style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White))
+        Text(b.how, style = TextStyle(fontSize = 13.sp, color = Color(0xFFD5DAF7), textAlign = TextAlign.Center), modifier = Modifier.padding(top = 4.dp))
     }
 }
