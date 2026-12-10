@@ -953,6 +953,8 @@ class Group2Test {
         assertEquals(250, again.dailyGoal)
         assertEquals("Prelims", again.targetLabel)
         shot("2_own_targets", app) { com.appsc.prep.ui.screens.TodayScreen(nav) }
+        // below the game and quests cards
+        rule.onNode(androidx.compose.ui.test.hasScrollToNodeAction()).performScrollToNode(hasText("90 days left"))
         rule.onNodeWithText("90 days left").assertExists()
         rule.onNodeWithText("Your MCQs a day: 250").assertExists()
         app.store.setTarget(null, ""); app.store.changeDailyGoal(0)
