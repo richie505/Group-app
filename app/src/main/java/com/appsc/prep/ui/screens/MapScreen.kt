@@ -84,6 +84,11 @@ fun MapScreen(nav: Nav) {
         var itemIx by rememberSaveable { mutableIntStateOf(-1) }
         var area by remember { mutableStateOf<String?>(null) }
         val layer = data.layers.getOrElse(layerIx) { data.layers.first() }
+        // "find it on the map": the place asked, the tap's result, the score
+        var quiz by remember(layer.id) { mutableStateOf<MapQuiz?>(null) }
+        var searching by remember { mutableStateOf(false) }
+        var focus by remember { mutableIntStateOf(0) } // asks the map to zoom to the selected item
+        val sfx = com.appsc.prep.ui.components.rememberSfx()
         fun pickLayer(i: Int) {
             layerIx = i
             // a concept map opens on its first concept, so the map is never blank
@@ -91,10 +96,26 @@ fun MapScreen(nav: Nav) {
             area = null
         }
 
-        // topic groups, then the group's topics
-        ChipRow(data.groups, group, label = { it.replace(": ", " · ") }) { g ->
-            group = g
-            pickLayer(data.layers.indexOfFirst { it.group == g })
+        // topic groups, then the group's topics (the first chip finds a place by name)
+        Row(Modifier.fillMaxWidth().background(Color.White), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "Find a place",
+                Modifier.padding(start = 12.dp).clip(RoundedCornerShape(16.dp)).background(C.AccentSoft).clickable { searching = true }
+                    .padding(horizontal = 12.dp, vertical = 7.dp),
+                style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = C.Accent),
+            )
+            Box(Modifier.weight(1f)) {
+                ChipRow(data.groups, group, label = { it.replace(": ", " · ") }) { g ->
+                    group = g
+                    pickLayer(data.layers.indexOfFirst { it.group == g })
+                }
+            }
+        }
+        if (searching) PlaceSearch(data, onDismiss = { searching = false }) { li, ii ->
+            searching = false
+            group = data.layers[li].group
+            layerIx = li; itemIx = ii; area = null; quiz = null
+            focus++
         }
         val inGroup = data.layers.withIndex().filter { it.value.group == group }
         ChipRow(inGroup.map { it.index }, layerIx, label = { data.layers[it].title }, small = true) { pickLayer(it) }
@@ -103,7 +124,20 @@ fun MapScreen(nav: Nav) {
         var baseOverride by rememberSaveable(layer.id) { mutableStateOf<String?>(null) }
         val base = baseOverride ?: layer.overlay.takeIf { it == "political" || it == "physical" } ?: "plain"
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            MapCanvas(data, layer, itemIx, base, onItem = { itemIx = it; area = null }, onArea = { itemIx = -1; area = it })
+            MapCanvas(
+                data, layer, if (quiz != null && quiz!!.result == null) -1 else itemIx, base,
+                onItem = { itemIx = it; area = null }, onArea = { itemIx = -1; area = it },
+                quizMode = quiz != null && quiz!!.result == null, focus = focus,
+                onPoint = { lon, lat ->
+                    val q = quiz ?: return@MapCanvas
+                    val t = layer.items[q.target].at!!
+                    val km = distanceKm(lon, lat, t.first, t.second)
+                    val ok = km <= quizRadius(layer.view, layer.items[q.target].regionLabel)
+                    sfx(if (ok) com.appsc.prep.data.Sfx.RIGHT else com.appsc.prep.data.Sfx.WRONG)
+                    quiz = q.copy(result = km, right = q.right + if (ok) 1 else 0, asked = q.asked + 1, tapped = lon to lat)
+                    itemIx = q.target
+                },
+            )
             if (layer.view != "D" && data.atlas != null) {
                 Row(
                     Modifier.align(Alignment.TopStart).padding(8.dp).clip(RoundedCornerShape(10.dp))
@@ -150,6 +184,10 @@ fun MapScreen(nav: Nav) {
                 .verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
             when {
+                quiz != null -> QuizCard(layer, quiz!!, onNext = {
+                    quiz = MapQuiz.next(layer, quiz)
+                    itemIx = -1
+                }, onStop = { quiz = null; itemIx = -1 })
                 item != null -> ItemCard(layer, layerIx, itemIx, item, data, nav)
                 area != null -> {
                     Text(area!!, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.Bold, color = C.Ink))
@@ -158,7 +196,7 @@ fun MapScreen(nav: Nav) {
                         style = TextStyle(fontSize = 13.sp, color = C.Muted),
                     )
                 }
-                else -> LayerCard(layer, layerIx, nav)
+                else -> LayerCard(layer, layerIx, nav, onQuiz = if (MapQuiz.places(layer).size >= 4) ({ quiz = MapQuiz.next(layer, null); itemIx = -1 }) else null)
             }
         }
     }
@@ -188,7 +226,7 @@ private fun <T> ChipRow(items: List<T>, selected: T, label: (T) -> String, small
 }
 
 @Composable
-private fun LayerCard(layer: MapLayer, layerIx: Int, nav: Nav) {
+private fun LayerCard(layer: MapLayer, layerIx: Int, nav: Nav, onQuiz: (() -> Unit)? = null) {
     val counts = layer.items.groupingBy { it.type }.eachCount()
     val diagram = layer.items.count { it.type == 'l' && it.color != null }
     val what = if (layer.view == "D") "${layer.items.size} parts" else listOfNotNull(
@@ -206,6 +244,7 @@ private fun LayerCard(layer: MapLayer, layerIx: Int, nav: Nav) {
         Action("Read the topic") { nav.row(layer.book, layer.row) }
         if (layer.pyqCount > 0) Action("Practise its PYQs (${layer.pyqCount})", filled = true) { nav.quiz("map", 0, MapData.quizIndex(layerIx, 999)) }
     }
+    if (onQuiz != null) Row(Modifier.padding(top = 8.dp)) { Action("Find it on the map – quiz", filled = true, onClick = onQuiz) }
 }
 
 @Composable
@@ -274,6 +313,8 @@ private class Proj(size: IntSize, box: FloatArray, flat: Boolean = false) {
     fun x(lon: Float) = ox + (lon - lon0) * k * s
     fun y(lat: Float) = oy + (lat1 - lat) * s
     fun len(v: Float) = v * s
+    fun lon(x: Float) = lon0 + (x - ox) / (k * s)
+    fun lat(y: Float) = lat1 - (y - oy) / s
     fun path(rings: List<FloatArray>, close: Boolean) = Path().apply {
         rings.forEach { r ->
             moveTo(x(r[0]), y(r[1]))
@@ -285,7 +326,10 @@ private class Proj(size: IntSize, box: FloatArray, flat: Boolean = false) {
 }
 
 @Composable
-private fun MapCanvas(data: MapData, layer: MapLayer, itemIx: Int, base: String, onItem: (Int) -> Unit, onArea: (String) -> Unit) {
+private fun MapCanvas(
+    data: MapData, layer: MapLayer, itemIx: Int, base: String, onItem: (Int) -> Unit, onArea: (String) -> Unit,
+    quizMode: Boolean = false, focus: Int = 0, onPoint: (Float, Float) -> Unit = { _, _ -> },
+) {
     var size by remember { mutableStateOf(IntSize.Zero) }
     var zoom by remember(layer.id) { mutableFloatStateOf(1f) }
     var pan by remember(layer.id) { mutableStateOf(Offset.Zero) }
@@ -303,6 +347,15 @@ private fun MapCanvas(data: MapData, layer: MapLayer, itemIx: Int, base: String,
             pan = Offset(size.width / 2f - p.x(40f) * z, size.height / 2f - p.y(15f) * z)
             zoom = z
         }
+    }
+    androidx.compose.runtime.LaunchedEffect(focus, proj) {
+        val p = proj ?: return@LaunchedEffect
+        val it = layer.items.getOrNull(itemIx) ?: return@LaunchedEffect
+        if (focus == 0) return@LaunchedEffect
+        val at = it.at ?: it.lines.firstOrNull()?.let { l -> l[l.size / 2 / 2 * 2] to l[l.size / 2 / 2 * 2 + 1] } ?: return@LaunchedEffect
+        val z = if (layer.view == "W") 4f else 3f
+        zoom = z
+        pan = Offset(size.width / 2f - p.x(at.first) * z, size.height / 2f - p.y(at.second) * z)
     }
     val statePaths = remember(proj) { proj?.let { p -> data.states.map { it.name to p.path(it.rings, true) } } }
     val countryPaths = remember(proj) { proj?.let { p -> data.countries.map { p.path(it.rings, true) } } }
@@ -322,6 +375,22 @@ private fun MapCanvas(data: MapData, layer: MapLayer, itemIx: Int, base: String,
         )
     }
     val countryNames = remember { data.countries.map { it.name } }
+    val gridStep = when (layer.view) { "W" -> 30; "AP" -> 1; else -> 5 }
+    val gridBox = when (layer.view) { "W" -> floatArrayOf(-180f, -60f, 180f, 90f); "AP" -> floatArrayOf(75f, 11f, 87f, 21f); else -> floatArrayOf(60f, 0f, 105f, 40f) }
+    val graticule = remember(proj, layer.view) {
+        proj?.let { p ->
+            Path().apply {
+                var lon = kotlin.math.ceil(gridBox[0] / gridStep).toInt() * gridStep
+                while (lon <= gridBox[2]) { moveTo(p.x(lon.toFloat()), p.y(gridBox[1])); lineTo(p.x(lon.toFloat()), p.y(gridBox[3])); lon += gridStep }
+                var lat = kotlin.math.ceil(gridBox[1] / gridStep).toInt() * gridStep
+                while (lat <= gridBox[3]) { moveTo(p.x(gridBox[0]), p.y(lat.toFloat())); lineTo(p.x(gridBox[2]), p.y(lat.toFloat())); lat += gridStep }
+            }
+        }
+    }
+    // the key lines the topic does not already draw
+    val keyLines = remember(proj, layer.view, layer.overlay) {
+        proj?.let { p -> if (layer.overlay == "grid" || layer.overlay == "worldgrid" || layer.view == "D") emptyList() else overlayPaths(p, if (layer.view == "W") "worldgrid" else "grid") }
+    }
     val political = base == "political"
     val physical = base == "physical" && relief != null
     val measurer = rememberTextMeasurer()
@@ -342,7 +411,7 @@ private fun MapCanvas(data: MapData, layer: MapLayer, itemIx: Int, base: String,
                     zoom = z
                 }
             }
-            .pointerInput(layer.id, proj, itemIx) {
+            .pointerInput(layer.id, proj, itemIx, quizMode) {
                 detectTapGestures(
                     onDoubleTap = { c ->
                         val z = (zoom * 2f).coerceAtMost(12f); val f = z / zoom
@@ -350,6 +419,8 @@ private fun MapCanvas(data: MapData, layer: MapLayer, itemIx: Int, base: String,
                     },
                     onTap = { tap ->
                         val p = proj ?: return@detectTapGestures
+                        // the quiz: the tap is the answer
+                        if (quizMode) { val b = toBase(tap); onPoint(p.lon(b.x), p.lat(b.y)); return@detectTapGestures }
                         val b = toBase(tap)
                         val touch = 26.dp.toPx() / zoom
                         // 1. the nearest pin
@@ -446,6 +517,11 @@ private fun MapCanvas(data: MapData, layer: MapLayer, itemIx: Int, base: String,
                 if (layer.scope == "AP" && n in shaded) drawPath(path, REGION.copy(alpha = 0.6f))
                 drawPath(path, if (political) BORDER else DISTRICT, style = Stroke(width = 0.8.dp.toPx() * px))
             }
+            // the atlas maps: a faint latitude / longitude grid, and the key lines (Tropic of Cancer, 82°30′E; Equator ...)
+            if ((political || physical) && !diagram) {
+                graticule?.let { drawPath(it, Color(0x55506070), style = Stroke(width = 0.7.dp.toPx() * px, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f * px, 4f * px)))) }
+                keyLines?.forEach { o -> drawPath(o.path, o.color, style = Stroke(width = o.width.dp.toPx() * px, pathEffect = if (o.dashed) PathEffect.dashPathEffect(floatArrayOf(10f * px, 7f * px)) else null)) }
+            }
             overlay?.forEach { o -> drawPath(o.path, o.color, style = Stroke(width = o.width.dp.toPx() * px, pathEffect = if (o.dashed) PathEffect.dashPathEffect(floatArrayOf(10f * px, 7f * px)) else null)) }
             riverPaths?.forEach { (i, path) ->
                 val it = layer.items[i]
@@ -469,6 +545,7 @@ private fun MapCanvas(data: MapData, layer: MapLayer, itemIx: Int, base: String,
         val atlasItems = layer.items.withIndex().filter { it.value.symbol.isNotBlank() && it.value.at != null }
         val order = atlasItems.sortedWith(compareBy({ it.index != itemIx }, { it.value.rank }))
         order.forEach { (i, it) ->
+            if (quizMode) return@forEach
             val at = it.at!!
             val c = Offset(sx(at.first), sy(at.second))
             if (c.x < -40 || c.y < -40 || c.x > size.width + 40 || c.y > size.height + 40) return@forEach
@@ -480,6 +557,30 @@ private fun MapCanvas(data: MapData, layer: MapLayer, itemIx: Int, base: String,
             val (color, style) = labelStyle(it.symbol, it.rank, on)
             placeLabel(measurer, it.name, c, it.regionLabel, color, style, placed, force = on)
         }
+        if ((political || physical) && !diagram) {
+            // degree labels on the grid, along the top and left edges
+            val gs = TextStyle(fontSize = 9.sp, color = Color(0xFF506070), fontWeight = FontWeight.Medium)
+            var lon = kotlin.math.ceil(gridBox[0] / gridStep).toInt() * gridStep
+            while (lon <= gridBox[2]) {
+                val x = sx(lon.toFloat())
+                if (x in 30f..(size.width - 30f)) placeLabel(measurer, "${kotlin.math.abs(lon)}°${if (lon < 0) "W" else if (lon > 0) "E" else ""}", Offset(x, 10.dp.toPx() + 44.dp.toPx()), true, gs.color, gs, placed, force = false)
+                lon += gridStep
+            }
+            var lat = kotlin.math.ceil(gridBox[1] / gridStep).toInt() * gridStep
+            while (lat <= gridBox[3]) {
+                val y = sy(lat.toFloat())
+                if (y in 60f..(size.height - 20f)) placeLabel(measurer, "${kotlin.math.abs(lat)}°${if (lat < 0) "S" else if (lat > 0) "N" else ""}", Offset(16.dp.toPx(), y), true, gs.color, gs, placed, force = false)
+                lat += gridStep
+            }
+            keyLines?.forEach { o -> o.label?.let { (ll, text) -> placeLabel(measurer, text, Offset(sx(ll.first), sy(ll.second)), false, o.color, TextStyle(fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = o.color), placed, force = false) } }
+        }
+        // the neighbours' names round India / AP
+        if (political && !world && !diagram) data.atlas?.labels?.get('c')?.forEach { (n, ll) ->
+            if (n == "India") return@forEach
+            val c = Offset(sx(ll.first), sy(ll.second))
+            if (c.x < 0 || c.y < 0 || c.x > size.width || c.y > size.height) return@forEach
+            placeLabel(measurer, n.uppercase(), c, true, Color(0xFF7A7468), TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF7A7468), letterSpacing = 1.2.sp), placed, force = false)
+        }
         nameSet?.let { k ->
             val labels = data.atlas?.labels?.get(k).orEmpty()
             labels.forEach { (n, ll) ->
@@ -490,7 +591,7 @@ private fun MapCanvas(data: MapData, layer: MapLayer, itemIx: Int, base: String,
             }
         }
         layer.items.forEachIndexed { i, it ->
-            if (it.symbol.isNotBlank()) return@forEachIndexed
+            if (it.symbol.isNotBlank() || (quizMode && i != itemIx)) return@forEachIndexed
             val at = it.at ?: return@forEachIndexed
             val c = Offset(sx(at.first), sy(at.second))
             if (c.x < -40 || c.y < -40 || c.x > size.width + 40 || c.y > size.height + 40) return@forEachIndexed
@@ -555,6 +656,86 @@ private fun MapCanvas(data: MapData, layer: MapLayer, itemIx: Int, base: String,
 }
 
 private val LAND = Color(0xFFF7F3EA)
+
+/** "Find it on the map": the place asked ([target], an item index), the answer's distance in km once tapped. */
+private data class MapQuiz(val target: Int, val result: Float? = null, val right: Int = 0, val asked: Int = 0, val tapped: Pair<Float, Float>? = null, val done: Set<Int> = emptySet()) {
+    companion object {
+        /** The places a quiz can ask: anything with a point on the map (not the seas, which are too large to tap). */
+        fun places(layer: MapLayer) = layer.items.indices.filter { layer.items[it].at != null && layer.items[it].symbol != "sea" }
+
+        fun next(layer: MapLayer, q: MapQuiz?): MapQuiz {
+            val all = places(layer)
+            val done = (q?.done.orEmpty() + listOfNotNull(q?.target)).let { if (it.size >= all.size) emptySet() else it }
+            val pick = (all - done).random()
+            return MapQuiz(pick, null, q?.right ?: 0, q?.asked ?: 0, null, done)
+        }
+    }
+}
+
+/** How near a tap must be to count: closer on the AP map, wider on the world's; a region's label more loosely. */
+private fun quizRadius(view: String, region: Boolean) = (when (view) { "W" -> 600f; "AP" -> 35f; else -> 120f }) * (if (region) 2.5f else 1f)
+
+private fun distanceKm(lon1: Float, lat1: Float, lon2: Float, lat2: Float): Float {
+    val r = 6371.0
+    val dLat = Math.toRadians((lat2 - lat1).toDouble()); val dLon = Math.toRadians((lon2 - lon1).toDouble())
+    val a = kotlin.math.sin(dLat / 2).let { it * it } + kotlin.math.cos(Math.toRadians(lat1.toDouble())) * kotlin.math.cos(Math.toRadians(lat2.toDouble())) * kotlin.math.sin(dLon / 2).let { it * it }
+    return (2 * r * kotlin.math.asin(kotlin.math.sqrt(a))).toFloat()
+}
+
+@Composable
+private fun QuizCard(layer: MapLayer, q: MapQuiz, onNext: () -> Unit, onStop: () -> Unit) {
+    val t = layer.items[q.target]
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text("FIND IT ON THE MAP", Modifier.weight(1f), style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = C.Accent, letterSpacing = 0.8.sp))
+        Text("Score ${q.right} / ${q.asked}", style = TextStyle(fontSize = 13.sp, color = C.Muted))
+    }
+    Text("Where is ${t.name}?", Modifier.padding(top = 6.dp), style = TextStyle(fontSize = 19.sp, fontWeight = FontWeight.Bold, color = C.Ink))
+    Text((SYMBOL_NAMES[t.symbol] ?: "Place") + " · tap its place on the map", style = TextStyle(fontSize = 13.sp, color = C.Muted))
+    q.result?.let { km ->
+        val ok = km <= quizRadius(layer.view, t.regionLabel)
+        Text(
+            if (ok) "✓ Right – ${km.toInt()} km from the spot" else "✗ ${km.toInt()} km off – it is shown on the map now",
+            Modifier.padding(top = 8.dp), style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold, color = if (ok) C.Green else C.High),
+        )
+        if (t.desc.isNotBlank()) Text(t.desc, Modifier.padding(top = 2.dp), style = TextStyle(fontSize = 13.sp, color = C.Body))
+    }
+    Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Action(if (q.result == null) "Skip" else "Next place", filled = q.result != null, onClick = onNext)
+        Action("Stop the quiz", onClick = onStop)
+    }
+}
+
+/** Finds a place by name in every map (atlas first), and opens it. */
+@Composable
+private fun PlaceSearch(data: MapData, onDismiss: () -> Unit, onPick: (Int, Int) -> Unit) {
+    var text by remember { mutableStateOf("") }
+    val hits = remember(text) {
+        if (text.trim().length < 2) emptyList() else {
+            val t = text.trim().lowercase()
+            data.layers.withIndex().flatMap { (li, l) -> l.items.withIndex().filter { it.value.name.lowercase().contains(t) }.map { Triple(li, it.index, it.value) } }
+                .sortedWith(compareBy({ !it.third.name.lowercase().startsWith(t) }, { !data.layers[it.first].id.startsWith("atlas_") }, { it.third.rank }))
+                .distinctBy { it.third.name to data.layers[it.first].group }.take(40)
+        }
+    }
+    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
+        Column(Modifier.fillMaxWidth().heightIn(max = 520.dp).clip(RoundedCornerShape(16.dp)).background(Color.White).padding(16.dp)) {
+            Text("Find a place", style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Bold, color = C.Ink))
+            androidx.compose.material3.OutlinedTextField(
+                value = text, onValueChange = { text = it }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                placeholder = { Text("A state, capital, river, pass, peak ...") },
+            )
+            Column(Modifier.padding(top = 8.dp).verticalScroll(rememberScrollState())) {
+                hits.forEach { (li, ii, it) ->
+                    Column(Modifier.fillMaxWidth().clickable { onPick(li, ii) }.padding(vertical = 8.dp)) {
+                        Text(it.name, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = C.Ink))
+                        Text(listOfNotNull(it.desc.takeIf { d -> d.isNotBlank() }, data.layers[li].title).joinToString(" · "), style = TextStyle(fontSize = 12.sp, color = C.Muted))
+                    }
+                }
+                if (text.trim().length >= 2 && hits.isEmpty()) Text("Not on the maps.", style = TextStyle(fontSize = 13.sp, color = C.Muted))
+            }
+        }
+    }
+}
 
 /** A line through the points with a little hand-drawn wobble: each segment bent at its middle by a fixed jitter. */
 private fun roughPath(pts: FloatArray, seed: Int, wob: Float): Path = Path().apply {

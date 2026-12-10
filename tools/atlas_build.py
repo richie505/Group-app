@@ -122,7 +122,11 @@ def lines_in(geoms, bx, tol, k=3):
 
 
 def ne(name):
-    return J(f"{GEO}/{name}.geojson")["features"]
+    """Natural Earth features, their property names in lower case (some files use NAME, FEATURECLA ...)."""
+    fs = J(f"{GEO}/{name}.geojson")["features"]
+    for f in fs:
+        f["properties"] = {k.lower(): v for k, v in f["properties"].items()}
+    return fs
 
 
 # ---------------------------------------------------------------- notes and PYQs
@@ -192,7 +196,7 @@ for l in z.read("IN.txt").decode("utf8").splitlines():
         if n:
             GN[fold(n)].append(r)
 WD = J("tools/data/map_wikidata.json")
-NE_REG = {fold(x["properties"].get("name") or ""): x for x in J(f"{GEO}/ne_10m_geography_regions_polys.geojson")["features"]}
+NE_REG = {fold({k.lower(): v for k, v in x["properties"].items()}.get("name") or ""): x for x in J(f"{GEO}/ne_10m_geography_regions_polys.geojson")["features"]}
 missing = []
 
 
