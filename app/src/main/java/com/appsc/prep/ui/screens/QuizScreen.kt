@@ -137,6 +137,10 @@ fun rememberPool(src: QuizSource): List<Question>? {
             } ?: emptyList()
             // Group 2: a full official paper, in the paper's order
             "paper" -> app.repo.syllabus?.papers?.getOrNull(src.index)?.let { questions(app, it.ids) } ?: emptyList()
+            // Group 2's Map tab: the PYQs naming a place / river / concept (index = layer * 1000 + item; item 999 = the whole topic)
+            "map" -> app.repo.mapData?.layers?.getOrNull(src.index / 1000)?.let { l ->
+                questions(app, (l.items.getOrNull(src.index % 1000)?.let { listOf(it) } ?: l.items).flatMap { it.pyqs }.distinct())
+            } ?: emptyList()
             // today's practice session: due revision first, then new MCQs in the plan's order ([DailyTarget])
             "session" -> questions(app, sessionIds(app))
             // every book's MCQs that need practice ([needsPractice])

@@ -1,0 +1,124 @@
+package com.appsc.prep
+
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.test.core.app.ApplicationProvider
+import com.appsc.prep.data.ProgressStore
+import com.appsc.prep.data.Repository
+import com.appsc.prep.platform.AndroidPlatform
+import com.appsc.prep.platform.PrefsStorage
+import com.appsc.prep.ui.components.AppState
+import com.appsc.prep.ui.components.LocalApp
+import com.appsc.prep.ui.screens.MapScreen
+import com.appsc.prep.ui.screens.Nav
+import com.appsc.prep.ui.theme.PrepTheme
+import com.github.takahirom.roborazzi.captureRoboImage
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** Group 2's Map tab (map.json): the data reads, every item is placed, and the screen draws (screenshots/map/). */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "w400dp-h860dp-xxhdpi")
+class MapShots {
+    @get:Rule val rule = createComposeRule()
+    private val ctx get() = ApplicationProvider.getApplicationContext<android.content.Context>()
+    private val repo by lazy { Repository { ctx.assets.open(it) } }
+    private val quizzes = mutableListOf<Pair<String, Int>>()
+    private val nav = object : Nav {
+        override fun quiz(kind: String, book: Int, index: Int, mode: String, sub: Int) { quizzes += kind to index }
+        override fun day(n: Int) {}
+        override fun row(book: Int, row: Int) {}
+        override fun read(book: Int, row: Int, sec: Int) {}
+        override fun book(id: Int) {}
+        override fun back() {}
+    }
+
+    @Test fun mapDataReads() {
+        val m = assertNotNull(repo.mapData).let { repo.mapData!! }
+        assertTrue(repo.hasMap)
+        assertTrue("states", m.states.size >= 30)
+        assertEquals("AP districts", 26, m.districts.size)
+        assertTrue("layers", m.layers.size >= 25)
+        m.layers.forEach { l ->
+            assertTrue("${l.id} has items", l.items.isNotEmpty() || l.kind == "districts")
+            l.items.forEach { i ->
+                when (i.type) {
+                    'p' -> assertNotNull("${l.id}/${i.name} placed", i.at)
+                    'l' -> assertTrue("${l.id}/${i.name} drawn", i.lines.isNotEmpty())
+                }
+            }
+        }
+    }
+
+    private fun shot(name: String, actions: () -> Unit = {}) {
+        val app = AppState(repo, ProgressStore(PrefsStorage(ctx)), AndroidPlatform(ctx))
+        rule.setContent { PrepTheme { CompositionLocalProvider(LocalApp provides app) { MapScreen(nav) } } }
+        rule.waitForIdle()
+        actions()
+        rule.waitForIdle()
+        rule.onRoot().captureRoboImage("screenshots/map/$name.png")
+    }
+
+    @Test fun opens() = shot("1_location")
+
+    @Test fun apRivers() = shot("2_ap_rivers") {
+        rule.onNodeWithText("Geography · Andhra Pradesh").performScrollTo().performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("AP rivers, reservoirs and canals").performScrollTo().performClick()
+    }
+
+    @Test fun apSoils() = shot("3_ap_soils") {
+        rule.onNodeWithText("Geography · Andhra Pradesh").performScrollTo().performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("AP soils").performScrollTo().performClick()
+    }
+
+    @Test fun indiaSoils() = shot("4_india_soils") {
+        rule.onNodeWithText("Soils of India").performScrollTo().performClick()
+    }
+
+    @Test fun monsoon() = shot("5_monsoon") {
+        rule.onNodeWithText("Indian monsoon – mechanism and seasons").performScrollTo().performClick()
+    }
+
+    @Test fun apBuddhist() = shot("6_ap_buddhist") {
+        rule.onNodeWithText("History · Andhra Pradesh").performScrollTo().performClick()
+        rule.waitForIdle()
+        rule.onAllNodesWithText("Buddhist sites of Andhra")[0].performScrollTo().performClick()
+    }
+
+    private fun world(title: String) {
+        rule.onNodeWithText("Geography · World").performScrollTo().performClick()
+        rule.waitForIdle()
+        rule.onAllNodesWithText(title)[0].performScrollTo().performClick()
+    }
+
+    @Test fun worldGrid() = shot("8_world_grid") { world("Latitudes, longitudes and time") }
+
+    @Test fun worldPlates() = shot("9_world_plates") { world("Plates, earthquakes and volcanoes") }
+
+    @Test fun worldWinds() = shot("10_world_winds") { world("Pressure belts and planetary winds") }
+
+    @Test fun worldCurrents() = shot("11_world_currents") { world("Ocean currents – warm and cold") }
+
+    @Test fun worldWater() = shot("12_world_water") { world("World rivers, lakes, seas, straits and canals") }
+
+    @Test fun crops() = shot("7_crops") {
+        rule.onNodeWithText("Crops of India – where they grow").performScrollTo().performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("Cotton").performScrollTo().performClick()
+    }
+}

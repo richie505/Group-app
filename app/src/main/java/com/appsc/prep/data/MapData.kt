@@ -1,0 +1,111 @@
+package com.appsc.prep.data
+
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.float
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+
+/**
+ * Group 2's Map tab (map.json, tools/map_build.py): state outlines, AP's districts, and one layer per notes topic
+ * (Geography and History sections) with its places (pins), rivers (lines) and concepts (shaded states / districts).
+ * Every item carries sentences from the notes that mention it (with their page) and the ids of the PYQs naming it.
+ */
+class MapData(
+    val source: String,
+    val states: List<MapArea>,
+    val districts: List<MapArea>,
+    val layers: List<MapLayer>,
+    /** The world's countries (Natural Earth 110m) and the plates' boundary lines (PB2002), for the world view. */
+    val countries: List<MapArea> = emptyList(),
+    val plates: List<FloatArray> = emptyList(),
+) {
+    /** The layer groups in file order ("Geography: India", "History: Andhra Pradesh" ...). */
+    val groups: List<String> = layers.map { it.group }.distinct()
+
+    companion object {
+        /** A quiz index for an item ("map" quiz kind): layer * 1000 + item; item 999 = every PYQ of the layer. */
+        fun quizIndex(layer: Int, item: Int) = layer * 1000 + item
+
+        fun parse(e: JsonElement): MapData {
+            val o = e.jsonObject
+            fun areas(k: String) = o[k]?.jsonArray?.map { a ->
+                MapArea(a.jsonObject.str("n"), a.jsonObject["p"]!!.jsonArray.map { ring -> pairs(ring.jsonArray) })
+            }.orEmpty()
+            return MapData(
+                o.str("src"), areas("states"), areas("districts"),
+                countries = areas("countries"),
+                plates = o["plates"]?.jsonArray?.map { pairs(it.jsonArray) }.orEmpty(),
+                layers =
+                o["layers"]!!.jsonArray.map { l ->
+                    val lo = l.jsonObject
+                    MapLayer(
+                        lo.str("id"), lo.str("g"), lo.str("t"), lo.int("b"), lo.int("r"), lo.str("k"), lo.str("sc"),
+                        lo.str("v"), lo.str("o"), lo.str("a"),
+                        lo["i"]!!.jsonArray.map { i ->
+                            val io = i.jsonObject
+                            MapItem(
+                                type = io.str("t").firstOrNull() ?: 'p',
+                                name = io.str("n"),
+                                at = io["ll"]?.jsonArray?.let { it[0].jsonPrimitive.float to it[1].jsonPrimitive.float },
+                                lines = io["ln"]?.jsonArray?.map { pairs(it.jsonArray) }.orEmpty(),
+                                regions = io["reg"]?.jsonArray?.map { it.jsonPrimitive.content }.orEmpty(),
+                                facts = io["f"]?.jsonArray?.map { f ->
+                                    val a = f.jsonArray
+                                    MapFact(a[0].jsonPrimitive.content, a[1].jsonPrimitive.int, a[2].jsonPrimitive.int, a[3].jsonPrimitive.int)
+                                }.orEmpty(),
+                                page = (io["l"] as? JsonArray)?.let { Triple(it[0].jsonPrimitive.int, it[1].jsonPrimitive.int, it[2].jsonPrimitive.int) },
+                                pyqs = io["q"]?.jsonArray?.map { it.jsonPrimitive.content }.orEmpty(),
+                                color = io.str("c").removePrefix("#").toLongOrNull(16)?.let { it or 0xFF000000 },
+                                arrow = io.int("ar") == 1,
+                                regionLabel = io.int("lab") == 1,
+                            )
+                        },
+                    )
+                },
+            )
+        }
+
+        /** [[lon, lat], ...] -> lon, lat, lon, lat ... */
+        private fun pairs(a: JsonArray): FloatArray {
+            val out = FloatArray(a.size * 2)
+            a.forEachIndexed { i, p -> val xy = p.jsonArray; out[2 * i] = xy[0].jsonPrimitive.float; out[2 * i + 1] = xy[1].jsonPrimitive.float }
+            return out
+        }
+
+        private fun JsonObject.str(k: String) = (this[k] as? JsonPrimitive)?.takeIf { it.isString || it.content != "null" }?.content ?: ""
+        private fun JsonObject.int(k: String) = (this[k] as? JsonPrimitive)?.content?.toIntOrNull() ?: 0
+    }
+}
+
+/** A state or district: its outline rings, each as lon, lat, lon, lat ... */
+class MapArea(val name: String, val rings: List<FloatArray>)
+
+/**
+ * One map topic. kind: "places", "rivers", "regions", "districts"; scope: "IN" (regions are states) or "AP"
+ * (regions are AP districts); view: "IN", "AP" or "W" (the world; where the map opens); overlay: "grid", "monsoon",
+ * "worldgrid", "plates" or "".
+ */
+class MapLayer(
+    val id: String, val group: String, val title: String, val book: Int, val row: Int, val kind: String,
+    val scope: String, val view: String, val overlay: String, val about: String, val items: List<MapItem>,
+) {
+    val pyqCount: Int get() = items.flatMap { it.pyqs }.distinct().size
+}
+
+/** type: 'p' a place (at = lon to lat), 'l' a river (lines), 'r' a concept shading [regions]. */
+class MapItem(
+    val type: Char, val name: String, val at: Pair<Float, Float>?, val lines: List<FloatArray>, val regions: List<String>,
+    val facts: List<MapFact>, val page: Triple<Int, Int, Int>?, val pyqs: List<String>,
+    /** A diagram line's colour (ARGB; warm / cold current, wind, pressure belt) and whether it ends in an arrow. */
+    val color: Long? = null, val arrow: Boolean = false,
+    /** A label put on a region by hand (a desert, a range, a cyclone belt) rather than a surveyed place. */
+    val regionLabel: Boolean = false,
+)
+
+/** A sentence from the notes and the page (book, row, sec) it comes from. */
+class MapFact(val text: String, val book: Int, val row: Int, val sec: Int)

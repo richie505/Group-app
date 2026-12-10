@@ -130,7 +130,7 @@ private fun AppRoot() {
                     }
                     (t.standard - app.store.dayLog().mcqs).coerceAtLeast(0)
                 } else 0
-                (if (app.repo.complete) completeTabs else tabs).forEach { t ->
+                com.appsc.prep.ui.tabsOf(app.repo.complete, app.repo.hasMap).forEach { t ->
                     NavigationBarItem(
                         selected = current == t.route,
                         onClick = { nav.openTab(t.route) },

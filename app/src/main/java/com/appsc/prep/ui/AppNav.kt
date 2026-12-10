@@ -6,6 +6,7 @@ import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Quiz
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -44,14 +45,22 @@ val tabs = listOf(
 /** APPSC Complete's tabs: an MCQs tab with the daily target and due MCQs ([McqsScreen]) after Plan. */
 val completeTabs = tabs.take(2) + Tab("mcqs", "MCQs", Icons.Outlined.Quiz) + tabs.drop(2)
 
+/** Group 2: a Map tab after Notes when the app ships map.json ([com.appsc.prep.ui.screens.MapScreen]). */
+val mapTab = Tab("map", "Map", Icons.Outlined.Map)
+
+/** The tab bar of an app: APPSC Complete's tabs, with the Map tab when the app has a map. */
+fun tabsOf(complete: Boolean, hasMap: Boolean): List<Tab> =
+    if (!complete) tabs else if (hasMap) completeTabs.take(2) + mapTab + completeTabs.drop(2) else completeTabs
+
 /** Whether the tab bar shows on this route (hidden while reading or practising). */
 fun showTabs(route: String?): Boolean =
-    route in completeTabs.map { it.route } || route?.startsWith("day/") == true || route?.startsWith("exam/") == true ||
+    route in completeTabs.map { it.route } || route == "map" || route?.startsWith("day/") == true || route?.startsWith("exam/") == true ||
         route?.startsWith("row/") == true || route?.startsWith("book/") == true || route == "syl" ||
         route?.startsWith("syl/") == true || route?.startsWith("leaf/") == true || route == "weak" || route == "tricks"
 
 /** The tab a route belongs to. */
 fun tabFor(route: String?): String = completeTabs.firstOrNull { it.route == route }?.route ?: when {
+    route == "map" || route?.startsWith("quiz/map") == true -> "map"
     route?.startsWith("quiz/due") == true || route?.startsWith("quiz/session") == true -> "today"
     route?.startsWith("day/") == true || route?.startsWith("quiz/day") == true -> "plan"
     route?.startsWith("quiz/need") == true || route == "weak" -> "progress"
@@ -120,6 +129,7 @@ fun AppNavHost(nav: NavHostController, actions: Nav) {
         composable("books") { BooksScreen(actions) }
         composable("progress") { ProgressScreen(actions) }
         composable("saved") { SavedScreen(actions) }
+        composable("map") { com.appsc.prep.ui.screens.MapScreen(actions) }
         composable(
             "quiz/{k}/{b}/{i}/{m}?s={s}",
             listOf(
@@ -153,6 +163,9 @@ fun AppNavHost(nav: NavHostController, actions: Nav) {
                     "${l.code}" + when (baseKind) { "leafpyq" -> " · PYQs"; "leafg2" -> " · Group 2 PYQs"; else -> " · MCQs" }
                 } ?: "Syllabus MCQs"
                 "paper" -> app.repo.syllabus?.papers?.getOrNull(src.index)?.name ?: "Official paper"
+                "map" -> app.repo.mapData?.layers?.getOrNull(src.index / 1000)?.let { l ->
+                    (l.items.getOrNull(src.index % 1000)?.name ?: l.title) + " · PYQs"
+                } ?: "Map PYQs"
                 else -> "MCQ Practice"
             }
             val title = baseTitle + when (fSrc) { "app" -> " · app MCQs"; "pyq" -> " · PYQs"; else -> "" } + (fPat?.let { " · ${it.label}" } ?: "")

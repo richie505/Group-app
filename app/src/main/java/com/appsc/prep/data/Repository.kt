@@ -620,6 +620,12 @@ class Repository(private val caPackText: () -> String? = { null }, private val o
         return (byBook to unscored).also { idCache = it }
     }
 
+    /** Group 2: the Map tab's data (map.json, tools/map_build.py); null in the other apps. */
+    val mapData: MapData? by lazy { runCatching { MapData.parse(readJson("map.json")) }.getOrNull() }
+
+    /** Whether this app has a Map tab (checked without reading the map). */
+    val hasMap: Boolean by lazy { runCatching { open("map.json").close(); true }.getOrDefault(false) }
+
     /** APPSC Complete: extra copies of the same MCQ (tools/dup_report.py), left out of daily sessions. */
     val duplicates: Set<String> by lazy {
         runCatching { readJson("dups.json").jsonObject.keys }.getOrDefault(emptySet())
