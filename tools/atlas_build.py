@@ -242,7 +242,8 @@ def item(name, kind, ll=None, lines=None, desc="", rank=5, terms=(), el=None, la
     if ll:
         it["ll"] = rnd(ll[0], ll[1])
     if lines:
-        it["ln"] = lines
+        # the app reads an item's lines as [[lon, lat], ...] (the base maps' rings stay flat)
+        it["ln"] = [[l[i:i + 2] for i in range(0, len(l), 2)] for l in lines]
     if page:
         it["l"] = page
     d = desc
@@ -442,6 +443,7 @@ AP_HQ = [  # district (as on the map), headquarters, other names
     ("Sri Potti Sriramulu Nellore", "Nellore", ()), ("Kurnool", "Kurnool", ()), ("Nandyal", "Nandyal", ()),
     ("Anantapuramu", "Anantapur", ("Anantapuramu",)), ("Sri Sathya Sai", "Puttaparthi", ()), ("YSR", "Kadapa", ("Cuddapah",)),
     ("Annamayya", "Rayachoti", ()), ("Tirupati", "Tirupati", ()), ("Chittoor", "Chittoor", ()),
+    ("Polavaram", "Rampachodavaram", ("Rampachodavaram",)), ("Markapuram", "Markapur", ("Markapuram",)),
 ]
 AP_PHYS = [
     ("Eastern Ghats", "range", 1, (), ()), ("Nallamala Hills", "range", 1, (), ("Nallamalas", "Nallamala")),
@@ -470,7 +472,8 @@ def ap_political():
         if not g:
             missing.append(f"AP HQ: {hq}")
             continue
-        its.append(item(hq, "hq", ll=g[:2], desc=f"Headquarters of {dist} district", rank=2, terms=alt))
+        new = " (new district, formed 31 Dec 2025)" if dist in ("Polavaram", "Markapuram") else ""
+        its.append(item(hq, "hq", ll=g[:2], desc=f"Headquarters of {dist} district{new}", rank=2, terms=alt))
     return its
 
 
@@ -558,8 +561,35 @@ def colours(areas):
     return col, lab
 
 
+def new_districts(M):
+    """AP's 28 districts: Polavaram and Markapuram (formed 31 Dec 2025) cut from the 2022 map's 26, with their
+    outlines from OpenStreetMap (tools/data/ap_new_districts.geojson, ODbL)."""
+    new = {f["properties"]["name"]: shape(f["geometry"]).buffer(0) for f in J("tools/data/ap_new_districts.geojson")["features"]}
+    if all(any(d["n"] == n for d in M["districts"]) for n in new):
+        return
+    cut = unary_union(list(new.values()))
+    def rings(g):
+        g = g.simplify(0.004, preserve_topology=True)
+        polys = [g] if g.geom_type == "Polygon" else [x for x in getattr(g, "geoms", []) if x.geom_type == "Polygon"]
+        return [[rnd(x, y) for x, y in p.exterior.coords] for p in polys if p.area > 0.0005]
+    out = []
+    for d in M["districts"]:
+        if d["n"] in new:
+            continue
+        g = unary_union([Polygon(r).buffer(0) for r in d["p"] if len(r) >= 3])
+        if g.intersects(cut) and g.intersection(cut).area > 0.002:
+            d = {"n": d["n"], "p": rings(g.difference(cut.buffer(0.002)))}
+        out.append(d)
+    for n, g in new.items():
+        out.append({"n": n, "p": rings(g)})
+    M["districts"] = out
+    if "OpenStreetMap" not in M["src"]:
+        M["src"] += " AP's two new districts (Dec 2025): OpenStreetMap (ODbL)."
+
+
 def main():
     M = J(f"{A}/map.json")
+    new_districts(M)
     for k in ("states", "districts"):
         for a_ in M[k]:
             AREA[a_["n"]] = unary_union([Polygon(r).buffer(0) for r in a_["p"] if len(r) >= 3])
@@ -615,8 +645,8 @@ def main():
          "Political map: every state and union territory in its own colour, with its capital. Tap a capital for what your notes and PYQs say."),
         ("atlas_in_phy", "Atlas: India", "India – physical (relief, ranges, rivers, passes)", br("physio"), "IN", "IN", "physical", india_physical(rivers_in),
          "Physical map: land coloured by height (green low, brown high, white snow) and the sea by depth; ranges, plateaus, peaks, passes, lakes, glaciers, islands, seas and rivers."),
-        ("atlas_ap_pol", "Atlas: Andhra Pradesh", "AP – 26 districts and headquarters", br("apdistricts"), "AP", "AP", "political", ap_political(),
-         "Political map of Andhra Pradesh: the 26 districts (2022) in their own colours with their headquarters, and the capital Amaravati."),
+        ("atlas_ap_pol", "Atlas: Andhra Pradesh", "AP – 28 districts and headquarters", br("apdistricts"), "AP", "AP", "political", ap_political(),
+         "Political map of Andhra Pradesh: the 28 districts in their own colours with their headquarters, and the capital Amaravati. Polavaram (from Alluri Sitharama Raju) and Markapuram (from Prakasam) were formed on 31 Dec 2025."),
         ("atlas_ap_phy", "Atlas: Andhra Pradesh", "AP – physical (hills, rivers, lakes, coast)", br("aphills"), "AP", "AP", "physical", ap_physical(rivers_ap),
          "Physical map of Andhra Pradesh: height colours, the Eastern Ghats' hill ranges, rivers, lakes and the coast."),
         ("atlas_w_pol", "Atlas: World", "World – countries and capitals", br("wgrid"), "W", "W", "political", world_political(),

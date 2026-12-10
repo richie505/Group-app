@@ -374,6 +374,14 @@ private fun MapCanvas(
             proj.path(v.rivers, false),
         )
     }
+    val reliefUnder = remember(proj, reliefKey) {
+        val v = data.atlas?.views?.get("IN")
+        if (proj == null || v == null || reliefKey != "AP") null else ReliefPaths(
+            v.sea.map { it.e to proj.path(it.rings, true).apply { fillType = androidx.compose.ui.graphics.PathFillType.EvenOdd } },
+            v.land.map { it.e to proj.path(it.rings, true).apply { fillType = androidx.compose.ui.graphics.PathFillType.EvenOdd } },
+            Path(), Path(), Path(),
+        )
+    }
     val countryNames = remember { data.countries.map { it.name } }
     val gridStep = when (layer.view) { "W" -> 30; "AP" -> 1; else -> 5 }
     val gridBox = when (layer.view) { "W" -> floatArrayOf(-180f, -60f, 180f, 90f); "AP" -> floatArrayOf(75f, 11f, 87f, 21f); else -> floatArrayOf(60f, 0f, 105f, 40f) }
@@ -475,7 +483,10 @@ private fun MapCanvas(
             }
             // the world's countries: the whole map in the world view, India's neighbours elsewhere
             // the physical map: the sea's depth under everything
-            if (physical && !diagram) relief!!.sea.forEach { (e, path) -> drawPath(path, if (e <= -2000) DEEP2 else DEEP1) }
+            if (physical && !diagram) {
+                reliefUnder?.sea?.forEach { (e, path) -> drawPath(path, if (e <= -2000) DEEP2 else DEEP1) }
+                relief!!.sea.forEach { (e, path) -> drawPath(path, if (e <= -2000) DEEP2 else DEEP1) }
+            }
             if (!diagram) countryPaths?.forEachIndexed { ci, path ->
                 val fill = when {
                     physical -> LOWLAND
@@ -502,6 +513,7 @@ private fun MapCanvas(
             }
             // the physical map: land by height, glaciers, lakes and rivers
             if (physical && !diagram) {
+                reliefUnder?.land?.forEach { (e, path) -> drawPath(path, HEIGHT[e] ?: LOWLAND) }
                 relief!!.land.forEach { (e, path) -> drawPath(path, HEIGHT[e] ?: LOWLAND) }
                 drawPath(relief.ice, Color.White.copy(alpha = 0.9f))
             }
@@ -544,16 +556,23 @@ private fun MapCanvas(
         // the selected item's label first, then by importance, then the area names
         val atlasItems = layer.items.withIndex().filter { it.value.symbol.isNotBlank() && it.value.at != null }
         val order = atlasItems.sortedWith(compareBy({ it.index != itemIx }, { it.value.rank }))
-        order.forEach { (i, it) ->
-            if (quizMode) return@forEach
-            val at = it.at!!
-            val c = Offset(sx(at.first), sy(at.second))
-            if (c.x < -40 || c.y < -40 || c.x > size.width + 40 || c.y > size.height + 40) return@forEach
+        // first every symbol (each keeps its own spot free of labels), then the labels, most important first
+        val shown = order.filter { (i, it) ->
+            if (quizMode) return@filter false
+            val c = Offset(sx(it.at!!.first), sy(it.at.second))
+            !(c.x < -40 || c.y < -40 || c.x > size.width + 40 || c.y > size.height + 40) && !(it.regionLabel && i != itemIx && zoom < minZoom(it.rank, world))
+        }
+        shown.forEach { (i, it) ->
+            if (it.regionLabel) return@forEach
+            val c = Offset(sx(it.at!!.first), sy(it.at.second))
+            symbol(it.symbol, c, i == itemIx)
+            val r = 6.dp.toPx()
+            placed += androidx.compose.ui.geometry.Rect(c.x - r, c.y - r, c.x + r, c.y + r)
+        }
+        shown.forEach { (i, it) ->
             val on = i == itemIx
-            val visible = on || zoom >= minZoom(it.rank, world)
-            if (!visible && it.regionLabel) return@forEach
-            symbol(it.symbol, c, on)
-            if (!visible) return@forEach
+            if (!on && zoom < minZoom(it.rank, world)) return@forEach
+            val c = Offset(sx(it.at!!.first), sy(it.at.second))
             val (color, style) = labelStyle(it.symbol, it.rank, on)
             placeLabel(measurer, it.name, c, it.regionLabel, color, style, placed, force = on)
         }
@@ -645,6 +664,16 @@ private fun MapCanvas(
         }
         val labelLines = layer.items.count { it.type == 'l' } <= 16
         layer.items.forEachIndexed { i, it ->
+            // an atlas river: its name on the visible middle of its line, fitted among the other labels
+            if (it.type == 'l' && it.symbol.isNotBlank() && it.lines.isNotEmpty()) {
+                if (quizMode || (i != itemIx && zoom < minZoom(it.rank, world))) return@forEachIndexed
+                val r = it.lines.maxBy { l -> l.size }
+                val vis = (0 until r.size / 2).map { k -> Offset(sx(r[2 * k]), sy(r[2 * k + 1])) }.filter { o -> o.x in 0f..size.width.toFloat() && o.y in 0f..size.height.toFloat() }
+                val at = vis.getOrNull(vis.size / 2) ?: return@forEachIndexed
+                val (color, style) = labelStyle("river", it.rank, i == itemIx)
+                placeLabel(measurer, it.name, at, false, color, style, placed, force = i == itemIx)
+                return@forEachIndexed
+            }
             if (it.type == 'l' && (i == itemIx || zoom >= 1.6f || labelLines) && it.lines.isNotEmpty()) {
                 val r = it.lines.maxBy { l -> l.size }
                 val m = (r.size / 4) * 2
@@ -798,7 +827,7 @@ private val SYMBOL_NAMES = mapOf(
 private class ReliefPaths(val sea: List<Pair<Int, Path>>, val land: List<Pair<Int, Path>>, val lakes: Path, val ice: Path, val rivers: Path)
 
 /** From which zoom an item's label shows: the most important at once, the rest as you zoom in. */
-private fun minZoom(rank: Int, world: Boolean) = if (world) when (rank) { 1 -> 1f; 2 -> 1.9f; 3 -> 3f; else -> 4.5f }
+private fun minZoom(rank: Int, world: Boolean) = if (world) when (rank) { 1, 2 -> 1f; 3 -> 1.9f; 4 -> 3f; else -> 4.5f }
 else when (rank) { 1, 2 -> 1f; 3 -> 1.5f; 4 -> 2.2f; else -> 3f }
 
 private fun labelStyle(symbol: String, rank: Int, on: Boolean): Pair<Color, TextStyle> {

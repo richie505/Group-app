@@ -50,7 +50,7 @@ class MapShots {
         val m = assertNotNull(repo.mapData).let { repo.mapData!! }
         assertTrue(repo.hasMap)
         assertTrue("states", m.states.size >= 30)
-        assertEquals("AP districts", 26, m.districts.size)
+        assertEquals("AP districts (28 since Dec 2025)", 28, m.districts.size)
         assertTrue("layers", m.layers.size >= 25)
         m.layers.forEach { l ->
             assertTrue("${l.id} has items", l.items.isNotEmpty() || l.kind == "districts")
@@ -88,11 +88,12 @@ class MapShots {
         val a = assertNotNull(m.atlas).let { m.atlas!! }
         listOf("IN", "AP", "W").forEach { v ->
             val r = a.views[v]!!
-            assertTrue("$v relief", r.land.size == 6 && r.land.all { it.rings.isNotEmpty() })
+            // every height band is there; the lowest have land in any view (AP has nothing above 3,000 m)
+            assertTrue("$v relief", r.land.size == 6 && r.land.take(3).all { it.rings.isNotEmpty() })
             assertTrue("$v sea", r.sea.isNotEmpty())
         }
         assertEquals("every state coloured", m.states.size, a.colors['s']!!.size)
-        assertEquals("every AP district coloured", 26, a.colors['d']!!.size)
+        assertEquals("every AP district coloured", 28, a.colors['d']!!.size)
         val atlasLayers = m.layers.filter { it.id.startsWith("atlas_") }
         assertEquals(6, atlasLayers.size)
         // capitals of all states and UTs; 26 district HQs; every item has a kind
@@ -145,10 +146,14 @@ class MapShots {
     }
 
     @Test fun indiaSoils() = shot("4_india_soils") {
+        rule.onNodeWithText("Geography · India").performScrollTo().performClick()
+        rule.waitForIdle()
         rule.onNodeWithText("Soils of India").performScrollTo().performClick()
     }
 
     @Test fun monsoon() = shot("5_monsoon") {
+        rule.onNodeWithText("Geography · India").performScrollTo().performClick()
+        rule.waitForIdle()
         rule.onNodeWithText("Indian monsoon – mechanism and seasons").performScrollTo().performClick()
     }
 
@@ -201,6 +206,8 @@ class MapShots {
     @Test fun conceptRocks() = shot("22_rock_cycle") { concept("The rock cycle") }
 
     @Test fun crops() = shot("7_crops") {
+        rule.onNodeWithText("Geography · India").performScrollTo().performClick()
+        rule.waitForIdle()
         rule.onNodeWithText("Crops of India – where they grow").performScrollTo().performClick()
         rule.waitForIdle()
         rule.onNodeWithText("Cotton").performScrollTo().performClick()
