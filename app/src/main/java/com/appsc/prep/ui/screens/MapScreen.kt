@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.TextStyle
@@ -324,6 +325,7 @@ private fun MapCanvas(data: MapData, layer: MapLayer, itemIx: Int, base: String,
     val political = base == "political"
     val physical = base == "physical" && relief != null
     val measurer = rememberTextMeasurer()
+    val hand = remember { androidx.compose.ui.text.font.FontFamily(androidx.compose.ui.text.font.Font(com.appsc.prep.R.font.kalam), androidx.compose.ui.text.font.Font(com.appsc.prep.R.font.kalam_bold, FontWeight.Bold)) }
     val showDistricts = layer.scope == "AP" || layer.view == "AP"
     val selected = layer.items.getOrNull(itemIx)
     val shaded = selected?.takeIf { it.type == 'r' }?.regions?.toSet().orEmpty()
@@ -331,7 +333,7 @@ private fun MapCanvas(data: MapData, layer: MapLayer, itemIx: Int, base: String,
     fun toBase(p: Offset) = (p - pan) / zoom
 
     Canvas(
-        Modifier.fillMaxSize().clipToBounds().background(if (diagram) Color(0xFFFCFCFA) else Color(0xFFDCEBF5)).onSizeChanged { size = it }
+        Modifier.fillMaxSize().clipToBounds().background(if (diagram) Color(0xFFFFFDF8) else Color(0xFFDCEBF5)).onSizeChanged { size = it }
             .pointerInput(layer.id) {
                 detectTransformGestures { centroid, dPan, dZoom, _ ->
                     val z = (zoom * dZoom).coerceIn(1f, 12f)
@@ -377,18 +379,27 @@ private fun MapCanvas(data: MapData, layer: MapLayer, itemIx: Int, base: String,
         val px = 1f / zoom
         withTransform({ translate(pan.x, pan.y); scale(zoom, zoom, Offset.Zero) }) {
             // a concept diagram: its own drawing, no map
-            shapePaths?.forEach { (sh, path) ->
-                val stroke = Stroke(width = (sh.width * 2.2f).dp.toPx() * px, pathEffect = if (sh.dashed) PathEffect.dashPathEffect(floatArrayOf(8f * px, 6f * px)) else null)
-                when (sh.kind) {
+            // a concept diagram in a hand-drawn style: wobbly double strokes and hatched fills, like a sketch on paper
+            shapePaths?.forEachIndexed { si, (sh, _) ->
+                val w = (sh.width * 2.2f).dp.toPx() * px
+                val stroke = Stroke(width = w, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round,
+                    pathEffect = if (sh.dashed) PathEffect.dashPathEffect(floatArrayOf(8f * px, 6f * px)) else null)
+                val wob = 1.3.dp.toPx() * px
+                val pts: FloatArray = when (sh.kind) {
                     'c' -> {
-                        val c = Offset(p.x(sh.pts[0]), p.y(sh.pts[1])); val r = p.len(sh.r)
-                        sh.fill?.let { drawCircle(Color(it), r, c) }
-                        sh.stroke?.let { drawCircle(Color(it), r, c, style = stroke) }
+                        // a circle as a closed ring of points
+                        val n = 40; val cx = p.x(sh.pts[0]); val cy = p.y(sh.pts[1]); val r = p.len(sh.r)
+                        FloatArray(2 * (n + 1)) { k -> val a = (k / 2) * 2 * Math.PI / n; if (k % 2 == 0) cx + (r * kotlin.math.cos(a)).toFloat() else cy + (r * kotlin.math.sin(a)).toFloat() }
                     }
-                    'p', 'l' -> if (path != null) {
-                        sh.fill?.let { if (sh.kind == 'p') drawPath(path, Color(it)) }
-                        sh.stroke?.let { drawPath(path, Color(it), style = stroke) }
-                    }
+                    'p', 'l' -> FloatArray(sh.pts.size) { k -> if (k % 2 == 0) p.x(sh.pts[k]) else p.y(sh.pts[k]) } + (if (sh.kind == 'p' && sh.pts.size >= 2) floatArrayOf(p.x(sh.pts[0]), p.y(sh.pts[1])) else floatArrayOf())
+                    else -> return@forEachIndexed
+                }
+                if (pts.size < 4) return@forEachIndexed
+                val closed = sh.kind != 'l'
+                sh.fill?.let { f -> if (closed) hatch(roughPath(pts, si * 7 + 1, 0f), Color(f), 5.dp.toPx() * px, w * 0.55f) }
+                sh.stroke?.let { c ->
+                    drawPath(roughPath(pts, si * 7 + 2, wob), Color(c), style = stroke)
+                    drawPath(roughPath(pts, si * 7 + 5, wob), Color(c).copy(alpha = 0.55f), style = Stroke(width = w * 0.7f, cap = androidx.compose.ui.graphics.StrokeCap.Round))
                 }
             }
             // the world's countries: the whole map in the world view, India's neighbours elsewhere
@@ -485,10 +496,10 @@ private fun MapCanvas(data: MapData, layer: MapLayer, itemIx: Int, base: String,
             if (c.x < -40 || c.y < -40 || c.x > size.width + 40 || c.y > size.height + 40) return@forEachIndexed
             val on = i == itemIx
             if (it.regionLabel && diagram) {
-                // a part of a diagram: a small dot and its name
+                // a part of a diagram: a small dot and its name, handwritten
                 drawCircle(Color.White, (if (on) 7f else 5f).dp.toPx(), c)
                 drawCircle(if (on) REGION else C.Ink, (if (on) 5f else 3.2f).dp.toPx(), c)
-                label(measurer, it.name, c + Offset(7.dp.toPx(), -8.dp.toPx()), on, if (on) REGION else C.Ink)
+                handLabel(measurer, it.name, c + Offset(7.dp.toPx(), -11.dp.toPx()), on, if (on) REGION else Color(0xFF1E1E1E), hand)
                 return@forEachIndexed
             }
             if (it.regionLabel) {
@@ -511,7 +522,7 @@ private fun MapCanvas(data: MapData, layer: MapLayer, itemIx: Int, base: String,
                     lineTo(b.x - h * u.x - h * 0.55f * u.y, b.y - h * u.y + h * 0.55f * u.x); close()
                 }, sh.stroke?.let { Color(it) } ?: C.Muted)
             }
-            if (sh.kind == 't') label(measurer, sh.text, Offset(sx(sh.pts[0]), sy(sh.pts[1])), false, sh.stroke?.let { Color(it) } ?: C.Muted)
+            if (sh.kind == 't') handLabel(measurer, sh.text, Offset(sx(sh.pts[0]), sy(sh.pts[1])), false, sh.stroke?.let { Color(it) } ?: C.Muted, hand)
         }
         // arrow heads on diagram lines (currents, winds), at screen size
         layer.items.forEachIndexed { i, it ->
@@ -544,6 +555,45 @@ private fun MapCanvas(data: MapData, layer: MapLayer, itemIx: Int, base: String,
 }
 
 private val LAND = Color(0xFFF7F3EA)
+
+/** A line through the points with a little hand-drawn wobble: each segment bent at its middle by a fixed jitter. */
+private fun roughPath(pts: FloatArray, seed: Int, wob: Float): Path = Path().apply {
+    var rnd = seed * 1103515245 + 12345
+    fun jitter(): Float { rnd = rnd * 1103515245 + 12345; return ((rnd ushr 8) and 0xFFFF) / 65535f * 2f - 1f }
+    moveTo(pts[0] + jitter() * wob * 0.5f, pts[1] + jitter() * wob * 0.5f)
+    var i = 2
+    while (i + 1 < pts.size) {
+        val x0 = pts[i - 2]; val y0 = pts[i - 1]; val x1 = pts[i]; val y1 = pts[i + 1]
+        val len = hypot(x1 - x0, y1 - y0)
+        if (wob > 0f && len > 6f * wob) {
+            val nx = -(y1 - y0) / len; val ny = (x1 - x0) / len
+            val b = jitter() * wob * min(2.2f, len / (25f * wob))
+            quadraticTo((x0 + x1) / 2 + nx * b, (y0 + y1) / 2 + ny * b, x1 + jitter() * wob * 0.4f, y1 + jitter() * wob * 0.4f)
+        } else lineTo(x1, y1)
+        i += 2
+    }
+}
+
+/** A hatched fill (sloping parallel strokes over a light wash), the sketch style of Excalidraw. */
+private fun DrawScope.hatch(path: Path, color: Color, gap: Float, w: Float) {
+    drawPath(path, color.copy(alpha = color.alpha * 0.28f))
+    val b = path.getBounds()
+    clipPath(path) {
+        var x = b.left - b.height
+        while (x < b.right) {
+            drawLine(color.copy(alpha = color.alpha * 0.75f), Offset(x, b.bottom), Offset(x + b.height * 0.9f, b.top), strokeWidth = w)
+            x += gap
+        }
+    }
+}
+
+/** A diagram's caption in handwriting, on a faint paper patch. */
+private fun DrawScope.handLabel(m: androidx.compose.ui.text.TextMeasurer, text: String, at: Offset, strong: Boolean, color: Color, family: androidx.compose.ui.text.font.FontFamily) {
+    val r = m.measure(text, TextStyle(fontFamily = family, fontSize = if (strong) 15.sp else 13.sp, fontWeight = if (strong) FontWeight.Bold else FontWeight.Normal, color = color))
+    val p = if (at.x + r.size.width > size.width - 4f) Offset(at.x - r.size.width - 14.dp.toPx(), at.y) else at
+    drawRect(Color(0xFFFFFDF8).copy(alpha = 0.8f), p - Offset(2f, 0f), Size(r.size.width + 4f, r.size.height.toFloat()))
+    drawText(r, topLeft = p)
+}
 private val LOWLAND = Color(0xFFA9CF8E)
 private val DEEP1 = Color(0xFFA8CCE8)
 private val DEEP2 = Color(0xFF86B3DC)
