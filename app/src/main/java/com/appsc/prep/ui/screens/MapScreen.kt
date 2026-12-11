@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -1033,4 +1034,55 @@ private fun inside(p: Proj, rings: List<FloatArray>, b: Offset): Boolean {
         }
     }
     return inside
+}
+
+/** The map under a map-based question: the physical base map of its area with the paper's numbered marks. */
+@Composable
+fun QuestionMapView(data: MapData, m: com.appsc.prep.data.QuestionMap, modifier: Modifier = Modifier) {
+    var size by remember { mutableStateOf(IntSize.Zero) }
+    val proj = remember(size) { if (size == IntSize.Zero) null else Proj(size, m.box) }
+    val v = data.atlas?.views?.get("IN")
+    val relief = remember(proj) {
+        if (proj == null || v == null) null else ReliefPaths(
+            v.sea.map { it.e to proj.path(it.rings, true).apply { fillType = androidx.compose.ui.graphics.PathFillType.EvenOdd } },
+            v.land.map { it.e to proj.path(it.rings, true).apply { fillType = androidx.compose.ui.graphics.PathFillType.EvenOdd } },
+            proj.path(v.lakes, true).apply { fillType = androidx.compose.ui.graphics.PathFillType.EvenOdd },
+            proj.path(v.ice, true).apply { fillType = androidx.compose.ui.graphics.PathFillType.EvenOdd },
+            proj.path(v.rivers, false),
+        )
+    }
+    val states = remember(proj) { proj?.let { p -> data.states.map { p.path(it.rings, true) } } }
+    val countries = remember(proj) { proj?.let { p -> data.countries.map { p.path(it.rings, true) } } }
+    val measurer = rememberTextMeasurer()
+    Column(modifier) {
+        Canvas(
+            Modifier.fillMaxWidth().height(250.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFFDCEBF5)).onSizeChanged { size = it },
+        ) {
+            val p = proj ?: return@Canvas
+            relief?.sea?.forEach { (e, path) -> drawPath(path, if (e <= -2000) DEEP2 else DEEP1) }
+            countries?.forEach { drawPath(it, LOWLAND) }
+            states?.forEach { drawPath(it, LOWLAND) }
+            relief?.let { r ->
+                r.land.forEach { (e, path) -> drawPath(path, HEIGHT[e] ?: LOWLAND) }
+                drawPath(r.ice, Color.White.copy(alpha = 0.9f))
+                drawPath(r.lakes, LAKE)
+                drawPath(r.rivers, RIVER.copy(alpha = 0.75f), style = Stroke(width = 1.dp.toPx()))
+            }
+            countries?.forEach { drawPath(it, Color(0x99665544), style = Stroke(width = 1.dp.toPx())) }
+            states?.forEach { drawPath(it, Color(0xAA554433), style = Stroke(width = 1.2.dp.toPx())) }
+            // the paper's numbered marks
+            val r = 11.dp.toPx()
+            m.marks.forEach { (n, lon, lat) ->
+                val c = Offset(p.x(lon), p.y(lat))
+                drawCircle(Color.White, r, c)
+                drawCircle(Color(0xFFB71C1C), r, c, style = Stroke(width = 2.dp.toPx()))
+                val t = measurer.measure(n, TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color(0xFFB71C1C)))
+                drawText(t, topLeft = c - Offset(t.size.width / 2f, t.size.height / 2f))
+            }
+        }
+        Text(
+            (if (m.title.isNotBlank()) m.title + " · " else "") + "marks placed as on the paper's map",
+            style = TextStyle(fontSize = 12.sp, color = C.Muted), modifier = Modifier.padding(top = 4.dp),
+        )
+    }
 }

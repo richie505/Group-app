@@ -516,7 +516,10 @@ internal fun QuizRound(
                             },
                             onClear = { store.setMcqMarks(q.id, emptyMap()) },
                         )
-                        StemText(q.stem, match, TextStyle(fontSize = 17.sp, lineHeight = 25.sp, fontWeight = FontWeight.Medium, color = Color.Black), keyOption = q.options.getOrNull(q.answer))
+                        // a map-based question: its map drawn, in place of the words describing the paper's map
+                        val qmap = app.repo.questionMaps[q.id]?.takeIf { app.repo.mapData != null }
+                        StemText(if (qmap != null) com.appsc.prep.data.QuestionMap.stem(q.stem) else q.stem, match, TextStyle(fontSize = 17.sp, lineHeight = 25.sp, fontWeight = FontWeight.Medium, color = Color.Black), keyOption = q.options.getOrNull(q.answer))
+                        if (qmap != null) QuestionMapView(app.repo.mapData!!, qmap, Modifier.padding(top = 12.dp))
                         if (q.table.isNotEmpty()) QuestionTable(q.table)
                         Spacer(Modifier.height(14.dp))
                         when (q.kind) {
@@ -1586,7 +1589,9 @@ private fun ReviewList(
                     }
                     androidx.compose.runtime.CompositionLocalProvider(LocalReading provides readingNow, LocalReadFrom provides readFrom, LocalMcqMark provides MarkCtx(store.mcqMarks[q.id].orEmpty(), false, 0) {}) {
                     Column(Modifier.fillMaxWidth().readingMark("qall").readingMark("q", paint = false)) {
-                        StemText(q.stem, match, TextStyle(fontSize = 16.sp, lineHeight = 23.sp, fontWeight = FontWeight.Medium, color = Color.Black))
+                        val qmap = app.repo.questionMaps[q.id]?.takeIf { app.repo.mapData != null }
+                        StemText(if (qmap != null) com.appsc.prep.data.QuestionMap.stem(q.stem) else q.stem, match, TextStyle(fontSize = 16.sp, lineHeight = 23.sp, fontWeight = FontWeight.Medium, color = Color.Black))
+                        if (qmap != null) QuestionMapView(app.repo.mapData!!, qmap, Modifier.padding(top = 12.dp))
                         if (q.table.isNotEmpty()) QuestionTable(q.table)
                     }
                     Spacer(Modifier.height(8.dp))

@@ -38,6 +38,18 @@ class MatchFixShot {
         override fun back() {}
     }
 
+    @Test fun mapQuestion() {
+        val app = AppState(Repository { ctx.assets.open(it) }, ProgressStore(PrefsStorage(ctx)), AndroidPlatform(ctx))
+        val (s, i) = runBlocking {
+            app.repo.book(4)
+            (0 until 60).firstNotNullOf { s -> app.repo.mcq(4).subQuestions(29, s).indexOfFirst { it.id == "yQc41b0ba1d0" }.takeIf { it >= 0 }?.let { s to it } }
+        }
+        rule.setContent { PrepTheme { CompositionLocalProvider(LocalApp provides app) { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("sub", 4, 29, s), "all", "Section MCQs", nav) } } }
+        rule.waitForIdle(); rule.mainClock.advanceTimeBy(1000); rule.waitForIdle()
+        repeat(i) { rule.onNode(hasText("Skip")).performClick(); rule.waitForIdle(); rule.mainClock.advanceTimeBy(800); rule.waitForIdle() }
+        rule.onRoot().captureRoboImage("screenshots/pilot/10_map_question.png")
+    }
+
     @Test fun mountainPasses() {
         val app = AppState(Repository { ctx.assets.open(it) }, ProgressStore(PrefsStorage(ctx)), AndroidPlatform(ctx))
         val (s, i) = runBlocking {

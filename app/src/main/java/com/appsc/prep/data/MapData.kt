@@ -187,3 +187,26 @@ object MapAreaQuiz {
         return data.atlas?.areaMcqs?.get(kind)?.get(area.name).orEmpty()
     }
 }
+
+/**
+ * The map under a map-based question ("The hills marked 1, 2, 3 and 4 are ..."), from qmaps.json: the area shown
+ * (lon/lat box) and the numbered marks where the paper's map had them. The paper's words describing its map
+ * ("[Map of North-East India: 1 marked in ...]") are then not shown.
+ */
+class QuestionMap(val title: String, val box: FloatArray, val marks: List<Triple<String, Float, Float>>) {
+    companion object {
+        private val DESCRIBED = Regex("""\s*\[(?:Map|Outline map)\b[^\]]*\]""", RegexOption.IGNORE_CASE)
+
+        fun parse(e: JsonElement): Map<String, QuestionMap> = e.jsonObject.mapValues { (_, v) ->
+            val o = v.jsonObject
+            QuestionMap(
+                o["t"]?.jsonPrimitive?.content.orEmpty(),
+                o["box"]!!.jsonArray.map { it.jsonPrimitive.float }.toFloatArray(),
+                o["m"]!!.jsonArray.map { m -> m.jsonArray.let { Triple(it[0].jsonPrimitive.content, it[1].jsonPrimitive.float, it[2].jsonPrimitive.float) } },
+            )
+        }
+
+        /** the stem without the words that described the paper's map */
+        fun stem(stem: String) = stem.replace(DESCRIBED, "").trim()
+    }
+}

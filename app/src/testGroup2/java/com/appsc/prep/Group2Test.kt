@@ -1190,6 +1190,18 @@ class Group2Test {
         assertTrue("match tables with a heading inside an item: ${bad.take(5)}", bad.isEmpty())
     }
 
+    @Test fun mapQuestionsHaveTheirMap() = runBlocking {
+        // each map in qmaps.json belongs to a question, sits inside its box, and the paper's description is dropped
+        val all = (1..6).flatMap { b -> repo.book(b); repo.mcq(b).rows.values.flatten() }.associateBy { it.id }
+        assertTrue(repo.questionMaps.isNotEmpty())
+        for ((id, m) in repo.questionMaps) {
+            val q = all[id] ?: error("no question $id")
+            assertTrue(id, m.marks.size >= 2 && m.marks.all { (_, lon, lat) -> lon in m.box[0]..m.box[2] && lat in m.box[1]..m.box[3] })
+            assertTrue(id, "[" !in com.appsc.prep.data.QuestionMap.stem(q.stem))
+        }
+        assertEquals("The hills marked 1, 2, 3 and 4 are", com.appsc.prep.data.QuestionMap.stem(all["yQc41b0ba1d0"]!!.stem))
+    }
+
     @Test fun everyMatchingMcqGetsTheTable() = runBlocking {
         // every two-list matching question (a "match" stem whose options are codes like "a-iii, b-i") is drawn as the table
         val code = Regex("""\(?([A-Ha-h1-8]|[ivxIVX]{1,4})\)?\s*[-–→]\s*\(?([ivxIVX]{1,4}|[1-8]|[A-Ha-h])\)?""")
