@@ -696,15 +696,10 @@ class Group2Test {
         rule.onRoot().captureRoboImage("screenshots/group2/$name.png")
     }
 
-    /** A wrong tap: marked red with "Not true – find the right one", the answer hidden, Next off; then the right one. */
-    @Test fun wrongTapFindTheRightOne() {
-        val q = runBlocking { repo.mcq(4) }.rows.values.flatten().first { q ->
-            q.scored && q.answer in q.options.indices && q.options.size == 4 && q.stem.length < 120 && q.options.all { it.length in 3..40 } &&
-                q.options.map { it.lowercase() }.distinct().size == 4 && com.appsc.prep.data.MatchLayout.parse(q.stem, q.options) == null &&
-                q.options.none { o -> q.options.any { it != o && it.contains(o) } }
-        }
+    /** Two chances: a first wrong tap is marked red ("one more chance"), nothing counted, Next off; right at the second try counts as right. */
+    @Test fun wrongTapOneMoreChance() {
+        val q = wrongTapQuestion()
         val store = ProgressStore(PrefsStorage(ctx))
-        val before = store.xp
         shot("30_wrong_tap_pre", AppState(repo, store, AndroidPlatform(ctx))) {
             androidx.compose.foundation.layout.Box { com.appsc.prep.ui.screens.QuizRound("wrong-tap", listOf(q), listOf(q), onNext = {}, onDone = {}); GameFeedback() }
         }
@@ -712,20 +707,62 @@ class Group2Test {
         rule.onNodeWithText(q.options[wrong]).performClick()
         rule.waitForIdle()
         rule.mainClock.advanceTimeBy(800)
-        rule.onNodeWithText("Not true – find the right one").assertExists()
+        rule.onNodeWithText("Not true – one more chance").assertExists()
         rule.onNodeWithText("See results").assertIsNotEnabled()
-        assertEquals(false, store.answers[q.id])
+        assertEquals(null, store.answers[q.id])
         rule.onRoot().captureRoboImage("screenshots/group2/30_wrong_tap.png")
-        // the same wrong option again does nothing; the right one closes the question, worth a little
+        // the same wrong option again does nothing; the right one counts as right
         rule.onNodeWithText(q.options[wrong]).performClick()
+        assertEquals(null, store.answers[q.id])
         rule.onNodeWithText(q.options[q.answer]).performClick()
         rule.waitForIdle()
         rule.onNodeWithText("See results").assertIsEnabled()
-        assertEquals(false, store.answers[q.id])
-        assertEquals(1, store.comebacks)
-        assertEquals(before + com.appsc.prep.data.Game.FOUND_POINTS, store.xp)
+        assertEquals(true, store.answers[q.id])
         rule.mainClock.advanceTimeBy(300)
         rule.onRoot().captureRoboImage("screenshots/group2/31_wrong_tap_found.png")
+    }
+
+    /** Two wrong taps: the MCQ counts as wrong (it goes to "Answered wrong") and its answer is shown. */
+    @Test fun twoWrongTapsCountAsWrong() {
+        val q = wrongTapQuestion()
+        val store = ProgressStore(PrefsStorage(ctx))
+        shot("32_two_wrong_pre", AppState(repo, store, AndroidPlatform(ctx))) {
+            androidx.compose.foundation.layout.Box { com.appsc.prep.ui.screens.QuizRound("two-wrong", listOf(q), listOf(q), onNext = {}, onDone = {}); GameFeedback() }
+        }
+        rule.onNodeWithText(q.options[(q.answer + 1) % 4]).performClick()
+        rule.waitForIdle()
+        assertEquals(null, store.answers[q.id])
+        rule.onNodeWithText(q.options[(q.answer + 2) % 4]).performClick()
+        rule.waitForIdle()
+        rule.mainClock.advanceTimeBy(800)
+        assertEquals(false, store.answers[q.id])
+        assertTrue(q.id in store.missed)
+        rule.onNodeWithText("Not true – one more chance").assertDoesNotExist()
+        rule.onNodeWithText("See results").assertIsEnabled()
+        rule.onRoot().captureRoboImage("screenshots/group2/32_two_wrong.png")
+    }
+
+    private fun wrongTapQuestion() = runBlocking { repo.mcq(4) }.rows.values.flatten().first { q ->
+        q.scored && q.answer in q.options.indices && q.options.size == 4 && q.stem.length < 120 && q.options.all { it.length in 3..40 } &&
+            q.options.map { it.lowercase() }.distinct().size == 4 && com.appsc.prep.data.MatchLayout.parse(q.stem, q.options) == null &&
+            q.options.none { o -> q.options.any { it != o && it.contains(o) } }
+    }
+
+    /** Auto-mark in "Review all" too: the marks are made and kept for the MCQ. */
+    @Test fun reviewAutoMark() {
+        runBlocking { repo.book(3); repo.mcq(3) }
+        val store = ProgressStore(PrefsStorage(ctx))
+        val app = AppState(repo, store, AndroidPlatform(ctx))
+        val q = runBlocking { repo.mcq(3).subQuestions(17, 8) }.first()
+        store.setMcqMarks(q.id, emptyMap())
+        rule.setContent { PrepTheme { CompositionLocalProvider(LocalApp provides app) { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("sub", 3, 17, 8), "review", "Section MCQs", nav) } } }
+        rule.waitUntil(20_000) { rule.onAllNodes(hasText("Auto-mark")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onAllNodes(hasText("Auto-mark")).onFirst().performClick()
+        rule.waitForIdle()
+        assertTrue("no marks after Auto-mark in the review", store.mcqMarks[q.id].orEmpty().isNotEmpty())
+        rule.onNodeWithText("Clear marks").assertExists()
+        rule.mainClock.advanceTimeBy(500)
+        rule.onRoot().captureRoboImage("screenshots/group2/33_review_automark.png")
     }
 
     /** The badges, and the next one with its progress bar. */
@@ -1129,6 +1166,12 @@ class Group2Test {
         rule.onNodeWithText("Consider the following statements", substring = true).assertExists()
         rule.onNodeWithText("1, 2 and 3").performScrollTo().performClick()
         rule.waitForIdle()
+        // a wrong first pick is not counted yet (one more chance); the right one then counts
+        if (app.store.answers.isEmpty()) {
+            val q = runBlocking { repo.mcq(bk).subQuestions(ri, sub) }.first()
+            rule.onNodeWithText(q.options[q.answer]).performScrollTo().performClick()
+            rule.waitForIdle()
+        }
         assertEquals(1, app.store.answers.size)
     }
 

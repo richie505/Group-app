@@ -421,19 +421,25 @@ internal fun QuizRound(
     val sfx = com.appsc.prep.ui.components.rememberSfx()
     fun pick(i: Int) {
         if (answered || q.kind == 'f' || i !in q.options.indices || i in tried) return
-        // a wrong tap: marked, the answer not shown - find the right one. The first wrong tap is this MCQ's answer
-        // (it goes to "Answered wrong"); finding the right option after it earns a little, not a right answer.
+        // two chances: a first wrong tap is marked (the answer not shown) and nothing is counted yet; the right option
+        // on the second try counts as right. A second wrong tap counts as wrong (it goes to "Answered wrong") and the
+        // answer is shown. With only two options there is one chance.
         if (q.kind != 'u' && q.scored && q.answer in q.options.indices && i != q.answer) {
-            if (tried.isEmpty()) store.recordAnswer(q.id, false)
             sfx(com.appsc.prep.data.Sfx.WRONG)
-            tries[index] = tried + i
             store.recordPick(q.id, i)
+            if (tried.isEmpty() && q.options.size > 2) {
+                tries[index] = listOf(i)
+                return
+            }
+            tries[index] = tried + i
+            picks[index] = i
+            store.recordAnswer(q.id, false)
             return
         }
         if (tried.isNotEmpty()) {
-            picks[index] = tried.first() // the result: wrong at the first try, the right option found
+            picks[index] = i // right at the second try: a right answer
             store.recordPick(q.id, i)
-            store.recordFound(q.id)
+            store.recordAnswer(q.id, true)
             sfx(com.appsc.prep.data.Sfx.RIGHT)
             return
         }
@@ -588,7 +594,7 @@ internal fun QuizRound(
     }
 }
 
-/** After a wrong tap: not this one, find the right one (the answer is not shown). */
+/** After a first wrong tap: not this one, one more chance (the answer is not shown). */
 @Composable
 private fun TryAgain(tried: List<Int>, options: Int) {
     val left = options - tried.size
@@ -601,18 +607,18 @@ private fun TryAgain(tried: List<Int>, options: Int) {
         Modifier.padding(bottom = 6.dp).graphicsLayer { scaleX = scale.value; scaleY = scale.value }
             .clip(RoundedCornerShape(12.dp)).background(C.HighSoft).border(1.dp, C.High, RoundedCornerShape(12.dp))
             .padding(horizontal = 12.dp, vertical = 8.dp)
-            .semantics { contentDescription = "Not true. Find the right one" },
+            .semantics { contentDescription = "Not true. One more chance" },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text("✗", style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold, color = C.High))
         Spacer(Modifier.width(8.dp))
         Column {
             Text(
-                if (tried.size == 1) "Not true – find the right one" else "Not this one either – keep going",
+                "Not true – one more chance",
                 style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold, color = C.High),
             )
             Text(
-                "Option ${tried.joinToString(", ") { "${it + 1}" }} ruled out · $left left. This MCQ counts as wrong; finding the answer still earns +${com.appsc.prep.data.Game.FOUND_POINTS} XP.",
+                "Option ${tried.joinToString(", ") { "${it + 1}" }} ruled out · $left left. Get it now and it counts as right; a second wrong answer counts as wrong and shows the answer.",
                 style = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, color = C.Ink),
             )
         }
@@ -1587,10 +1593,21 @@ private fun ReviewList(
                         val i = partOf(spoken[q.id].orEmpty(), m)
                         if (i >= 0) speech?.seek(i)
                     }
-                    androidx.compose.runtime.CompositionLocalProvider(LocalReading provides readingNow, LocalReadFrom provides readFrom, LocalMcqMark provides MarkCtx(store.mcqMarks[q.id].orEmpty(), false, 0) {}) {
+                    // Auto-mark in the review too: the same marks as in the quiz (kept per MCQ)
+                    val rMarks = store.mcqMarks[q.id].orEmpty()
+                    if (q.kind != 'f') MarkerBar(
+                        count = rMarks.size,
+                        onAuto = {
+                            val auto = com.appsc.prep.data.McqMarks.auto(q, app.repo.trapMarks[q.id], true, options = match == null) +
+                                (if (match != null) mapOf("m:0" to com.appsc.prep.data.McqMarks.RIGHT) else emptyMap())
+                            store.setMcqMarks(q.id, auto + rMarks)
+                        },
+                        onClear = { store.setMcqMarks(q.id, emptyMap()) },
+                    )
+                    androidx.compose.runtime.CompositionLocalProvider(LocalReading provides readingNow, LocalReadFrom provides readFrom, LocalMcqMark provides MarkCtx(rMarks, false, 0) { store.setMcqMarks(q.id, it) }) {
                     Column(Modifier.fillMaxWidth().readingMark("qall").readingMark("q", paint = false)) {
                         val qmap = app.repo.questionMaps[q.id]?.takeIf { app.repo.mapData != null }
-                        StemText(if (qmap != null) com.appsc.prep.data.QuestionMap.stem(q.stem) else q.stem, match, TextStyle(fontSize = 16.sp, lineHeight = 23.sp, fontWeight = FontWeight.Medium, color = Color.Black))
+                        StemText(if (qmap != null) com.appsc.prep.data.QuestionMap.stem(q.stem) else q.stem, match, TextStyle(fontSize = 16.sp, lineHeight = 23.sp, fontWeight = FontWeight.Medium, color = Color.Black), keyOption = q.options.getOrNull(q.answer))
                         if (qmap != null) QuestionMapView(app.repo.mapData!!, qmap, Modifier.padding(top = 12.dp))
                         if (q.table.isNotEmpty()) QuestionTable(q.table)
                     }
