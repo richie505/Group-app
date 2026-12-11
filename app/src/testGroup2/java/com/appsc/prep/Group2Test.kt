@@ -1172,6 +1172,22 @@ class Group2Test {
             com.appsc.prep.data.MatchLayout.parse(q.stem, q.options)?.takeIf { l -> (l.left + l.right).any { it.second.startsWith("|") || it.second.endsWith("|") } }?.let { q.id }
         }
         assertTrue("items still showing '|': ${withBar.take(5)}", withBar.isEmpty())
+        // "(List I)" inside the lead-in is not item I; both headings on one line joined by an en dash
+        val mp = com.appsc.prep.data.MatchLayout.parse("Match the Mountain Passes (List I) with the States (List II) in which they are located :\nList I (Mountain Pass) – List II (State)\n" +
+            "A. Dihang – I. Sikkim\nB. Khardung La – II. Jammu and Kashmir\nC. Jelep La – III. Himachal Pradesh\nD. Debsa – IV. Arunachal Pradesh\nSelect the code for the correct answer from the options given below :")!!
+        assertEquals(listOf("Dihang", "Khardung La", "Jelep La", "Debsa"), mp.left.map { it.second })
+        assertEquals(listOf("Sikkim", "Jammu and Kashmir", "Himachal Pradesh", "Arunachal Pradesh"), mp.right.map { it.second })
+        assertEquals("Mountain Pass", mp.leftTitle); assertEquals("State", mp.rightTitle)
+        // an item ending in "List" ("Concurrent List") or holding "Group II" is not List II's heading
+        val cl = com.appsc.prep.data.MatchLayout.parse("Match:\nList I (Feature)\na. Concurrent List\nb. Single citizenship, Group II states\nList II (Source)\ni. Australia\nii. United Kingdom\nSelect the correct answer using the codes given below:")!!
+        assertEquals(listOf("Concurrent List", "Single citizenship, Group II states"), cl.left.map { it.second }); assertEquals("Source", cl.rightTitle)
+        // no item of any matching MCQ holds a list heading or the lead-in
+        val bad = (1..6).flatMap { b -> repo.mcq(b).rows.values.flatten() }.mapNotNull { q ->
+            com.appsc.prep.data.MatchLayout.parse(q.stem, q.options)?.takeIf { l ->
+                l.intro.trimEnd().endsWith("(List") || l.left.any { Regex("""\((?:List|Column)\s*$|^(?:List|Column)\s*(?:II|2|B)\b|\s(?:List|Column)[ -]?(?:II|2)$""").containsMatchIn(it.second) }
+            }?.let { q.id }
+        }
+        assertTrue("match tables with a heading inside an item: ${bad.take(5)}", bad.isEmpty())
     }
 
     @Test fun everyMatchingMcqGetsTheTable() = runBlocking {

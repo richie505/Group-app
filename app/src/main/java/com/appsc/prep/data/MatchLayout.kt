@@ -31,19 +31,21 @@ data class MatchLayout(
             "I" to ROM.map { it.uppercase() },
         )
         private const val LAB = """([a-hA-H1-8]|i{1,3}|iv|vi{0,3}|I{1,3}|IV|VI{0,3})"""
+        /** not the "I" of "(List I)" or "Column II)" */
+        private const val NOT_HEAD = """(?<!(?:[Ll]ist|LIST|[Cc]olumn|[Gg]roup|[Ss]et|[Tt]able)[ \t-])(?<!(?:[Ll]ist|LIST|[Cc]olumn|[Gg]roup|[Ss]et|[Tt]able)[ \t]-)"""
         private val HEAD = Regex(
-            """(?<![A-Za-z])(?:List|Column|Group|Set|Table)\s*[-–—]?\s*(II|I|A|B|1|2)(?![A-Za-z0-9])\s*(\(([^()]*(?:\([^()]*\)[^()]*)*)\))?\s*[:.]?""",
+            """(?<![A-Za-z])(?:List|Column|Group|Set|Table)[ \t]*[-–—]?[ \t]*(II|I|A|B|1|2)(?![A-Za-z0-9])[ \t]*(\(([^()\n]*(?:\([^()\n]*\)[^()\n]*)*)\))?[ \t]*[:.]?""",
             RegexOption.IGNORE_CASE,
         )
         private val AFTER_HEAD = Regex(
-            """^\s*(\n|$|\(?([a-hA-H1-8]|i{1,3}|iv|I{1,3}|IV)[.)]\s|\([a-hA-H1-8ivxIVX]+\)|(?:List|Column|Group|Set|Table)\b|[-/|]\s*(?:List|Column|Group|Set|Table)\b|[-–—]\s*\n)""",
+            """^\s*(\n|$|\(?([a-hA-H1-8]|i{1,3}|iv|I{1,3}|IV)[.)]\s|\([a-hA-H1-8ivxIVX]+\)|(?:List|Column|Group|Set|Table)\b|[-–—/|]\s*(?:List|Column|Group|Set|Table)\b|[-–—]\s*\n)""",
             RegexOption.IGNORE_CASE,
         )
         private val OUTRO = Regex(
-            """(?:^|\s)((?:Select|Choose|Mark|Pick|Find|Identify)\s+the\s+correct|(?:Select|Choose)\s+(?:the\s+)?(?:answer|code|correct)|Codes?\s*[:–—-]|Codes?\s*$|The\s+correct\s+(?:answer|code|match)|Which\s+of\s+the|How\s+many|Answer\s+(?:options|codes)|Options?\s*:)""",
+            """(?:^|\s)((?:Select|Choose|Mark|Pick|Find|Identify)\s+the\s+correct|(?:Select|Choose)\s+(?:the\s+)?(?:answer|code|correct)|(?:Select|Choose)\s+from\s+the\b|Codes?\s*[:–—-]|Codes?\s*$|The\s+correct\s+(?:answer|code|match)|Which\s+of\s+the|How\s+many|Answer\s+(?:options|codes)|Options?\s*:)""",
             RegexOption.IGNORE_CASE,
         )
-        private val ANY_LABEL = Regex("""(?:^|(?<=[\s;,]))\(?$LAB[.)](?=\s)""", RegexOption.MULTILINE)
+        private val ANY_LABEL = Regex("""(?:^|(?<=[\s;,]))$NOT_HEAD\(?$LAB[.)](?=\s)""", RegexOption.MULTILINE)
         private val CODE = Regex("""\(?([A-Ha-h1-8]|[ivxIVX]{1,4})\)?\s*[-–→]\s*\(?([ivxIVX]{1,4}|[1-8]|[A-Ha-h])\)?""")
         private val MATCH_WORD = Regex("""\bmatch(?!es\b)|\bpairs\b""", RegexOption.IGNORE_CASE)
 
@@ -60,7 +62,7 @@ data class MatchLayout(
         private fun labelAt(text: String, lab: String, start: Int): MatchResult? {
             val e = Regex.escape(lab)
             Regex("""(?:^|(?<=[;]\s))\(?$e[.)](?=\s|$)|(?:^|(?<=[;]\s))\($e\)""", RegexOption.MULTILINE).find(text, start)?.let { return it }
-            return Regex("""(?:^|(?<=[\s;,]))\(?$e[.)](?=\s|$)|(?:^|(?<=[\s;,]))\($e\)""", RegexOption.MULTILINE).find(text, start)
+            return Regex("""(?:^|(?<=[\s;,]))$NOT_HEAD\(?$e[.)](?=\s|$)|(?:^|(?<=[\s;,]))\($e\)""", RegexOption.MULTILINE).find(text, start)
         }
 
         private fun clean(t: String) = t.replace(Regex("""\s+"""), " ").trim()
@@ -74,7 +76,11 @@ data class MatchLayout(
                 if (h1.groupValues[1].uppercase() !in setOf("I", "A", "1")) continue
                 // a real heading is followed by a newline, an item label or the other heading – not by "with ..."
                 if (h1.range.last + 1 < stem.length && !AFTER_HEAD.containsMatchIn(stem.substring(h1.range.last + 1))) continue
-                val h2 = heads.firstOrNull { it.range.first > h1.range.last && it.groupValues[1].uppercase() in setOf("II", "B", "2") } ?: continue
+                // List II's heading: one that stands as a heading (not "Group II states" inside an item) when there is one
+                val h2s = heads.filter { it.range.first > h1.range.last && it.groupValues[1].uppercase() in setOf("II", "B", "2") }
+                val standing = h2s.filter { it.range.last + 1 >= stem.length || AFTER_HEAD.containsMatchIn(stem.substring(it.range.last + 1)) }
+                val h2 = standing.firstOrNull { it.range.first == 0 || stem[it.range.first - 1] == '\n' }
+                    ?: standing.firstOrNull() ?: h2s.firstOrNull() ?: continue
                 runCatching { build(stem, h1, h2) }.getOrNull()?.let { return it }
             }
             if (MATCH_WORD.containsMatchIn(stem) && options.count { o -> CODE.findAll(o).count() >= 2 } >= 2) return runCatching { build(stem, null, null) }.getOrNull()
