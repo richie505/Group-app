@@ -825,6 +825,39 @@ class Group2Test {
         rule.onRoot().captureRoboImage("screenshots/group2/23_notes_in_parts.png")
     }
 
+    /** A part half done: its button opens only the MCQs not attempted ("n left of N"); "All" and "Wrong" open the others. */
+    @Test fun partPractiseOpensTheUnattempted() {
+        val P = com.appsc.prep.data.NoteParts
+        val b = runBlocking { repo.book(1) }
+        val m = runBlocking { repo.mcq(1) }
+        val (r, s) = b.rows.indices.asSequence().flatMap { r -> b.rows[r].secs.indices.asSequence().map { r to it } }
+            .first { (r, s) -> P.split(b.rows[r].secs[s].blocks).size >= 2 && P.assign(m.subQuestions(r, s), b.rows[r].secs[s].blocks, P.split(b.rows[r].secs[s].blocks)).count { it == 0 } >= 4 }
+        val qs = m.subQuestions(r, s)
+        val at = P.assign(qs, b.rows[r].secs[s].blocks, P.split(b.rows[r].secs[s].blocks))
+        val part = qs.filterIndexed { i, _ -> at[i] == 0 }
+        val store = ProgressStore(PrefsStorage(ctx))
+        store.recordAnswer(part[0].id, true)
+        store.recordAnswer(part[1].id, false)
+        val left = part.size - 2
+        var opened: Pair<String, Int>? = null
+        val nav2 = object : Nav by nav { override fun quiz(kind: String, book: Int, index: Int, mode: String, sub: Int) { opened = mode to sub } }
+        val app = AppState(repo, store, AndroidPlatform(ctx))
+        rule.setContent { PrepTheme { CompositionLocalProvider(LocalApp provides app) { com.appsc.prep.ui.screens.ReaderScreen(1, r, s, nav2) } } }
+        rule.waitUntil(20_000) { rule.onAllNodes(hasText("PART 1 OF", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNode(androidx.compose.ui.test.hasScrollToNodeAction()).performScrollToNode(hasText("Wrong 1"))
+        rule.onNode(androidx.compose.ui.test.hasScrollToNodeAction()).performTouchInput { swipeUp(startY = centerY, endY = centerY - 300f) }
+        rule.waitForIdle()
+        rule.onRoot().captureRoboImage("screenshots/group2/34_part_left.png")
+        rule.onNodeWithText("Practise Part 1 · $left left of ${part.size}").performClick()
+        assertEquals("new" to s * 100, opened)
+        rule.onNodeWithText("All ${part.size}").performClick()
+        assertEquals("all", opened?.first)
+        rule.onNodeWithText("Wrong 1").performClick()
+        assertEquals("wrong", opened?.first)
+        // the quiz in "new" mode: exactly the ones not attempted
+        assertEquals(left, com.appsc.prep.ui.screens.pickSet(part, store.answers, store.seen, "new").size)
+    }
+
     /** More views of the parts: the precipitation page (Geography), part headers, a Practise card and a part's own quiz. */
     @Test fun notesPartsTour() {
         val P = com.appsc.prep.data.NoteParts

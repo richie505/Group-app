@@ -553,8 +553,10 @@ fun ReaderScreen(bookId: Int, rowIndex: Int, secIndex: Int, nav: Nav, day: Int =
                         // the end of a part: its MCQs
                         val lastOfPart = pk >= 0 && orig == noteParts[pk].last && (i == shown.lastIndex || shown[i + 1].first != orig)
                         if (noteParts.size > 1 && lastOfPart) {
-                            val n = qPart.count { it == pk }
-                            PartPractice(pk, noteParts.size, n) { nav.quiz("part", bookId, rowI, "all", sub = secI * 100 + pk) }
+                            val mine = pageQs.filterIndexed { qi, _ -> qPart.getOrNull(qi) == pk }
+                            val left = mine.count { !store.attempted(it.id) }
+                            val wrong = mine.count { store.answers[it.id] == false }
+                            PartPractice(pk, noteParts.size, mine.size, left, wrong) { mode -> nav.quiz("part", bookId, rowI, mode, sub = secI * 100 + pk) }
                         }
                     }
                     item(key = "foot-$id") {
@@ -856,31 +858,62 @@ private fun PartHeader(k: Int, of: Int, title: String, listening: Boolean = fals
     }
 }
 
-/** At the end of a part: practise the MCQs that come from it. */
+/**
+ * At the end of a part: practise the MCQs that come from it. The button opens the ones not attempted yet (so a
+ * part left half-done picks up where it stopped); "All" and "Wrong" open every MCQ of the part or the wrong ones.
+ */
 @Composable
-private fun PartPractice(k: Int, of: Int, n: Int, onPractise: () -> Unit) {
-    Row(
-        Modifier
-            .padding(horizontal = 20.dp, vertical = 10.dp)
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .border(1.dp, if (n > 0) C.Accent else C.Line, RoundedCornerShape(12.dp))
-            .background(if (n > 0) C.AccentSoft else C.Surface)
-            .clickable(enabled = n > 0, onClick = onPractise)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(
-                if (n > 0) "Practise Part ${k + 1} · $n MCQ${if (n == 1) "" else "s"}" else "Part ${k + 1}: no MCQs of its own",
-                style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = if (n > 0) C.Accent else C.Muted),
-            )
-            Text(
-                if (k + 1 < of) "Then read Part ${k + 2} below" else "Last part of this page",
-                style = TextStyle(fontSize = 12.sp, color = C.Muted),
-            )
+@OptIn(ExperimentalLayoutApi::class)
+private fun PartPractice(k: Int, of: Int, n: Int, left: Int, wrong: Int, onPractise: (String) -> Unit) {
+    val done = n > 0 && left == 0
+    Column(Modifier.padding(horizontal = 20.dp, vertical = 10.dp).fillMaxWidth()) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .border(1.dp, if (n > 0) (if (done) C.Green else C.Accent) else C.Line, RoundedCornerShape(12.dp))
+                .background(if (n > 0) (if (done) C.GreenSoft else C.AccentSoft) else C.Surface)
+                .clickable(enabled = n > 0) { onPractise(if (done) "all" else "new") }
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    when {
+                        n == 0 -> "Part ${k + 1}: no MCQs of its own"
+                        done -> "Part ${k + 1} done · all $n MCQs attempted"
+                        left < n -> "Practise Part ${k + 1} · $left left of $n"
+                        else -> "Practise Part ${k + 1} · $n MCQ${if (n == 1) "" else "s"}"
+                    },
+                    style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = if (n > 0) (if (done) C.Green else C.Accent) else C.Muted),
+                )
+                Text(
+                    when {
+                        done -> "Tap to practise them all again"
+                        left in 1 until n -> "Only the ones you have not attempted" + if (k + 1 < of) " · then read Part ${k + 2}" else ""
+                        k + 1 < of -> "Then read Part ${k + 2} below"
+                        else -> "Last part of this page"
+                    },
+                    style = TextStyle(fontSize = 12.sp, color = C.Muted),
+                )
+            }
+            if (n > 0) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = if (done) C.Green else C.Accent)
         }
-        if (n > 0) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = C.Accent)
+        // the other ways in: every MCQ of the part, or only the wrong ones
+        if (n > 0 && (left < n || wrong > 0)) FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(top = 6.dp),
+        ) {
+            @Composable
+            fun Chip(label: String, ink: Color, mode: String) = Text(
+                label,
+                style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = ink),
+                modifier = Modifier.clip(RoundedCornerShape(14.dp)).border(1.dp, C.Line, RoundedCornerShape(14.dp)).background(Color.White)
+                    .clickable { onPractise(mode) }.padding(horizontal = 12.dp, vertical = 6.dp),
+            )
+            if (!done) Chip("All $n", C.Accent, "all")
+            if (wrong > 0) Chip("Wrong $wrong", C.High, "wrong")
+        }
     }
 }
 
