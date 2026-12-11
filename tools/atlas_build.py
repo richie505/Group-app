@@ -899,7 +899,30 @@ def main():
     print("not found:", "; ".join(missing) or "none")
 
 
-if len(sys.argv) > 3 and sys.argv[3] == "link":
+if len(sys.argv) > 3 and sys.argv[3] == "relink":
+    # another app's map (Rocket One-liners: its own notes pages and MCQ ids): start from the Group 2 app's map and atlas,
+    # then point every place at THIS app's notes and MCQs. python3 tools/atlas_build.py <geo> <assets> relink
+    _M = J("app/src/group2/assets/map.json")
+    _At = J("app/src/group2/assets/atlas.json")
+    _M["layers"] = [l for l in _M["layers"] if not l["id"].startswith("mcq_")]
+    for a_ in _M["states"] + _M["districts"]:
+        AREA[a_["n"]] = unary_union([Polygon(r).buffer(0) for r in a_["p"] if len(r) >= 3])
+    for l in _M["layers"]:
+        for it in l["i"]:
+            facts, page, _ = notes_for(sorted(name_variants(it["n"])) or [it["n"]])
+            it["f"] = facts
+            it.pop("l", None)
+            if page:
+                it["l"] = page
+            it["q"] = mcq_ids(name_variants(it["n"])) if l.get("v") == "D" else []
+    add_mcq_places(_M)
+    link_mcqs(_M)
+    _At["aq"] = area_mcqs(_M)
+    json.dump(_At, open(f"{A}/atlas.json", "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
+    json.dump(_M, open(f"{A}/map.json", "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
+    _ids = {q for l in _M["layers"] for it in l["i"] for q in it["q"]} | {q for k in _At["aq"].values() for v in k.values() for q in v}
+    print("MCQs reachable from the map:", len(_ids), "of", len(ALLQ))
+elif len(sys.argv) > 3 and sys.argv[3] == "link":
     # only re-link the map's places to the MCQs (after the MCQs change): python3 tools/atlas_build.py <geo> <assets> link
     _M = J(f"{A}/map.json")
     for a_ in _M["states"] + _M["districts"]:

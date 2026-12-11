@@ -49,6 +49,20 @@ class RocketOnelinerTest {
         rule.waitForIdle()
     }
 
+    /** The Map tab, as in the Group 2 app, its places linked to Rocket's own MCQs and notes (atlas_build.py relink). */
+    @Test fun mapReachesRocketMcqs() = runBlocking {
+        val data = repo.mapData!!
+        assertTrue(repo.hasMap && data.atlas != null)
+        val ids = (1..6).flatMap { b -> repo.mcq(b).rows.values.flatten().map { it.id } }.toSet()
+        val linked = data.layers.flatMap { l -> l.items.flatMap { it.pyqs } }.toSet() + data.atlas!!.areaMcqs.values.flatMap { it.values.flatten() }
+        assertTrue("map MCQs not in the app: ${(linked - ids).take(5)}", (linked - ids).isEmpty())
+        assertTrue("only ${linked.size} MCQs reachable", linked.size >= 20_000)
+        assertTrue((data.atlas!!.areaMcqs['s']?.get("Kerala")?.size ?: 0) >= 100)
+        show("r3_map") { com.appsc.prep.ui.screens.MapScreen(nav) }
+        rule.waitForIdle()
+        rule.onRoot().captureRoboImage("screenshots/rocketoneliner/r3_map.png")
+    }
+
     /** Rocket content only: no Group 2 short notes; a topic opens in its Rocket notes. */
     @Test fun rocketNotesOnly() {
         assertTrue(repo.shortNotes.isEmpty())
