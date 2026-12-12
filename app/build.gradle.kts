@@ -99,11 +99,20 @@ android {
             applicationIdSuffix = ".rocketoneliner"
             resValue("string", "app_name", "APPSC Rocket One-liners")
         }
+        // Rocket Prep's notes and MCQs (pre-2022 statement pattern) in the Group 2 app's structure: Group 2 syllabus
+        // leaves, two-stage plan, maps, Group 2's Current Affairs (tools/rocketg2_build.py); installs beside the others
+        create("rocketg2") {
+            dimension = "edition"
+            applicationIdSuffix = ".rocketg2"
+            versionNameSuffix = "-rg2"
+            resValue("string", "app_name", "Rocket Prep Group 2")
+        }
     }
     // its assets: APPSC Complete's, with its own MCQs, topic counts and edition (src/oneliner/assets) in their place
     sourceSets["oneliner"].assets.setSrcDirs(listOf(layout.buildDirectory.dir("generated/onelinerAssets")))
     sourceSets["reader"].assets.setSrcDirs(listOf(layout.buildDirectory.dir("generated/readerAssets")))
     sourceSets["rocketoneliner"].assets.setSrcDirs(listOf(layout.buildDirectory.dir("generated/rocketonelinerAssets")))
+    sourceSets["rocketg2"].assets.setSrcDirs(listOf(layout.buildDirectory.dir("generated/rocketg2Assets")))
     // APPSC Complete ships as APPSC Group 1 Prelims: its notes and MCQs cut to the Group 1 Prelims syllabus
     // (tools/group1_build.py writes src/group1/assets from src/complete/assets, which stays the master copy)
     sourceSets["complete"].assets.setSrcDirs(listOf("src/group1/assets"))
@@ -226,6 +235,22 @@ val rocketonelinerAssets = tasks.register<Sync>("rocketonelinerAssets") {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 tasks.matching { it.name.contains("Rocketoneliner") }.configureEach { dependsOn(rocketonelinerAssets) }
+
+// Rocket Prep Group 2's assets: its own (src/rocketg2/assets: notes, MCQs, syllabus counts, plan, exams, map relinked to
+// its MCQs, edition without the Current Affairs download, empty short notes) over APPSC Group 2's structure files; the
+// files holding Group 2's own content or MCQ ids are left out: links, worked solutions, duplicates, merges, trap
+// marks, question maps, short notes and the visual-notes packs
+val rocketg2Assets = tasks.register<Sync>("rocketg2Assets") {
+    from("src/rocketg2/assets")
+    from("src/group2/assets") {
+        exclude("mcqlinks.json", "notelinks.json", "solved/**", "solved.json", "dups.json", "merged.json", "unmerged.json",
+            "trapmarks.json", "qmaps.json", "revnotes.json", "visual.json")
+        exclude { f -> file("src/rocketg2/assets/${f.relativePath.pathString}").exists() }
+    }
+    into(layout.buildDirectory.dir("generated/rocketg2Assets"))
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+tasks.matching { it.name.contains("Rocketg2") }.configureEach { dependsOn(rocketg2Assets) }
 
 // the Slides editions' assets: the app's own (src/group1 or src/group2), its edition (the slides' key), its lectures
 for ((name, src, key) in listOf(Triple("group1slides", "group1", "g1"), Triple("group2slides", "group2", "g2"))) {
