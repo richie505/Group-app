@@ -629,7 +629,7 @@ private fun TryAgain(tried: List<Int>, options: Int) {
 private fun OptionCard(i: Int, text: String, picked: Int, answer: Int, tried: Boolean = false, onClick: () -> Unit) {
     val answered = picked >= 0
     val isAnswer = i == answer
-    val isPicked = i == picked || (tried && !answered)
+    val isPicked = i == picked || tried // a wrong option tapped earlier stays marked after the answer is shown
     val (bg, border, ink) = when {
         !answered && tried -> Triple(C.HighSoft, C.High, C.High)
         answered && answer < 0 && isPicked -> Triple(C.AccentSoft, C.Accent, C.Accent)
