@@ -27,18 +27,23 @@ Safeguards (same as /home/user/cagroup/scripts/ca_mcqs.py):
   - global duplicate check over the whole app (the kept Current Affairs MCQs first, then app order): the same
     normalised question, or the same answer and >= 70% shared content words
   - answer position spread A-D by a hash of the id
+  - `verify`: a second, separate call (data/rocketg2/oneliner_raw/ver/..., ~15 one-liners per call, cached by item
+    hash) answers each one-liner from its SOURCE MCQ (question, options, key, explanation, notes) without seeing the
+    one-liner's key; a one-liner is kept only if the verifier picks the same option, says exactly one option is
+    correct and flags no issue (two_correct, none_correct, not_in_source, trivial, garbled, giveaway)
 
     export OPENAI_API_KEY=...         # never printed or committed
     python3 tools/rocketg2_oneliner.py pilot [--workers 6]    # ~25 calls over books 1-5 (~300 source MCQs)
     python3 tools/rocketg2_oneliner.py run   [--workers 6] [--max-calls N]
+    python3 tools/rocketg2_oneliner.py verify [--workers 6] [--max-calls N]   # after run: a second reader per one-liner
     python3 tools/rocketg2_oneliner.py build [--out DIR]      # default: app/src/rocketg2/assets (replaces the MCQs)
     python3 tools/rocketg2_oneliner.py report [--out DIR]
     python3 tools/rocketg2_oneliner.py dry                    # print the first prompt, no API call
 
 `build` turns the cached answers into data/rocketg2/oneliners.json (or DIR/oneliners.json), {source id: [one-liners]},
 and runs tools/rocketg2_build.py with ROCKETG2_ONELINERS (and ROCKETG2_OUT=DIR): every source MCQ that was sent to the
-API is replaced by its kept one-liners on the same page (none kept: it is dropped and logged); one never sent stays as
-it is. index.json, syllabus.json, the plan, planmcq.json and the map/atlas MCQ links are recomputed by that build.
+API is replaced by its kept (checked and verified) one-liners on the same page; when none survives, or it was never
+sent, the original MCQ stays as it is. index.json, syllabus.json, the plan, planmcq.json and the map/atlas MCQ links are recomputed by that build.
 Model: OPENAI_MODEL when it is a text model (an image/audio/embedding model is ignored), else gpt-5.6-luna.
 """
 import argparse, collections, unicodedata, hashlib, json, math, os, re, subprocess, sys, time, urllib.error, urllib.request
@@ -56,7 +61,9 @@ _m = os.environ.get("OPENAI_MODEL", "")
 MODEL = _m if _m and not re.search(r"image|dall-e|tts|whisper|audio|embedding|realtime|transcribe|moderation|sora", _m) else "gpt-5.6-luna"
 CHUNK = 12          # source MCQs per call
 ASKED_MAX = 220     # ALREADY ASKED questions passed (most recent of the topic)
-PROMPT_V = 1        # bump when the prompt changes (cached answers of an older prompt are kept, not redone)
+PROMPT_V = 2        # bump when the prompt changes (cached answers of an older prompt are kept, not redone; v1 = pilot)
+VER_BATCH = 15      # one-liners per verify call
+VER_RAW = f"{RAW}/ver"
 J = lambda p: json.load(open(p, encoding="utf8"))
 W = lambda p, o: open(p, "w", encoding="utf8").write(json.dumps(o, ensure_ascii=False, separators=(",", ":")))
 
@@ -91,7 +98,20 @@ Each one-liner:
 - "explanation": one short sentence (at most 25 words) stating the fact, numbers as in the source.
 - "src": the source label (Q1, Q2 ...).
 Do not test the same fact twice, and do not repeat anything in ALREADY ASKED (another question on the same fact
-with the same answer counts as a repeat)."""
+with the same answer counts as a repeat).
+
+Quality (an item that breaks one of these is thrown away):
+- SKIP trivial or obvious facts: no question whose answer can be guessed from its own words or common sense
+  ("What wind conditions do hurricanes produce? Strong winds"), no restating a definition in its own words, no
+  two-way choices (renewable / non-renewable, yes / no, increased / decreased with silly alternatives). Prefer what an
+  aspirant must remember: names, dates, numbers, places, terms, articles, authors, causes, firsts.
+- Distractors must be CLOSE and CONFUSABLE: the same category as the answer and, where possible, other entities of
+  the same topic (other source MCQs, their wrong options and notes: other treaties of the same wars, other dynasties
+  of the same region, other articles of the same part, neighbouring years and figures of the same unit). Never
+  absurd or joke options, never an option of a different kind (no "No notice" among day counts, no text among
+  numbers, no country among cities).
+- Exactly one option may be right: if a second option could also be defended (a ruler with several titles, a
+  sanctuary with many birds, a council held in several cities), pick distractors that are certainly wrong, or skip."""
 
 USER = """Topic: {topic} ({book}).{asked}
 
@@ -175,12 +195,12 @@ LOCK = Lock()
 CALLS = {"n": 0, "in": 0, "out": 0}
 
 
-def api(system, user, retries=7):
+def api(system, user, retries=7, sch=None, name="oneliners"):
     key = os.environ.get("OPENAI_API_KEY")
     if not key:
         raise Stop("OPENAI_API_KEY is not set")
     body = {"model": MODEL, "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
-            "response_format": {"type": "json_schema", "json_schema": {"name": "oneliners", "strict": True, "schema": schema()}}}
+            "response_format": {"type": "json_schema", "json_schema": {"name": name, "strict": True, "schema": sch or schema()}}}
     if os.environ.get("OPENAI_REASONING"):
         body["reasoning_effort"] = os.environ["OPENAI_REASONING"]
     body = json.dumps(body).encode()
@@ -426,13 +446,16 @@ class Bank:
 
 
 # ------------------------------------------------------------------ assemble
-def assemble(topics, kept):
-    """cached answers -> {source id: [one-liners]} in app order, with the drop log and stats"""
-    bank = Bank()
-    for q in kept:  # the Current Affairs MCQs stay: one-liners repeating them are dropped
-        bank.add(q["id"], q["s"], q["o"][q["a"]] if 0 <= q.get("a", -1) < len(q["o"]) else "")
-    res, drops, stats, usage, samples = {}, [], collections.Counter(), collections.Counter(), []
-    pos, gen_for = collections.Counter(), set()
+def ihash(sid, x):
+    return hashlib.sha1(json.dumps([sid, x["question"], x["options"], x["answer_index"]], ensure_ascii=False).encode()).hexdigest()[:16]
+
+
+def candidates(topics, stats=None, drops=None, usage=None):
+    """every cached one-liner that passes the code checks, in app order: (B, ri, k, source MCQ, item, item hash)"""
+    stats = collections.Counter() if stats is None else stats
+    drops = [] if drops is None else drops
+    usage = collections.Counter() if usage is None else usage
+    out, sources = [], {}
     for B, ri, title, book, qs in topics:
         for k, ch in enumerate(chunks_of(qs)):
             p = raw_path(B, ri, k)
@@ -443,73 +466,227 @@ def assemble(topics, kept):
                 stats["calls skipped (source changed)"] += 1
                 continue
             stats["calls"] += 1
+            stats[f"calls with prompt v{c.get('v', 1)}"] += 1
             usage["prompt"] += c["usage"].get("prompt_tokens", 0)
             usage["completion"] += c["usage"].get("completion_tokens", 0)
             usage["reasoning"] += (c["usage"].get("completion_tokens_details") or {}).get("reasoning_tokens", 0)
             for q in ch:
-                res[q["id"]] = []
+                sources[q["id"]] = (B, q)
             stats["source MCQs"] += len(ch)
             for x in c["out"]:
                 stats["generated"] += 1
                 m = re.fullmatch(r"\s*Q?(\d+)\s*", x["src"])
                 if not m or not 1 <= int(m.group(1)) <= len(ch):
+                    stats["drop: unknown src"] += 1
                     drops.append(dict(reason="unknown src", item=x, book=B))
                     continue
                 src = ch[int(m.group(1)) - 1]
-                gen_for.add(src["id"])
+                GEN_FOR.add(src["id"])
                 pr = problems(x, src)
                 if pr:
-                    for r in pr[:1]:
-                        stats["drop: " + r] += 1
+                    stats["drop: " + pr[0]] += 1
                     drops.append(dict(reason="; ".join(pr), src=src["id"], item=x, book=B))
                     continue
-                opts = [o.strip() for o in x["options"]]
-                s, ans = re.sub(r"\s+", " ", x["question"]).strip(), opts[x["answer_index"]]
-                qid = make_id(s, ans)
-                d = bank.dup(s, ans)
-                if d:
-                    stats["drop: duplicate"] += 1
-                    drops.append(dict(reason=f"duplicate of {d}", src=src["id"], item=x, book=B))
-                    continue
-                bank.add(qid, s, ans)
-                o, a = place(opts, x["answer_index"], qid)
-                pos["ABCD"[a]] += 1
-                ol = dict(id=qid, s=s, o=o, a=a, x=x["explanation"].strip(), lf=src["lf"])
-                res[src["id"]].append(ol)
-                stats["kept"] += 1
-                samples.append((B, src, ol))
+                out.append((B, ri, k, src, x, ihash(src["id"], x)))
+    return out, sources
+
+
+GEN_FOR = set()
+
+
+# ------------------------------------------------------------------ verify: a second, separate reader answers each one-liner from its source
+VERIFY_SYSTEM = """You check one-line exam MCQs against the SOURCE MCQ each was made from. For each one-liner, answer it
+using ONLY its source (the source question, options, correct answer, explanation and notes; not memory), then judge it.
+Be strict:
+- "answer_index": the option (0-3) the source makes correct, or -1 if none is.
+- "exactly_one_correct": true only if the source establishes exactly one option as the answer and no other option
+  could also be defended (by the source or by well-known fact).
+- "issue": "none", or one of: "two_correct" (a second option is also right or defensible), "none_correct",
+  "not_in_source" (the answer or the question's premise is not stated in the source), "trivial" (guessable from the
+  question's own words or common sense, or absurd distractors), "garbled" (unclear, ungrammatical, options of
+  different kinds), "giveaway" (the question gives the answer away).
+  Note: when the source question is a FALSE statement, the fact is the CORRECT value its key/explanation gives.
+- "note": one short sentence when issue is not "none", else "".
+Return one verdict per one-liner, in order, with its "vid"."""
+
+
+def ver_schema():
+    return {"type": "object", "additionalProperties": False, "required": ["verdicts"],
+            "properties": {"verdicts": {"type": "array", "items": {
+                "type": "object", "additionalProperties": False,
+                "required": ["vid", "answer_index", "exactly_one_correct", "issue", "note"],
+                "properties": {"vid": {"type": "string"}, "answer_index": {"type": "integer"},
+                               "exactly_one_correct": {"type": "boolean"},
+                               "issue": {"type": "string", "enum": ["none", "two_correct", "none_correct", "not_in_source",
+                                                                    "trivial", "garbled", "giveaway"]},
+                               "note": {"type": "string"}}}}}}
+
+
+def load_verdicts():
+    v, usage, n = {}, collections.Counter(), 0
+    if not os.path.isdir(VER_RAW):
+        return v, usage, n
+    for dp, _, fs in os.walk(VER_RAW):
+        for f in sorted(fs):
+            if not f.endswith(".json"):
+                continue
+            c = J(os.path.join(dp, f))
+            n += 1
+            usage["prompt"] += c["usage"].get("prompt_tokens", 0)
+            usage["completion"] += c["usage"].get("completion_tokens", 0)
+            usage["reasoning"] += (c["usage"].get("completion_tokens_details") or {}).get("reasoning_tokens", 0)
+            for h, d in zip(c["items"], c["verdicts"]):
+                v[h] = d
+    return v, usage, n
+
+
+def verify_prompt(batch):
+    srcs = list(dict.fromkeys(b[3]["id"] for b in batch))
+    lab = {s: f"S{i + 1}" for i, s in enumerate(srcs)}
+    byid = {b[3]["id"]: b[3] for b in batch}
+    parts = ["SOURCES:"] + [src_text(byid[s], lab[s]) for s in srcs] + ["", "ONE-LINERS:"]
+    for i, b in enumerate(batch):
+        x = b[4]
+        parts.append(f"V{i + 1} (source {lab[b[3]['id']]}): {x['question']}\n" +
+                     "\n".join(f"  {j}) {o}" for j, o in enumerate(x["options"])))
+    return "\n".join(parts)
+
+
+def do_verify(path, batch):
+    if STOP_ALL.is_set():
+        return 0
+    out, usage, model = api(VERIFY_SYSTEM, verify_prompt(batch), sch=ver_schema(), name="verdicts")
+    vs = out["verdicts"]
+    byvid = {d["vid"].strip().upper().lstrip("V"): d for d in vs}
+    verdicts = [byvid.get(str(i + 1)) or (vs[i] if i < len(vs) else None) for i in range(len(batch))]
+    c = dict(model=model, items=[b[5] for b in batch], usage=usage, verdicts=verdicts)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    W(path + ".tmp", c)
+    os.replace(path + ".tmp", path)
+    bad = sum(1 for b, d in zip(batch, verdicts) if not ok_verdict(b[4], d))
+    print(f"  verify {path[len(VER_RAW) + 1:]}: {len(batch)} one-liners, {bad} rejected "
+          f"({usage.get('prompt_tokens', 0)}+{usage.get('completion_tokens', 0)} tokens)", flush=True)
+    return 1
+
+
+def ok_verdict(x, d):
+    return bool(d) and d.get("issue") == "none" and d.get("exactly_one_correct") is True and d.get("answer_index") == x["answer_index"]
+
+
+def cmd_verify(args):
+    topics, kept = load()
+    cands, _ = candidates(topics)
+    have, _, _ = load_verdicts()
+    todo = collections.defaultdict(list)
+    for c in cands:
+        if c[5] not in have:
+            todo[c[:3]].append(c)
+    jobs = []
+    for (B, ri, k), items in todo.items():
+        d = f"{VER_RAW}/b{B}/r{ri:03d}"
+        j = 0
+        for i in range(0, len(items), VER_BATCH):
+            while os.path.exists(f"{d}/c{k:02d}-{j:02d}.json"):
+                j += 1
+            jobs.append((f"{d}/c{k:02d}-{j:02d}.json", items[i:i + VER_BATCH]))
+            j += 1
+    if args.max_calls:
+        jobs = jobs[:args.max_calls]
+    print(f"{len(cands):,} one-liners pass the code checks; {len(have):,} verified already; {len(jobs)} verify calls to make", flush=True)
+    n = 0
+    with ThreadPoolExecutor(args.workers) as ex:
+        futs = {ex.submit(do_verify, p, b): p for p, b in jobs}
+        for f in as_completed(futs):
+            try:
+                n += f.result()
+            except Stop as e:
+                print(f"STOPPED: {e}", flush=True)
+            except Exception as e:  # noqa: BLE001
+                print(f"  ! {futs[f]}: {e}", flush=True)
+    print(f"{n} verify calls; this run: {CALLS['n']} calls, {CALLS['in']:,} prompt + {CALLS['out']:,} completion tokens; model {MODEL}")
+
+
+# ------------------------------------------------------------------ assemble
+def assemble(topics, kept, need_verify=True):
+    """cached answers -> {source id: [one-liners]} in app order (a source with none kept is left out: it stays as it
+    is in the app), with the drop log and stats"""
+    bank = Bank()
+    for q in kept:  # the Current Affairs MCQs stay: one-liners repeating them are dropped
+        bank.add(q["id"], q["s"], q["o"][q["a"]] if 0 <= q.get("a", -1) < len(q["o"]) else "")
+    drops, stats, usage, samples = [], collections.Counter(), collections.Counter(), []
+    GEN_FOR.clear()
+    cands, sources = candidates(topics, stats, drops, usage)
+    verdicts, vusage, vcalls = load_verdicts()
+    stats["verify calls"] = vcalls
+    res = {sid: [] for sid in sources}
+    pos = collections.Counter()
+    for B, ri, k, src, x, h in cands:
+        d = verdicts.get(h)
+        if d is None and need_verify:
+            stats["drop: not verified"] += 1
+            drops.append(dict(reason="not verified", src=src["id"], item=x, book=B))
+            continue
+        if d is not None and not ok_verdict(x, d):
+            why = d.get("issue") if d.get("issue") != "none" else (
+                "verifier: not exactly one correct" if not d.get("exactly_one_correct") else "verifier picked another option")
+            stats["verify: " + why] += 1
+            drops.append(dict(reason="verify: " + why, note=d.get("note", ""), verifier=d.get("answer_index"), src=src["id"], item=x, book=B))
+            continue
+        stats["verified ok"] += d is not None
+        opts = [o.strip() for o in x["options"]]
+        s, ans = re.sub(r"\s+", " ", x["question"]).strip(), opts[x["answer_index"]]
+        qid = make_id(s, ans)
+        dd = bank.dup(s, ans)
+        if dd:
+            stats["drop: duplicate"] += 1
+            drops.append(dict(reason=f"duplicate of {dd}", src=src["id"], item=x, book=B))
+            continue
+        bank.add(qid, s, ans)
+        o, a = place(opts, x["answer_index"], qid)
+        pos["ABCD"[a]] += 1
+        ol = dict(id=qid, s=s, o=o, a=a, x=x["explanation"].strip(), lf=src["lf"])
+        res[src["id"]].append(ol)
+        stats["kept"] += 1
+        samples.append((B, src, ol))
     stats["source MCQs with no one-liner kept"] = sum(1 for v in res.values() if not v)
-    stats["source MCQs with nothing generated"] = sum(1 for k, v in res.items() if not v and k not in gen_for)
-    return res, drops, stats, usage, pos, samples
+    stats["source MCQs with nothing generated"] = sum(1 for k_, v in res.items() if not v and k_ not in GEN_FOR)
+    res_all = res
+    res = {k_: v for k_, v in res.items() if v}  # none kept: the original MCQ stays
+    return res, drops, stats, usage, pos, samples, vusage, res_all
 
 
-def write_report(path, stats, usage, pos, drops, samples, res, topics):
+def write_report(path, stats, usage, pos, drops, samples, res, topics, vusage=None):
     by_book = collections.Counter()
     src_book = {}
+    vusage = vusage or collections.Counter()
     for B, ri, title, book, qs in topics:
         for q in qs:
             src_book[q["id"]] = B
     for sid, v in res.items():
         by_book[(src_book[sid], "src")] += 1
+        by_book[(src_book[sid], "orig")] += not v
         by_book[(src_book[sid], "ol")] += len(v)
     total_src = sum(len(t[4]) for t in topics)
     L = ["# Rocket Prep Group 2: one-liners report", "",
          f"Model {MODEL}. Source MCQs to convert (books 1-5, no Current Affairs): {total_src:,}; sent to the API so far: "
          f"{stats['source MCQs']:,} in {stats['calls']} calls.", "",
-         f"- Tokens: {usage['prompt']:,} prompt + {usage['completion']:,} completion (of which {usage['reasoning']:,} reasoning).",
+         f"- Generate: {stats['calls']} calls ({stats['calls with prompt v1']} pilot calls with prompt v1), {usage['prompt']:,} prompt + "
+         f"{usage['completion']:,} completion tokens (of which {usage['reasoning']:,} reasoning).",
+         f"- Verify: {stats['verify calls']} calls, {vusage['prompt']:,} prompt + {vusage['completion']:,} completion tokens "
+         f"(of which {vusage['reasoning']:,} reasoning); {stats['verified ok']:,} one-liners passed.",
          f"- Generated {stats['generated']:,} one-liners, kept {stats['kept']:,} "
          f"({stats['kept'] / max(1, stats['source MCQs']):.2f} per source MCQ; generated {stats['generated'] / max(1, stats['source MCQs']):.2f}).",
-         f"- Source MCQs with no one-liner kept (dropped from the app): {stats['source MCQs with no one-liner kept']} "
-         f"({stats['source MCQs with nothing generated']} with nothing generated: the model judged their facts ALREADY ASKED "
-         f"in the topic; the rest had every one-liner dropped by the checks).",
+         f"- Source MCQs with no one-liner kept: {stats['source MCQs with no one-liner kept']:,}, kept in the app as they were "
+         f"({stats['source MCQs with nothing generated']:,} with nothing generated, mostly facts already asked in the topic; "
+         f"the rest had every one-liner dropped by the checks or the verifier).",
          f"- Answer positions: " + ", ".join(f"{k} {pos[k]} ({pos[k] / max(1, sum(pos.values())):.0%})" for k in "ABCD"), "",
-         "| Book | Source MCQs | One-liners | Ratio |", "|---|---|---|---|"]
+         "| Book | Source MCQs | One-liners | Ratio | Originals kept |", "|---|---|---|---|---|"]
     for B in sorted({k[0] for k in by_book}):
-        L.append(f"| {B} | {by_book[(B, 'src')]} | {by_book[(B, 'ol')]} | {by_book[(B, 'ol')] / max(1, by_book[(B, 'src')]):.2f} |")
-    L += ["", "## Drops (first reason of each item)", "", "| Reason | Items |", "|---|---|"]
-    for k, v in sorted(stats.items(), key=lambda kv: -kv[1]):
-        if k.startswith("drop: "):
-            L.append(f"| {k[6:]} | {v} |")
+        L.append(f"| {B} | {by_book[(B, 'src')]:,} | {by_book[(B, 'ol')]:,} | {by_book[(B, 'ol')] / max(1, by_book[(B, 'src')]):.2f} | {by_book[(B, 'orig')]:,} |")
+    L += ["", "## Drops (code checks: first reason of each item; verify: the verifier's verdict)", "", "| Reason | Items |", "|---|---|"]
+    for k, v in sorted(((k, v) for k, v in stats.items() if isinstance(v, int)), key=lambda kv: -kv[1]):
+        if k.startswith(("drop: ", "verify: ")):
+            L.append(f"| {k} | {v} |")
     L += ["", "Dropped items are listed in oneliner_drops.jsonl next to this report.", ""]
     open(path, "w", encoding="utf8").write("\n".join(L) + "\n")
     return "\n".join(L)
@@ -517,7 +694,7 @@ def write_report(path, stats, usage, pos, drops, samples, res, topics):
 
 def cmd_build(args):
     topics, kept = load()
-    res, drops, stats, usage, pos, samples = assemble(topics, kept)
+    res, drops, stats, usage, pos, samples, vusage, res_all = assemble(topics, kept)
     out = args.out or APP
     side = args.out or D
     os.makedirs(side, exist_ok=True)
@@ -525,7 +702,7 @@ def cmd_build(args):
     with open(f"{side}/oneliner_drops.jsonl", "w", encoding="utf8") as f:
         for d in drops:
             f.write(json.dumps(d, ensure_ascii=False) + "\n")
-    print(write_report(f"{side}/ONELINERS.md", stats, usage, pos, drops, samples, res, topics))
+    print(write_report(f"{side}/ONELINERS.md", stats, usage, pos, drops, samples, res_all, topics, vusage))
     if args.no_app:
         return
     env = dict(os.environ, ROCKETG2_ONELINERS=f"{side}/oneliners.json")
@@ -537,15 +714,15 @@ def cmd_build(args):
 
 def cmd_report(args):
     topics, kept = load()
-    res, drops, stats, usage, pos, samples = assemble(topics, kept)
+    res, drops, stats, usage, pos, samples, vusage, res_all = assemble(topics, kept)
     side = args.out or D
     os.makedirs(side, exist_ok=True)
-    print(write_report(f"{side}/ONELINERS.md", stats, usage, pos, drops, samples, res, topics))
+    print(write_report(f"{side}/ONELINERS.md", stats, usage, pos, drops, samples, res_all, topics, vusage))
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["pilot", "run", "build", "report", "dry"])
+    ap.add_argument("cmd", choices=["pilot", "run", "verify", "build", "report", "dry"])
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--max-calls", type=int)
     ap.add_argument("--out", help="build/report: write here instead of app/src/rocketg2/assets (and data/rocketg2)")
@@ -555,6 +732,8 @@ def main():
         return cmd_build(a)
     if a.cmd == "report":
         return cmd_report(a)
+    if a.cmd == "verify":
+        return cmd_verify(a)
     topics, kept = load()
     print(f"{sum(len(t[4]) for t in topics):,} source MCQs in {len(topics)} topics to convert "
           f"({sum(len(chunks_of(t[4])) for t in topics)} calls); {len(kept):,} Current Affairs MCQs kept as they are; model {MODEL}")
