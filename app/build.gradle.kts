@@ -104,7 +104,6 @@ android {
         create("rocketg2") {
             dimension = "edition"
             applicationIdSuffix = ".rocketg2"
-            versionCode = 266 // above the first build's 265, so the one-liner version installs over it
             versionNameSuffix = "-rg2"
             resValue("string", "app_name", "Rocket Prep Group 2")
         }
