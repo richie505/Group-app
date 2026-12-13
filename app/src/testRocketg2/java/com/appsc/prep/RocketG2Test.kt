@@ -47,7 +47,7 @@ class RocketG2Test {
     companion object {
         val TOPICS = listOf(42, 41, 20, 59, 33, 129)
         val PAGES = listOf(182, 143, 72, 199, 82, 1468)
-        const val ROCKET_MCQS = 10_235 // books 1-5: Rocket Prep's MCQs on the pages kept
+        const val ROCKET_MCQS = 18_360 // books 1-5: 15,350 one-liners + 3,010 Rocket Prep MCQs kept as they were
         const val CA_MCQS = 12_128 // book 6: Group 2's Current Affairs MCQs
         const val MCQS = ROCKET_MCQS + CA_MCQS
         val CLOSING = Regex("""^(Which of the \w+ given above is/are (correct|incorrect|correctly matched|incorrectly matched)\?|Select the correct answer using the code given below:)$""")
@@ -150,7 +150,7 @@ class RocketG2Test {
             assertTrue("${q.id}: codes ${q.options}", sets.none { it == null })
             assertEquals("${q.id}: 4 different codes", 4, sets.distinct().size)
         }
-        assertTrue("only $converted", converted >= 3_400)
+        assertTrue("only $converted", converted >= 1_000) // statement MCQs kept where no one-liner passed
     }
 
     /** planmcq.json is built from these MCQs and the plan; the plan has Group 2's two stages and dates. */

@@ -8,19 +8,19 @@ data/rocketg2/count_done.json and the Group 2 app (syllabus, plan dates, maps, C
 
 | Book | Units | Topics | Pages | MCQs |
 |---|---|---|---|---|
-| 1 History | P1, M1A, X | 42 | 182 | 3,150 |
-| 2 Constitution & Society | P3, M1B | 41 | 143 | 3,075 |
-| 3 Economy | M2A, X | 20 | 72 | 663 |
-| 4 Geography | P2, X | 59 | 199 | 2,481 |
-| 5 Science & Tech | M2B | 33 | 82 | 866 |
+| 1 History | P1, M1A, X | 42 | 182 | 5,636 |
+| 2 Constitution & Society | P3, M1B | 41 | 143 | 5,140 |
+| 3 Economy | M2A, X | 20 | 72 | 1,192 |
+| 4 Geography | P2, X | 59 | 199 | 5,048 |
+| 5 Science & Tech | M2B | 33 | 82 | 1,344 |
 | 6 Current Affairs | P4 | 129 | 1468 | 12,128 |
-| **All** | | 324 | 2146 | 22,363 |
+| **All** | | 324 | 2146 | 30,488 |
 
-- Rocket Prep notes: 195 topics, 678 pages (55 of them outside the Group 2 syllabus, kept under their nearest leaf with the badge "Beyond syllabus"; 10 topics wholly outside it sit in the unit "Beyond the official syllabus (kept for practice)" of their subject's book), 10,235 MCQs.
-- Left out: 152 pages of book 5 (Science & Environment: general physics, chemistry and biology outside the syllabus), 31 topics left with no page, and the 2,143 MCQs filed under those pages (of Rocket Prep's 12,378).
+- Rocket Prep notes: 195 topics, 678 pages (55 of them outside the Group 2 syllabus, kept under their nearest leaf with the badge "Beyond syllabus"; 10 topics wholly outside it sit in the unit "Beyond the official syllabus (kept for practice)" of their subject's book), 18,360 MCQs.
+- Left out: 152 pages of book 5 (Science & Environment: general physics, chemistry and biology outside the syllabus), 31 topics left with no page, and the -5,982 MCQs filed under those pages (of Rocket Prep's 12,378).
 - Current Affairs (book 6): Group 2's Current Affairs MCQs (12,128): its 116 Current Affairs topics, plus its 13 other shown Current Affairs topics (books 2 and 5; 4 hidden ones with no MCQs left out). Pages: 98 topics use Rocket's Current Affairs pages (rocketoneliner book 6: 97 line up page for page with Group 2's; the other 1 have no Group 2 MCQ), 31 use Group 2's pages (their page lists differ, so Group 2's MCQs stay on the right page).
 - Every MCQ has `lf` (its page's leaf; Current Affairs: Group 2's own). MCQ ids: 22,363 distinct; 3 Group 2 Current Affairs MCQs had the id of a different Rocket Prep MCQ and were given the suffix "-g2" (nenvironment-3-2, nindian-economy-3-2, nindian-society-41-8).
-- Map tab: Group 2's maps and atlas, every place relinked to this app's notes and MCQs (9,524 MCQs reachable).
+- Map tab: Group 2's maps and atlas, every place relinked to this app's notes and MCQs (11,616 MCQs reachable).
 - No daily Current Affairs download and no short notes (edition.json without caUpTo/caIso, revnotes.json empty).
 
 ## MCQ pattern: pre-2022 APPSC statement form
