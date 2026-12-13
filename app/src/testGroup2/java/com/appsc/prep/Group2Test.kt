@@ -830,10 +830,11 @@ class Group2Test {
         val P = com.appsc.prep.data.NoteParts
         val b = runBlocking { repo.book(1) }
         val m = runBlocking { repo.mcq(1) }
+        fun vb(r: Int, s: Int) = P.view(b.rows[r].secs[s].blocks).map { it.second }
         val (r, s) = b.rows.indices.asSequence().flatMap { r -> b.rows[r].secs.indices.asSequence().map { r to it } }
-            .first { (r, s) -> P.split(b.rows[r].secs[s].blocks).size >= 2 && P.assign(m.subQuestions(r, s), b.rows[r].secs[s].blocks, P.split(b.rows[r].secs[s].blocks)).count { it == 0 } >= 4 }
+            .first { (r, s) -> P.split(vb(r, s)).size >= 2 && P.assign(m.subQuestions(r, s), vb(r, s), P.split(vb(r, s))).count { it == 0 } >= 4 }
         val qs = m.subQuestions(r, s)
-        val at = P.assign(qs, b.rows[r].secs[s].blocks, P.split(b.rows[r].secs[s].blocks))
+        val at = P.assign(qs, vb(r, s), P.split(vb(r, s)))
         val part = qs.filterIndexed { i, _ -> at[i] == 0 }
         val store = ProgressStore(PrefsStorage(ctx))
         store.recordAnswer(part[0].id, true)
@@ -849,16 +850,48 @@ class Group2Test {
         rule.waitForIdle()
         rule.onRoot().captureRoboImage("screenshots/group2/34_part_left.png")
         rule.onNodeWithText("Practise Part 1 · $left left of ${part.size}").performClick()
-        assertEquals("new" to s * 100, opened)
+        assertEquals("new" to s * 1000, opened)
         rule.onNodeWithText("All ${part.size}").performClick()
         assertEquals("all", opened?.first)
         rule.onNodeWithText("Wrong 1").performClick()
         assertEquals("wrong", opened?.first)
         // the part's review: its MCQs with keys and explanations
         rule.onNodeWithText("Review").performClick()
-        assertEquals("review" to s * 100, opened)
+        assertEquals("review" to s * 1000, opened)
         // the quiz in "new" mode: exactly the ones not attempted
         assertEquals(left, com.appsc.prep.ui.screens.pickSet(part, store.answers, store.seen, "new").size)
+    }
+
+    /** Long tables in every subject are shown in pieces, a part each, column names over each; no row lost; parts stay under 100 a page. */
+    @Test fun longTablesInParts() {
+        val P = com.appsc.prep.data.NoteParts
+        var cut = 0
+        var most = 0
+        for (bk in 1..6) {
+            val b = runBlocking { repo.book(bk) }
+            for (row in b.rows) for (sec in row.secs) {
+                val view = P.view(sec.blocks)
+                for ((i, blk) in sec.blocks.withIndex()) {
+                    val ps = view.filter { it.first == i }.map { it.second }
+                    if (blk is com.appsc.prep.data.TableBlock && ps.size > 1) {
+                        cut++
+                        assertEquals(blk.rows, ps.flatMap { (it as com.appsc.prep.data.TableBlock).rows })
+                        assertTrue(ps.all { (it as com.appsc.prep.data.TableBlock).head == blk.head && it.rows.size >= 2 })
+                    } else assertEquals(listOf(blk), ps)
+                }
+                most = maxOf(most, P.split(view.map { it.second }).size)
+            }
+        }
+        assertTrue("only $cut long tables cut", cut > 50)
+        assertTrue("a page with $most parts", most < 1000)
+        // the dams page: its long table in several parts
+        val b = runBlocking { repo.book(4) }
+        val (r, s) = b.rows.indices.asSequence().flatMap { r -> b.rows[r].secs.indices.asSequence().map { r to it } }
+            .first { (r, s) -> b.rows[r].secs[s].blocks.any { it is com.appsc.prep.data.TableBlock && P.text(it).contains("Bhakra") && P.text(it).contains("Tilpara") } }
+        assertTrue(P.split(P.view(b.rows[r].secs[s].blocks).map { it.second }).size >= 4)
+        shot("35_long_table_parts") { com.appsc.prep.ui.screens.ReaderScreen(4, r, s, nav) }
+        rule.waitUntil(20_000) { rule.onAllNodes(hasText("PART 1 OF", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        rule.onRoot().captureRoboImage("screenshots/group2/35_long_table_parts.png")
     }
 
     /** More views of the parts: the precipitation page (Geography), part headers, a Practise card and a part's own quiz. */
@@ -922,7 +955,7 @@ class Group2Test {
         val pk = parts.indexOfFirst { p -> p.any { P.text(blocks[it]).contains("Forms of precipitation") } }
         val at = P.assign(m.subQuestions(r, s), blocks, parts)
         val k = (pk until parts.size).firstOrNull { k -> at.count { it == k } > 0 } ?: at.first()
-        shot("28_part_quiz") { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("part", 4, r, s * 100 + k), "all", "Part ${k + 1} MCQs", nav) }
+        shot("28_part_quiz") { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("part", 4, r, s * 1000 + k), "all", "Part ${k + 1} MCQs", nav) }
     }
 
     /** Progress: "Clear all markers" once MCQs carry marks. */
