@@ -16,11 +16,20 @@ Writes app/src/rocketg2/assets (the rocketg2Assets Gradle task puts group2's str
 data/rocketg2/REPORT.md.
 
     python3 tools/rocketg2_build.py [rocket dir]
+
+Environment (both unset = the original build):
+  ROCKETG2_OUT=dir          write the assets and REPORT.md to dir instead (tools/rocketg2_oneliner.py: the original
+                            MCQs as its source, and trial builds)
+  ROCKETG2_ONELINERS=file   {source MCQ id: [one-liner MCQs]} from tools/rocketg2_oneliner.py build: each listed MCQ of
+                            books 1-5 is replaced by its one-liners (an empty list drops it) on the same page; every count,
+                            the plan, planmcq.json and the map's MCQ links follow
 """
 import collections, hashlib, json, os, re, subprocess, sys
 
 ROCKET = sys.argv[1] if len(sys.argv) > 1 else "/home/user/groupsrocket/android/app/src/main/assets"
 G, O, D, OUT = "app/src/group2/assets", "app/src/rocketoneliner/assets", "data/rocketg2", "app/src/rocketg2/assets"
+OUT = os.environ.get("ROCKETG2_OUT") or OUT
+REPORT_MD = f"{OUT}/REPORT.md" if os.environ.get("ROCKETG2_OUT") else f"{D}/REPORT.md"
 J = lambda p: json.load(open(p, encoding="utf8"))
 W = lambda p, o: open(p, "w", encoding="utf8").write(json.dumps(o, ensure_ascii=False, separators=(",", ":")))
 os.makedirs(OUT, exist_ok=True)
@@ -528,6 +537,21 @@ books_out[6] = dict(id=6, title=title6, short=short6, pages=np6, units=[dict(cod
 ix_out.append(dict(id=6, title=title6, short=short6, pages=np6, units=[dict(code="P4", title=UNIT_TITLE["P4"])], rows=cix, uq={}))
 mcq_out[6] = dict(rows=cm, subs=cs, units={})
 
+if os.environ.get("ROCKETG2_ONELINERS"):  # one-liners in place of the listed MCQs (tools/rocketg2_oneliner.py)
+    ONE = J(os.environ["ROCKETG2_ONELINERS"])
+    for B in range(1, 6):
+        for r in list(mcq_out[B]["rows"]):
+            nq, ns = [], []
+            for q, s in zip(mcq_out[B]["rows"][r], mcq_out[B]["subs"][r]):
+                rep = ONE.get(q["id"])
+                STATS["one-liners: source MCQs replaced" if rep is not None else "one-liners: MCQs kept as they were"] += 1
+                for x in (rep if rep is not None else [q]):
+                    nq.append(x)
+                    ns.append(s)
+            mcq_out[B]["rows"][r], mcq_out[B]["subs"][r] = nq, ns
+            ix_out[B - 1]["rows"][int(r)]["q"] = len(nq)
+    ids = [q["id"] for B in range(1, 7) for qs in mcq_out[B]["rows"].values() for q in qs]
+    assert len(ids) == len(set(ids)), "one-liner id clash"
 for B in range(1, 7):
     W(f"{OUT}/book{B}.json", books_out[B])
     W(f"{OUT}/mcq{B}.json", mcq_out[B])
@@ -923,7 +947,7 @@ lines += ["## Tests", "", "app/src/testRocketg2 (RocketG2Test): edition (name, n
           "line and has 4 different valid codes, no \"Statement A\" option left; plan dates and planmcq.json current; the map's MCQs",
           "are this app's; screenshots (Today, Notes, a subject, a book, a topic, a statement MCQ, Syllabus, MCQs tab).",
           "    ./gradlew :app:testRocketg2DebugUnitTest :app:assembleRocketg2Release", ""]
-open(f"{D}/REPORT.md", "w").write("\n".join(lines) + "\n")
+open(REPORT_MD, "w").write("\n".join(lines) + "\n")
 print(json.dumps(dict(STATS), indent=1))
 print({b["id"]: (len(b["rows"]), b["pages"], tot[b["id"]]) for b in ix_out}, "MCQs", sum(tot.values()))
 print("plan: Prelims", st1, "Mains", st2, len(days), "days")
