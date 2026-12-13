@@ -114,12 +114,12 @@ fun rememberPool(src: QuizSource): List<Question>? {
             "sub" -> app.repo.mcq(src.book).subQuestions(src.index, src.sub)
             // one part (about 300 characters) of a notes page: sub = page * 100 + part ([com.appsc.prep.data.NoteParts])
             "part" -> {
-                val page = src.sub / 100
+                val page = src.sub / 1000 // page * 1000 + part
                 val qs = app.repo.mcq(src.book).subQuestions(src.index, page)
-                val blocks = app.repo.book(src.book).rows.getOrNull(src.index)?.secs?.getOrNull(page)?.blocks.orEmpty()
+                val blocks = com.appsc.prep.data.NoteParts.view(app.repo.book(src.book).rows.getOrNull(src.index)?.secs?.getOrNull(page)?.blocks.orEmpty()).map { it.second }
                 val parts = com.appsc.prep.data.NoteParts.split(blocks)
                 val at = com.appsc.prep.data.NoteParts.assign(qs, blocks, parts)
-                qs.filterIndexed { i, _ -> at[i] == src.sub % 100 }
+                qs.filterIndexed { i, _ -> at[i] == src.sub % 1000 }
             }
             // the app's own MCQs or the past-paper questions (ids "y") of a subsection / section, apart
             "subapp", "subpyq" -> app.repo.mcq(src.book).subQuestions(src.index, src.sub).filter { com.appsc.prep.ui.components.isPyq(it) == (baseKind == "subpyq") }
@@ -629,7 +629,7 @@ private fun TryAgain(tried: List<Int>, options: Int) {
 private fun OptionCard(i: Int, text: String, picked: Int, answer: Int, tried: Boolean = false, onClick: () -> Unit) {
     val answered = picked >= 0
     val isAnswer = i == answer
-    val isPicked = i == picked || (tried && !answered)
+    val isPicked = i == picked || tried // a wrong option tapped earlier stays marked after the answer is shown
     val (bg, border, ink) = when {
         !answered && tried -> Triple(C.HighSoft, C.High, C.High)
         answered && answer < 0 && isPicked -> Triple(C.AccentSoft, C.Accent, C.Accent)

@@ -194,9 +194,14 @@ fun ReaderScreen(bookId: Int, rowIndex: Int, secIndex: Int, nav: Nav, day: Int =
     val prev = if (at >= 0 && bookPrev?.row != rowI) planStep(seq.getOrNull(at - 1), true) else bookStep(bookPrev)
     val scale = store.textScale
 
+    // a new page opens at its top; back from a part's MCQs (or any screen) the page stays where it was
+    var topOf by rememberSaveable { mutableStateOf(id) }
     LaunchedEffect(id) {
         store.rememberPosition(id)
-        listState.scrollToItem(0)
+        if (topOf != id) {
+            topOf = id
+            listState.scrollToItem(0)
+        }
     }
     app.platform.BackHandler(enabled = tocOpen) { tocOpen = false }
 
@@ -228,16 +233,27 @@ fun ReaderScreen(bookId: Int, rowIndex: Int, secIndex: Int, nav: Nav, day: Int =
     var partFrom by remember(id) { mutableStateOf(0) }
     val part = if (here) pb.part + (if (partOnly >= 0) partFrom else 0) else 0
     // the page with the reader's own notes under the "Not in your sources" lines they fill
-    val shown = remember(id, store.added, sec) { UserNotes.withAdded(sec.blocks, id, store.added) }
+    // long tables in pieces (NoteParts.pieces), each piece its own part; [viewAt] = each shown block's place in the parts' view
+    val viewStart = remember(id, sec) { var v = 0; sec.blocks.map { b -> v.also { v += com.appsc.prep.data.NoteParts.pieces(b).size } } }
+    val shownAndView = remember(id, store.added, sec) {
+        UserNotes.withAdded(sec.blocks, id, store.added).flatMap { (orig, b) ->
+            val at = viewStart.getOrNull(orig) ?: -1
+            if (orig >= 0 && b === sec.blocks.getOrNull(orig)) com.appsc.prep.data.NoteParts.pieces(b).mapIndexed { k, piece -> Triple(orig, piece, at + k) }
+            else listOf(Triple(orig, b, at))
+        }
+    }
+    val shown = remember(shownAndView) { shownAndView.map { it.first to it.second } }
+    val viewAt = remember(shownAndView) { shownAndView.map { it.third } }
+    val viewBlocks = remember(id, sec) { com.appsc.prep.data.NoteParts.view(sec.blocks).map { it.second } }
     val parts = remember(id, store.added, sec) {
         app.repo.abbreviations // short forms the notes define
         app.repo.checkedAcronyms
         SpeechText.parts(sec.title, shown.map { it.second }, bookId, row.title)
     }
     // the page in parts of about 300 characters (a heading with its short table or bullets), each with its own MCQs right after it
-    val noteParts = remember(id, sec) { com.appsc.prep.data.NoteParts.split(sec.blocks) }
+    val noteParts = remember(id, sec) { com.appsc.prep.data.NoteParts.split(viewBlocks) }
     val pageQs = mcq?.subQuestions(rowI, secI).orEmpty()
-    val qPart = remember(id, pageQs.size, noteParts) { com.appsc.prep.data.NoteParts.assign(pageQs, sec.blocks, noteParts) }
+    val qPart = remember(id, pageQs.size, noteParts) { com.appsc.prep.data.NoteParts.assign(pageQs, viewBlocks, noteParts) }
     var googleFor by remember { mutableStateOf<Pair<String, String>?>(null) } // gap key, search
     var keepExplanation by remember { mutableStateOf<String?>(null) } // a simple explanation to keep with the page
     var editing by remember { mutableStateOf<Pair<String, String>?>(null) } // gap key, text
@@ -277,7 +293,7 @@ fun ReaderScreen(bookId: Int, rowIndex: Int, secIndex: Int, nav: Nav, day: Int =
     // the read-aloud lines of note part k: those of its blocks (the page title goes with part 1)
     fun partLines(k: Int): List<Int> = parts.indices.filter { j ->
         val at = parts[j].first
-        if (at < 0) k == 0 else shown.getOrNull(at)?.first?.let { it in noteParts[k] } == true
+        if (at < 0) k == 0 else viewAt.getOrNull(at)?.let { it in noteParts[k] } == true
     }
 
     /** Read note part [k] only, then stop. */
@@ -512,10 +528,11 @@ fun ReaderScreen(bookId: Int, rowIndex: Int, secIndex: Int, nav: Nav, day: Int =
                         }
                     } else itemsIndexed(shown, key = { i, _ -> "$id-$i" }) { i, (orig, b) ->
                         val reading = here && parts.getOrNull(part)?.first == i
-                        val pk = noteParts.indexOfFirst { orig in it }
-                        if (noteParts.size > 1 && pk >= 0 && noteParts[pk].first == orig && (i == 0 || shown[i - 1].first != orig)) {
+                        val vi = viewAt[i]
+                        val pk = noteParts.indexOfFirst { vi in it }
+                        if (noteParts.size > 1 && pk >= 0 && noteParts[pk].first == vi && (i == 0 || viewAt[i - 1] != vi)) {
                             PartHeader(
-                                pk, noteParts.size, com.appsc.prep.data.NoteParts.title(sec.blocks, noteParts[pk]),
+                                pk, noteParts.size, com.appsc.prep.data.NoteParts.title(viewBlocks, noteParts[pk]),
                                 listening = here && partOnly == pk && pb.playing,
                                 onListen = if (speech != null) { { if (here && partOnly == pk && pb.playing) speech.pause() else playPart(pk) } } else null,
                             )
@@ -551,12 +568,12 @@ fun ReaderScreen(bookId: Int, rowIndex: Int, secIndex: Int, nav: Nav, day: Int =
                             )
                         }
                         // the end of a part: its MCQs
-                        val lastOfPart = pk >= 0 && orig == noteParts[pk].last && (i == shown.lastIndex || shown[i + 1].first != orig)
+                        val lastOfPart = pk >= 0 && vi == noteParts[pk].last && (i == shown.lastIndex || viewAt[i + 1] != vi)
                         if (noteParts.size > 1 && lastOfPart) {
                             val mine = pageQs.filterIndexed { qi, _ -> qPart.getOrNull(qi) == pk }
                             val left = mine.count { !store.attempted(it.id) }
                             val wrong = mine.count { store.answers[it.id] == false }
-                            PartPractice(pk, noteParts.size, mine.size, left, wrong) { mode -> nav.quiz("part", bookId, rowI, mode, sub = secI * 100 + pk) }
+                            PartPractice(pk, noteParts.size, mine.size, left, wrong) { mode -> nav.quiz("part", bookId, rowI, mode, sub = secI * 1000 + pk) }
                         }
                     }
                     item(key = "foot-$id") {
@@ -860,7 +877,8 @@ private fun PartHeader(k: Int, of: Int, title: String, listening: Boolean = fals
 
 /**
  * At the end of a part: practise the MCQs that come from it. The button opens the ones not attempted yet (so a
- * part left half-done picks up where it stopped); "All" and "Wrong" open every MCQ of the part or the wrong ones.
+ * part left half-done picks up where it stopped); "All" and "Wrong" open every MCQ of the part or the wrong ones;
+ * "Review" reads the part's attempted MCQs with their keys and explanations.
  */
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
@@ -899,7 +917,7 @@ private fun PartPractice(k: Int, of: Int, n: Int, left: Int, wrong: Int, onPract
             }
             if (n > 0) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = if (done) C.Green else C.Accent)
         }
-        // the other ways in: every MCQ of the part, or only the wrong ones
+        // the other ways in: every MCQ of the part, only the wrong ones, or the part's review (key + explanation)
         if (n > 0 && (left < n || wrong > 0)) FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.padding(top = 6.dp),
@@ -913,6 +931,7 @@ private fun PartPractice(k: Int, of: Int, n: Int, left: Int, wrong: Int, onPract
             )
             if (!done) Chip("All $n", C.Accent, "all")
             if (wrong > 0) Chip("Wrong $wrong", C.High, "wrong")
+            Chip("Review", C.Green, "review")
         }
     }
 }

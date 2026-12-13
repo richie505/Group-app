@@ -16,8 +16,35 @@ object NoteParts {
         else -> ""
     }
 
+    /** A table longer than this is shown in pieces of about [MAX_CHARS] (its column names over each), one part each. */
+    const val LONG_TABLE = MAX_CHARS * 3 / 2
+
+    private fun rowLen(r: List<List<Run>>) = r.sumOf { c -> c.sumOf { it.text.trim().length } + 1 }
+
     /**
-     * The parts of a page: index ranges into [blocks]. Every heading starts a part; a part ends before the block that
+     * [b] as shown in parts: a long table (more than [LONG_TABLE] characters, 4 rows or more) cut into tables of about
+     * [MAX_CHARS] each with the same column names, at least 2 rows a piece; any other block as it is. Only how the page
+     * is shown: the page's blocks, and so everything kept by block (notes, read marks), stay as they are.
+     */
+    fun pieces(b: Block): List<Block> {
+        if (b !is TableBlock || b.rows.size < 4 || text(b).trim().length <= LONG_TABLE) return listOf(b)
+        val out = ArrayList<MutableList<List<List<Run>>>>()
+        var have = 0
+        for (r in b.rows) {
+            val n = rowLen(r)
+            if (out.isEmpty() || (have + n > MAX_CHARS && out.last().size >= 2)) { out += mutableListOf<List<List<Run>>>(); have = 0 }
+            out.last() += r
+            have += n
+        }
+        if (out.size > 1 && out.last().size < 2) { val l = out.removeAt(out.lastIndex); out.last().addAll(l) }
+        return out.map { TableBlock(b.head, it) }
+    }
+
+    /** The page's blocks as shown in parts: long tables in pieces ([pieces]), each with the index of its block. */
+    fun view(blocks: List<Block>): List<Pair<Int, Block>> = blocks.flatMapIndexed { i, b -> pieces(b).map { i to it } }
+
+    /**
+     * The parts of a page: index ranges into [blocks] (the page as shown: [view]). Every heading starts a part; a part ends before the block that
      * would take it over [MAX_CHARS]. A heading keeps at least the block after it, and one block longer than the limit
      * (a big table) stays whole. A page this short is one part.
      */
