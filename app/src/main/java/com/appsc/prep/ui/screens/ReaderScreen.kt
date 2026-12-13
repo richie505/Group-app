@@ -194,9 +194,14 @@ fun ReaderScreen(bookId: Int, rowIndex: Int, secIndex: Int, nav: Nav, day: Int =
     val prev = if (at >= 0 && bookPrev?.row != rowI) planStep(seq.getOrNull(at - 1), true) else bookStep(bookPrev)
     val scale = store.textScale
 
+    // a new page opens at its top; back from a part's MCQs (or any screen) the page stays where it was
+    var topOf by rememberSaveable { mutableStateOf(id) }
     LaunchedEffect(id) {
         store.rememberPosition(id)
-        listState.scrollToItem(0)
+        if (topOf != id) {
+            topOf = id
+            listState.scrollToItem(0)
+        }
     }
     app.platform.BackHandler(enabled = tocOpen) { tocOpen = false }
 

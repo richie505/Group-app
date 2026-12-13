@@ -1,6 +1,9 @@
 package com.appsc.prep
 
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.printToString
 import androidx.compose.foundation.layout.fillMaxSize
@@ -892,6 +895,33 @@ class Group2Test {
         shot("35_long_table_parts") { com.appsc.prep.ui.screens.ReaderScreen(4, r, s, nav) }
         rule.waitUntil(20_000) { rule.onAllNodes(hasText("PART 1 OF", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         rule.onRoot().captureRoboImage("screenshots/group2/35_long_table_parts.png")
+    }
+
+    /** Back from a part's MCQs the notes page stays where it was (it does not jump to the top). */
+    @Test fun readerKeepsPlaceAfterPartQuiz() {
+        val b = runBlocking { repo.book(4) }
+        runBlocking { repo.mcq(4) }
+        val P = com.appsc.prep.data.NoteParts
+        val (r, s) = b.rows.indices.asSequence().flatMap { r -> b.rows[r].secs.indices.asSequence().map { r to it } }
+            .first { (r, s) -> b.rows[r].secs[s].blocks.any { it is com.appsc.prep.data.TableBlock && P.text(it).contains("Bhakra") && P.text(it).contains("Tilpara") } }
+        val app = AppState(repo, ProgressStore(PrefsStorage(ctx)), AndroidPlatform(ctx))
+        var show by androidx.compose.runtime.mutableStateOf(true)
+        rule.setContent {
+            val holder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+            PrepTheme { CompositionLocalProvider(LocalApp provides app) { if (show) holder.SaveableStateProvider("reader") { com.appsc.prep.ui.screens.ReaderScreen(4, r, s, nav) } } }
+        }
+        rule.waitUntil(20_000) { rule.onAllNodes(hasText("PART 1 OF", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNode(androidx.compose.ui.test.hasScrollToNodeAction()).performScrollToNode(hasText("PART 4 OF", substring = true))
+        rule.waitForIdle()
+        // to a part's quiz and back: the reader leaves the screen, then comes back
+        show = false
+        rule.waitForIdle()
+        show = true
+        rule.waitForIdle()
+        rule.mainClock.advanceTimeBy(1000)
+        rule.onNodeWithText("PART 4 OF", substring = true).assertIsDisplayed()
+        assertTrue(rule.onAllNodes(hasText("Visual notes")).fetchSemanticsNodes().isEmpty())
+        rule.onRoot().captureRoboImage("screenshots/group2/36_back_from_part_quiz.png")
     }
 
     /** More views of the parts: the precipitation page (Geography), part headers, a Practise card and a part's own quiz. */
