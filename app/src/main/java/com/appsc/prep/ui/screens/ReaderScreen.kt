@@ -860,7 +860,8 @@ private fun PartHeader(k: Int, of: Int, title: String, listening: Boolean = fals
 
 /**
  * At the end of a part: practise the MCQs that come from it. The button opens the ones not attempted yet (so a
- * part left half-done picks up where it stopped); "All" and "Wrong" open every MCQ of the part or the wrong ones.
+ * part left half-done picks up where it stopped); "All" and "Wrong" open every MCQ of the part or the wrong ones;
+ * "Review" reads the part's attempted MCQs with their keys and explanations.
  */
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
@@ -899,7 +900,7 @@ private fun PartPractice(k: Int, of: Int, n: Int, left: Int, wrong: Int, onPract
             }
             if (n > 0) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = if (done) C.Green else C.Accent)
         }
-        // the other ways in: every MCQ of the part, or only the wrong ones
+        // the other ways in: every MCQ of the part, only the wrong ones, or the part's review (key + explanation)
         if (n > 0 && (left < n || wrong > 0)) FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.padding(top = 6.dp),
@@ -913,6 +914,7 @@ private fun PartPractice(k: Int, of: Int, n: Int, left: Int, wrong: Int, onPract
             )
             if (!done) Chip("All $n", C.Accent, "all")
             if (wrong > 0) Chip("Wrong $wrong", C.High, "wrong")
+            Chip("Review", C.Green, "review")
         }
     }
 }

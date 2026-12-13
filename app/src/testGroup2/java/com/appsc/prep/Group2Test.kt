@@ -854,6 +854,9 @@ class Group2Test {
         assertEquals("all", opened?.first)
         rule.onNodeWithText("Wrong 1").performClick()
         assertEquals("wrong", opened?.first)
+        // the part's review: its MCQs with keys and explanations
+        rule.onNodeWithText("Review").performClick()
+        assertEquals("review" to s * 100, opened)
         // the quiz in "new" mode: exactly the ones not attempted
         assertEquals(left, com.appsc.prep.ui.screens.pickSet(part, store.answers, store.seen, "new").size)
     }
