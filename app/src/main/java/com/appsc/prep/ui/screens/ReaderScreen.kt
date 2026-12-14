@@ -32,6 +32,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.MenuOpen
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.FormatUnderlined
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
@@ -407,6 +408,11 @@ fun ReaderScreen(bookId: Int, rowIndex: Int, secIndex: Int, nav: Nav, day: Int =
                             onClick = { store.changeTextScale(-0.1f) },
                         )
                         DropdownMenuItem(
+                            text = { Text(if (store.underlineAsked) "Underline MCQ answers: On" else "Underline MCQ answers: Off") },
+                            leadingIcon = { Icon(Icons.Filled.FormatUnderlined, null) },
+                            onClick = { store.changeUnderlineAsked(!store.underlineAsked) },
+                        )
+                        DropdownMenuItem(
                             text = { Text("Explain simply") },
                             leadingIcon = { Icon(Icons.Outlined.Lightbulb, null) },
                             onClick = { sizeMenu = false; explain = true },
@@ -448,7 +454,9 @@ fun ReaderScreen(bookId: Int, rowIndex: Int, secIndex: Int, nav: Nav, day: Int =
                 }
             }
             val pageMarks = if (reader) store.marks.filter { it.page == id } else emptyList()
-            androidx.compose.runtime.CompositionLocalProvider(com.appsc.prep.ui.components.LocalMarks provides pageMarks) {
+            // the words the page's MCQs ask (their answers), underlined in the notes
+            val asked = remember(id, pageQs.size, store.underlineAsked) { if (store.underlineAsked) com.appsc.prep.data.McqUnderline.terms(pageQs) else emptyList() }
+            androidx.compose.runtime.CompositionLocalProvider(com.appsc.prep.ui.components.LocalMarks provides pageMarks, com.appsc.prep.ui.components.LocalAsked provides asked) {
             DictionaryArea({ b, r, s -> nav.read(b, r, s) }, Modifier.weight(1f).fillMaxHeight(), onMark = onMark) {
                 PageList(Modifier.fillMaxSize(), state = listState, max = 880.dp) {
                     item(key = "head-$id") {
