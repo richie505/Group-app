@@ -924,35 +924,6 @@ class Group2Test {
         rule.onRoot().captureRoboImage("screenshots/group2/36_back_from_part_quiz.png")
     }
 
-    /** The notes underline the words their MCQs ask: the keyed answers, not codes like "1 and 2"; switchable. */
-    @Test fun notesUnderlineMcqAnswers() {
-        val U = com.appsc.prep.data.McqUnderline
-        assertEquals(emptyList<String>(), U.pieces("Both 1 and 2"))
-        assertEquals(emptyList<String>(), U.pieces("a-iii, b-ii, c-i, d-iv"))
-        assertEquals(emptyList<String>(), U.pieces("All of the above"))
-        assertEquals(listOf("Gobind Sagar (Bhakra)", "Gobind Sagar"), U.pieces("Gobind Sagar (Bhakra)"))
-        val t = U.apply(androidx.compose.ui.text.AnnotatedString("Bhakra–Nangal on the Sutlej; Sutlejpur is not it"), listOf("Sutlej"))
-        assertEquals(1, t.spanStyles.size)
-        assertEquals("Sutlej", t.text.substring(t.spanStyles[0].start, t.spanStyles[0].end))
-        // the dams page: its MCQs' answers found in its notes
-        val b = runBlocking { repo.book(4) }
-        val m = runBlocking { repo.mcq(4) }
-        val P = com.appsc.prep.data.NoteParts
-        val (r, s) = b.rows.indices.asSequence().flatMap { r -> b.rows[r].secs.indices.asSequence().map { r to it } }
-            .first { (r, s) -> b.rows[r].secs[s].blocks.any { it is com.appsc.prep.data.TableBlock && P.text(it).contains("Bhakra") && P.text(it).contains("Tilpara") } }
-        val terms = U.terms(m.subQuestions(r, s))
-        val page = b.rows[r].secs[s].blocks.joinToString(" ") { P.text(it) }.lowercase()
-        assertTrue("few answers on the page: ${terms.take(10)}", terms.count { page.contains(it.lowercase()) } >= 10)
-        val store = ProgressStore(PrefsStorage(ctx))
-        store.changeUnderlineAsked(true)
-        shot("37_underline_mcq_answers", AppState(repo, store, AndroidPlatform(ctx))) { com.appsc.prep.ui.screens.ReaderScreen(4, r, s, nav) }
-        rule.waitUntil(20_000) { rule.onAllNodes(hasText("PART 1 OF", substring = true)).fetchSemanticsNodes().isNotEmpty() }
-        rule.onRoot().captureRoboImage("screenshots/group2/37_underline_mcq_answers.png")
-        store.changeUnderlineAsked(false)
-        assertEquals(false, ProgressStore(PrefsStorage(ctx)).underlineAsked)
-        store.changeUnderlineAsked(true)
-    }
-
     /** More views of the parts: the precipitation page (Geography), part headers, a Practise card and a part's own quiz. */
     @Test fun notesPartsTour() {
         val P = com.appsc.prep.data.NoteParts

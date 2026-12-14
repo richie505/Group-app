@@ -304,15 +304,6 @@ class ProgressStore(private val prefs: Storage) {
         prefs.putFloat(KEY_RATE, rate)
     }
 
-    /** The notes underline the words their MCQs ask (the keyed answers); on unless turned off. */
-    var underlineAsked by mutableStateOf(prefs.getString(KEY_UNDERLINE) != "off")
-        private set
-
-    fun changeUnderlineAsked(on: Boolean) {
-        underlineAsked = on
-        prefs.putString(KEY_UNDERLINE, if (on) "on" else "off")
-    }
-
     /** Read-aloud stops at the end of the subsection instead of going on through the book. */
     var speechThisPageOnly by mutableStateOf(prefs.getString(KEY_SPEECH_SCOPE) == "page")
         private set
@@ -927,7 +918,6 @@ class ProgressStore(private val prefs: Storage) {
         const val KEY_TABLE_VIEW = "table_view"
         const val KEY_RATE = "speech_rate"
         const val KEY_SPEECH_SCOPE = "speech_scope"
-        const val KEY_UNDERLINE = "underline_asked"
         const val KEY_TARGET_DATE = "target_date"
         const val KEY_TARGET_LABEL = "target_label"
         const val KEY_DAILY_GOAL = "daily_goal"
