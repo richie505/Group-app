@@ -577,7 +577,7 @@ internal fun QuizRound(
                 enabled = answered,
                 modifier = Modifier.weight(1.4f).height(50.dp),
                 shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = C.Accent),
+                colors = ButtonDefaults.buttonColors(containerColor = C.AccentFill),
             ) {
                 Text(
                     if (index == set.size - 1) "See results" else "Next",
@@ -918,7 +918,7 @@ private fun Explanation(q: Question, correct: Boolean, picked: Int, onOpenNotes:
             if (speech != null) {
                 IconButton(
                     onClick = { if (!reading) listenNow() else if (pb?.playing == true) speech.pause() else speech.resume() },
-                    modifier = Modifier.size(40.dp).clip(CircleShape).background(if (reading) C.Accent else C.Card),
+                    modifier = Modifier.size(40.dp).clip(CircleShape).background(if (reading) C.AccentFill else C.Card),
                 ) {
                     Icon(
                         if (reading && pb?.playing == true) Icons.Filled.Pause else androidx.compose.material.icons.Icons.Outlined.Headphones,
@@ -1473,7 +1473,7 @@ private fun ReviewList(
                             onClick = { onNext("new") },
                             modifier = Modifier.weight(1f).height(44.dp),
                             shape = RoundedCornerShape(10.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = C.Accent),
+                            colors = ButtonDefaults.buttonColors(containerColor = C.AccentFill),
                             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp),
                         ) { Text("Practise $left left", style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold), maxLines = 1) }
                     }
@@ -1509,7 +1509,7 @@ private fun ReviewList(
                             listOf(false to "Question + answer", true to "Question + answer + explanation").forEach { (ex, label) ->
                                 val on = store.listenExplain == ex
                                 Box(
-                                    Modifier.weight(1f).fillMaxHeight().background(if (on) C.Accent else Color.Transparent)
+                                    Modifier.weight(1f).fillMaxHeight().background(if (on) C.AccentFill else Color.Transparent)
                                         .clickable { if (!on) { store.changeListenExplain(ex); if (ours) listen(at) } }
                                         .padding(horizontal = 6.dp, vertical = 9.dp),
                                     contentAlignment = Alignment.Center,
@@ -1524,7 +1524,7 @@ private fun ReviewList(
                             fun pill(label: String, on: Boolean = false, onClick: () -> Unit) = Text(
                                 label,
                                 style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = if (on) Color.White else C.Accent),
-                                modifier = Modifier.clip(RoundedCornerShape(18.dp)).background(if (on) C.Accent else C.Card)
+                                modifier = Modifier.clip(RoundedCornerShape(18.dp)).background(if (on) C.AccentFill else C.Card)
                                     .border(1.dp, C.Accent, RoundedCornerShape(18.dp)).clickable(onClick = onClick)
                                     .padding(horizontal = 14.dp, vertical = 8.dp),
                             )
@@ -1653,7 +1653,7 @@ private fun ReviewList(
                 // listen from here / pause, always in reach
                 IconButton(
                     onClick = { if (!ours) listen(at) else if (pb?.playing == true) speech.pause() else speech.resume() },
-                    modifier = Modifier.size(50.dp).clip(CircleShape).background(if (ours) C.Accent else C.AccentSoft),
+                    modifier = Modifier.size(50.dp).clip(CircleShape).background(if (ours) C.AccentFill else C.AccentSoft),
                 ) {
                     Icon(
                         if (ours && pb?.playing == true) androidx.compose.material.icons.Icons.Filled.Pause else androidx.compose.material.icons.Icons.Outlined.Headphones,
@@ -1668,7 +1668,7 @@ private fun ReviewList(
                 enabled = at < shownSet.size - 1,
                 modifier = Modifier.weight(1f).height(50.dp),
                 shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = C.Accent),
+                colors = ButtonDefaults.buttonColors(containerColor = C.AccentFill),
             ) { Text("Next", style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold)) }
         }
     }
@@ -1747,7 +1747,7 @@ private fun Results(
                         onClick = { onNext("new") },
                         modifier = Modifier.fillMaxWidth().height(50.dp),
                         shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = C.Accent),
+                        colors = ButtonDefaults.buttonColors(containerColor = C.AccentFill),
                     ) { Text("Practise the $remaining unattempted", style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold)) }
                     Spacer(Modifier.height(10.dp))
                 }

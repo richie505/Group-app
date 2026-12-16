@@ -23,16 +23,18 @@ object C {
 
     private fun c(light: Long, night: Long) = if (dark) Color(night) else Color(light)
 
-    val Navy get() = c(0xFF0F2557, 0xFFC5CFF0)
+    val Navy get() = c(0xFF0F2557, 0xFFD6DEFA)
     /** navy as a filled background (white text on it) */
     val NavyFill get() = c(0xFF0F2557, 0xFF2B3B78)
-    val Ink get() = c(0xFF12203A, 0xFFE6E9F0)
-    val Body get() = c(0xFF1F2937, 0xFFD3D8E2)
-    val Muted get() = c(0xFF5A6B88, 0xFF9AA6BD)
-    val Faint get() = c(0xFF8A96AD, 0xFF6E7A93)
-    val Accent get() = c(0xFF3949AB, 0xFF7383EC)
+    val Ink get() = c(0xFF12203A, 0xFFF3F5FA)
+    val Body get() = c(0xFF1F2937, 0xFFE6EAF1)
+    val Muted get() = c(0xFF5A6B88, 0xFFB8C2D4)
+    val Faint get() = c(0xFF8A96AD, 0xFF95A1B8)
+    val Accent get() = c(0xFF3949AB, 0xFF93A3FF)
+    /** accent as a filled background (white text on it) */
+    val AccentFill get() = c(0xFF3949AB, 0xFF4F5FD0)
     val AccentSoft get() = c(0xFFE8EAF6, 0xFF252B48)
-    val Blue get() = c(0xFF1D4ED8, 0xFF7FA6FF)
+    val Blue get() = c(0xFF1D4ED8, 0xFF9DBBFF)
     val Line get() = c(0xFFE5E8EF, 0xFF2E3446)
     val Chip get() = c(0xFFF1F3F6, 0xFF232836)
     val Surface get() = c(0xFFF7F8FA, 0xFF171B24)
@@ -40,13 +42,13 @@ object C {
     val ExamInk get() = c(0xFF9A3412, 0xFFFFB27A)
     val SeeBg get() = c(0xFFF3EEFF, 0xFF2B2440)
     val SeeInk get() = c(0xFF6D28D9, 0xFFC4A8FF)
-    val Green get() = c(0xFF15803D, 0xFF3DB46A)
+    val Green get() = c(0xFF15803D, 0xFF4FCB7E)
     val GreenSoft get() = c(0xFFE7F6EC, 0xFF183025)
-    val High get() = c(0xFFC62828, 0xFFE5574F)
+    val High get() = c(0xFFC62828, 0xFFFF6B63)
     val HighSoft get() = c(0xFFFDECEC, 0xFF3A1F23)
-    val Med get() = c(0xFFB45309, 0xFFDE8E31)
+    val Med get() = c(0xFFB45309, 0xFFF2A54A)
     val MedSoft get() = c(0xFFFFF4E0, 0xFF372A16)
-    val Light get() = c(0xFF4B5563, 0xFFAEB6C4)
+    val Light get() = c(0xFF4B5563, 0xFFC5CCD8)
     val LightSoft get() = c(0xFFF1F3F6, 0xFF232836)
     val FabSoft get() = c(0xFFA9C1F0, 0xFF34477A)
     /** cards, sheets and option boxes (white in light mode) */
@@ -67,7 +69,7 @@ object C {
 fun PrepTheme(content: @Composable () -> Unit) {
     val dark = C.dark
     val colors = if (dark) darkColorScheme(
-        primary = C.Accent,
+        primary = C.AccentFill,
         onPrimary = Color.White,
         primaryContainer = C.AccentSoft,
         onPrimaryContainer = C.Navy,

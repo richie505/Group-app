@@ -676,7 +676,7 @@ private fun FilterPill(label: String, count: Int, on: Boolean, onClick: () -> Un
     Row(
         Modifier
             .clip(RoundedCornerShape(50))
-            .background(if (on) C.Accent else C.Chip)
+            .background(if (on) C.AccentFill else C.Chip)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,

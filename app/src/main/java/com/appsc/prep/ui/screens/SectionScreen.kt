@@ -166,7 +166,7 @@ fun SectionScreen(bookId: Int, rowIndex: Int, nav: Nav, day: Int = 0) {
                             listOf(true to "Short notes · ${(words / 180).coerceAtLeast(1)} min", false to "Full notes · ${shown.size} pages").forEach { (on, label) ->
                                 val sel = app.store.shortNotes == on
                                 Box(
-                                    Modifier.weight(1f).fillMaxHeight().background(if (sel) C.Accent else C.Card)
+                                    Modifier.weight(1f).fillMaxHeight().background(if (sel) C.AccentFill else C.Card)
                                         .clickable { app.store.changeShortNotes(on) }.padding(vertical = 10.dp, horizontal = 6.dp),
                                     contentAlignment = Alignment.Center,
                                 ) { Text(label, style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = if (sel) Color.White else C.Accent), maxLines = 1) }
@@ -202,7 +202,7 @@ fun SectionScreen(bookId: Int, rowIndex: Int, nav: Nav, day: Int = 0) {
                         onClick = { (if (day > 0) nav.dayRead(bookId, rowIndex, firstUnread, day) else nav.read(bookId, rowIndex, firstUnread)) },
                         modifier = Modifier.fillMaxWidth().height(48.dp),
                         shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = C.Accent),
+                        colors = ButtonDefaults.buttonColors(containerColor = C.AccentFill),
                     ) {
                         Text(
                             when {
@@ -413,7 +413,7 @@ fun SectionScreen(bookId: Int, rowIndex: Int, nav: Nav, day: Int = 0) {
                                 onClick = { go(next) },
                                 modifier = Modifier.weight(1f).height(64.dp),
                                 shape = RoundedCornerShape(12.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = C.Accent),
+                                colors = ButtonDefaults.buttonColors(containerColor = C.AccentFill),
                             ) {
                                 Column(horizontalAlignment = Alignment.End, modifier = Modifier.fillMaxWidth()) {
                                     Text("${next.label} →", style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color.White))

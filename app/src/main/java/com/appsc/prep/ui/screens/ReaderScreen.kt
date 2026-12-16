@@ -868,7 +868,7 @@ private fun PartHeader(k: Int, of: Int, title: String, listening: Boolean = fals
             // listen to this part only
             Row(
                 Modifier.padding(start = 8.dp).clip(RoundedCornerShape(14.dp))
-                    .background(if (listening) C.Accent else C.AccentSoft)
+                    .background(if (listening) C.AccentFill else C.AccentSoft)
                     .clickable(onClick = onListen)
                     .semantics { contentDescription = if (listening) "Pause Part ${k + 1}" else "Listen to Part ${k + 1}" }
                     .padding(horizontal = 10.dp, vertical = 4.dp),
@@ -1152,7 +1152,7 @@ private fun PlayerBar(
     ) {
         IconButton(onClick = onPrev) { Icon(Icons.Filled.SkipPrevious, "Previous paragraph", tint = C.Ink) }
         Box(
-            Modifier.size(48.dp).clip(RoundedCornerShape(24.dp)).background(C.Accent).clickable(onClick = onPlayPause),
+            Modifier.size(48.dp).clip(RoundedCornerShape(24.dp)).background(C.AccentFill).clickable(onClick = onPlayPause),
             contentAlignment = Alignment.Center,
         ) {
             Icon(if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow, if (playing) "Pause" else "Play", tint = Color.White, modifier = Modifier.size(28.dp))
@@ -1166,7 +1166,7 @@ private fun PlayerBar(
         // what happens at the end of the subsection: go on to the next one, or stop here
         Box(
             Modifier.padding(start = 6.dp).clip(RoundedCornerShape(8.dp))
-                .background(if (thisPageOnly || thisPart) C.Accent else C.AccentSoft)
+                .background(if (thisPageOnly || thisPart) C.AccentFill else C.AccentSoft)
                 .clickable(onClick = onScope)
                 .semantics { contentDescription = if (thisPart) "Reading this part only. Tap to read on through the page" else if (thisPageOnly) "Reading this subsection only. Tap to read on through the book" else "Reading on through the book. Tap to read this subsection only" }
                 .padding(horizontal = 8.dp, vertical = 6.dp),

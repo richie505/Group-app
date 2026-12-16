@@ -77,7 +77,7 @@ fun CaNewCard(nav: Nav) {
                             onClick = { nav.quiz("canew", 6, pick, if (d >= n) "all" else "new") },
                             modifier = Modifier.weight(1f).height(46.dp),
                             shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = C.Accent),
+                            colors = ButtonDefaults.buttonColors(containerColor = C.AccentFill),
                             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp),
                         ) { Text(if (d >= n) "Practise again" else "Practise ${n - d} new", style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold), maxLines = 1) }
                         // every MCQ of the update with its answer and explanation, to read or listen to
@@ -119,7 +119,7 @@ fun CaNewCard(nav: Nav) {
                         val on = i == pick
                         Text(
                             x.label, style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium, color = if (on) Color.White else C.Accent),
-                            modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(if (on) C.Accent else C.AccentSoft).clickable { pick = i }.padding(horizontal = 10.dp, vertical = 5.dp),
+                            modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(if (on) C.AccentFill else C.AccentSoft).clickable { pick = i }.padding(horizontal = 10.dp, vertical = 5.dp),
                         )
                     }
                 }

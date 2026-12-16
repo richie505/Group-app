@@ -768,7 +768,7 @@ fun SavedScreen(nav: Nav) {
                     Text(
                         label,
                         style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = if (showMarks == m) Color.White else C.Accent),
-                        modifier = Modifier.clip(RoundedCornerShape(18.dp)).background(if (showMarks == m) C.Accent else C.AccentSoft)
+                        modifier = Modifier.clip(RoundedCornerShape(18.dp)).background(if (showMarks == m) C.AccentFill else C.AccentSoft)
                             .clickable { showMarks = m }.padding(horizontal = 14.dp, vertical = 8.dp),
                     )
                 }
@@ -901,7 +901,7 @@ private fun EditsCard() {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 androidx.compose.material3.Button(
                     onClick = { app.platform.share("MCQ corrections", store.editsExport()) },
-                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = C.Accent),
+                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = C.AccentFill),
                     modifier = Modifier.weight(1f),
                 ) { Text("Share") }
                 if (save != null) {

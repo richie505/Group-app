@@ -148,7 +148,7 @@ fun MapScreen(nav: Nav) {
                         val on = k == base
                         Text(
                             t,
-                            Modifier.clip(RoundedCornerShape(8.dp)).background(if (on) C.Accent else Color.Transparent)
+                            Modifier.clip(RoundedCornerShape(8.dp)).background(if (on) C.AccentFill else Color.Transparent)
                                 .clickable { baseOverride = k }.padding(horizontal = 10.dp, vertical = 6.dp),
                             style = TextStyle(fontSize = 12.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, color = if (on) Color.White else C.Body),
                         )
@@ -212,7 +212,7 @@ private fun <T> ChipRow(items: List<T>, selected: T, label: (T) -> String, small
             val on = t == selected
             Text(
                 label(t),
-                Modifier.clip(RoundedCornerShape(16.dp)).background(if (on) C.Accent else C.Chip).clickable { onPick(t) }
+                Modifier.clip(RoundedCornerShape(16.dp)).background(if (on) C.AccentFill else C.Chip).clickable { onPick(t) }
                     .padding(horizontal = 12.dp, vertical = if (small) 5.dp else 7.dp),
                 style = TextStyle(fontSize = if (small) 12.sp else 13.sp, color = if (on) Color.White else C.Body, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal),
             )
@@ -304,7 +304,7 @@ private fun AreaCard(data: MapData, name: String, layer: MapLayer, nav: Nav) {
 private fun Action(text: String, filled: Boolean = false, onClick: () -> Unit) {
     Text(
         text,
-        Modifier.clip(RoundedCornerShape(10.dp)).background(if (filled) C.Accent else C.AccentSoft).clickable(onClick = onClick)
+        Modifier.clip(RoundedCornerShape(10.dp)).background(if (filled) C.AccentFill else C.AccentSoft).clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 9.dp),
         style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = if (filled) Color.White else C.Accent),
     )

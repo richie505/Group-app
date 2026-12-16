@@ -244,7 +244,7 @@ fun LeafScreen(index: Int, nav: Nav) {
                     Button(
                         onClick = { nav.quiz("leaf", 0, index) }, enabled = l.q > 0,
                         modifier = Modifier.fillMaxWidth().height(48.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = C.Accent),
+                        colors = ButtonDefaults.buttonColors(containerColor = C.AccentFill),
                     ) { Text("All ${l.q} MCQs of this line") }
                     OutlinedButton(onClick = { nav.quiz("leafpyq", 0, index) }, enabled = l.pyq > 0, modifier = Modifier.fillMaxWidth().height(48.dp)) {
                         Text("Only the ${l.pyq} PYQs")
