@@ -96,6 +96,17 @@ class MainActivity : ComponentActivity() {
             app.repo.warmNotes()
         }
         setContent {
+            // light or dark screens: the reader's choice, or the phone's setting
+            val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
+            val dark = when (app.store.darkMode) { "dark" -> true; "light" -> false; else -> systemDark }
+            if (com.appsc.prep.ui.theme.C.dark != dark) com.appsc.prep.ui.theme.C.dark = dark
+            androidx.compose.runtime.LaunchedEffect(dark) {
+                window.decorView.setBackgroundColor(if (dark) 0xFF11151D.toInt() else 0xFFFFFFFF.toInt())
+                androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply {
+                    isAppearanceLightStatusBars = !dark
+                    isAppearanceLightNavigationBars = !dark
+                }
+            }
             PrepTheme {
                 CompositionLocalProvider(LocalApp provides app) { AppRoot() }
             }
@@ -113,13 +124,13 @@ private fun AppRoot() {
     Column(
         Modifier
             .fillMaxSize()
-            .background(Color.White)
+            .background(C.Card)
             .systemBarsPadding(),
     ) {
         Box(Modifier.weight(1f)) { AppNavHost(nav, actions) }
         if (showTabs(route)) {
             HorizontalDivider(color = C.Line)
-            NavigationBar(containerColor = Color.White, tonalElevation = 0.dp, modifier = Modifier.height(68.dp)) {
+            NavigationBar(containerColor = C.Card, tonalElevation = 0.dp, modifier = Modifier.height(68.dp)) {
                 val current = tabFor(route)
                 val app = LocalApp.current
                 // APPSC Complete: the MCQs tab shows what is left today (target + due)

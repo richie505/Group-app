@@ -238,7 +238,7 @@ fun QuizScreen(src: QuizSource, mode: String, title: String, nav: Nav) {
     var explaining by remember { mutableStateOf(false) } // opened from the explanation: its text can replace it
     var reading by remember { mutableStateOf(false) } // the book icon: the MCQ's notes page over the quiz
 
-    Column(Modifier.fillMaxSize().background(Color.White)) {
+    Column(Modifier.fillMaxSize().background(C.Card)) {
         TopBar(title, onBack = nav::back) {
             if (shown.value != null) {
                 // stuck: read the notes page this MCQ comes from (the topic's full notes), without leaving the quiz
@@ -433,6 +433,7 @@ internal fun QuizRound(
             picks[index] = i // found after wrong taps: counted as answered (right), never as wrong
             store.recordPick(q.id, i)
             store.recordAnswer(q.id, true)
+            store.recordFound(q.id) // the "find the right answer after a miss" quest and comeback badges
             sfx(com.appsc.prep.data.Sfx.RIGHT)
             return
         }
@@ -517,7 +518,7 @@ internal fun QuizRound(
                         )
                         // a map-based question: its map drawn, in place of the words describing the paper's map
                         val qmap = app.repo.questionMaps[q.id]?.takeIf { app.repo.mapData != null }
-                        StemText(if (qmap != null) com.appsc.prep.data.QuestionMap.stem(q.stem) else q.stem, match, TextStyle(fontSize = 17.sp, lineHeight = 25.sp, fontWeight = FontWeight.Medium, color = Color.Black), keyOption = q.options.getOrNull(q.answer))
+                        StemText(if (qmap != null) com.appsc.prep.data.QuestionMap.stem(q.stem) else q.stem, match, TextStyle(fontSize = 17.sp, lineHeight = 25.sp, fontWeight = FontWeight.Medium, color = C.Strong), keyOption = q.options.getOrNull(q.answer))
                         if (qmap != null) QuestionMapView(app.repo.mapData!!, qmap, Modifier.padding(top = 12.dp))
                         if (q.table.isNotEmpty()) QuestionTable(q.table)
                         Spacer(Modifier.height(14.dp))
@@ -628,7 +629,7 @@ private fun OptionCard(i: Int, text: String, picked: Int, answer: Int, tried: Bo
         answered && answer < 0 && isPicked -> Triple(C.AccentSoft, C.Accent, C.Accent)
         answered && isAnswer -> Triple(C.GreenSoft, C.Green, C.Green)
         answered && isPicked -> Triple(C.HighSoft, C.High, C.High)
-        else -> Triple(Color.White, C.Line, C.Ink)
+        else -> Triple(C.Card, C.Line, C.Ink)
     }
     // answered just now: the wrong pick shakes, the right option pulses (not when an answered MCQ is shown again)
     val wasAnswered = remember { answered }
@@ -791,7 +792,7 @@ private fun MarkerBar(count: Int, onAuto: () -> Unit, onClear: () -> Unit) {
             Modifier
                 .clip(RoundedCornerShape(16.dp))
                 .border(1.dp, C.Line, RoundedCornerShape(16.dp))
-                .background(Color.White)
+                .background(C.Card)
                 .clickable(onClick = onClick)
                 .padding(horizontal = 10.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -853,9 +854,9 @@ private fun Modifier.readingMark(mark: String, paint: Boolean = true): Modifier 
 }
 
 /** The part being read: a whole line or block, and inside a line the sentence being spoken. */
-private val READING = Color(0xFFFFE08A)
-private val READING_LINE = Color(0xFFFFF4C9)
-private val READING_SENTENCE = Color(0xFFFFD43B)
+private val READING get() = C.soft(Color(0xFFFFE08A))
+private val READING_LINE get() = C.soft(Color(0xFFFFF4C9))
+private val READING_SENTENCE get() = C.soft(Color(0xFFFFD43B))
 
 /** [this] with the sentence of line [mark] being read highlighted (the same sentences [com.appsc.prep.data.McqSpeech] speaks). */
 @Composable
@@ -917,7 +918,7 @@ private fun Explanation(q: Question, correct: Boolean, picked: Int, onOpenNotes:
             if (speech != null) {
                 IconButton(
                     onClick = { if (!reading) listenNow() else if (pb?.playing == true) speech.pause() else speech.resume() },
-                    modifier = Modifier.size(40.dp).clip(CircleShape).background(if (reading) C.Accent else Color.White),
+                    modifier = Modifier.size(40.dp).clip(CircleShape).background(if (reading) C.Accent else C.Card),
                 ) {
                     Icon(
                         if (reading && pb?.playing == true) Icons.Filled.Pause else androidx.compose.material.icons.Icons.Outlined.Headphones,
@@ -951,8 +952,8 @@ private fun Explanation(q: Question, correct: Boolean, picked: Int, onOpenNotes:
                 if (why != null) {
                     Text(
                         q.explanation.substring(why.first, why.last + 1).replace("**", "").replace("|", " "),
-                        style = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF7F1D1D)),
-                        modifier = Modifier.padding(top = 4.dp).background(Color(0xFFFFD9D9)),
+                        style = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, color = C.ink(Color(0xFF7F1D1D))),
+                        modifier = Modifier.padding(top = 4.dp).background(C.soft(Color(0xFFFFD9D9))),
                     )
                 }
                 Column(Modifier.padding(top = 2.dp).readingMark("x0")) { md.forEach { com.appsc.prep.ui.components.BlockView(it, 0.875f) } }
@@ -961,7 +962,7 @@ private fun Explanation(q: Question, correct: Boolean, picked: Int, onOpenNotes:
                     append(q.explanation)
                     if (why != null) {
                         addStyle(
-                            androidx.compose.ui.text.SpanStyle(background = Color(0xFFFFD9D9), fontWeight = FontWeight.SemiBold, color = Color(0xFF7F1D1D)),
+                            androidx.compose.ui.text.SpanStyle(background = C.soft(Color(0xFFFFD9D9)), fontWeight = FontWeight.SemiBold, color = C.ink(Color(0xFF7F1D1D))),
                             why.first, why.last + 1,
                         )
                     }
@@ -1036,8 +1037,8 @@ private fun Solution(q: Question, correct: Boolean, picked: Int) {
     if (why != null) {
         Text(
             "Why option (${picked + 1}) is wrong: " + q.explanation.substring(why.first, why.last + 1),
-            style = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF7F1D1D)),
-            modifier = Modifier.padding(top = 6.dp).clip(RoundedCornerShape(6.dp)).background(Color(0xFFFFD9D9)).padding(horizontal = 8.dp, vertical = 5.dp),
+            style = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, color = C.ink(Color(0xFF7F1D1D))),
+            modifier = Modifier.padding(top = 6.dp).clip(RoundedCornerShape(6.dp)).background(C.soft(Color(0xFFFFD9D9))).padding(horizontal = 8.dp, vertical = 5.dp),
         )
     }
     q.solution.forEachIndexed { i, it -> Bullet(it, ink, "x$i") }
@@ -1109,7 +1110,7 @@ private fun HintBox(q: Question, onReveal: () -> Unit) {
                         withStyle(SpanStyle(fontWeight = FontWeight.SemiBold, color = C.Ink)) { append("Words that give it away: ") }
                         solved.keys.forEachIndexed { i, (w, why) ->
                             if (i > 0) append("  ·  ")
-                            withStyle(SpanStyle(background = Color(0xFFFEF3C7), textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline, fontWeight = FontWeight.SemiBold, color = Color(0xFF92400E))) { append(w) }
+                            withStyle(SpanStyle(background = C.soft(Color(0xFFFEF3C7)), textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline, fontWeight = FontWeight.SemiBold, color = C.ink(Color(0xFF92400E)))) { append(w) }
                             if (why.isNotBlank()) append(" — $why")
                         }
                     },
@@ -1221,7 +1222,7 @@ private fun PairsTable(p: com.appsc.prep.data.PairsLayout) {
         }
         p.items.forEachIndexed { r, (l, a, b) ->
             if (r > 0 || p.headLeft.isNotBlank()) Box(Modifier.fillMaxWidth().height(1.dp).background(C.Line))
-            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).background(if (r % 2 == 1) C.Surface else Color.White)) {
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).background(if (r % 2 == 1) C.Surface else C.Card)) {
                 Text("$l.", style = lab.copy(textAlign = TextAlign.Center), modifier = Modifier.width(40.dp).padding(vertical = 8.dp))
                 Divider()
                 Text(a, style = cell, modifier = Modifier.weight(1f).padding(horizontal = 8.dp, vertical = 8.dp))
@@ -1270,7 +1271,7 @@ private fun MatchTable(m: com.appsc.prep.data.MatchLayout, key: Map<String, Stri
         }
         for (r in 0 until maxOf(m.left.size, m.right.size)) {
             Box(Modifier.fillMaxWidth().height(1.dp).background(C.Line))
-            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).background(if (r % 2 == 1) C.Surface else Color.White)) {
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).background(if (r % 2 == 1) C.Surface else C.Card)) {
                 Row(Modifier.weight(1.1f).padding(horizontal = 8.dp, vertical = 8.dp)) {
                     m.left.getOrNull(r)?.let { (l, t) ->
                         Text("$l.", style = lab, modifier = Modifier.width(28.dp))
@@ -1281,8 +1282,8 @@ private fun MatchTable(m: com.appsc.prep.data.MatchLayout, key: Map<String, Stri
                                 val partner = m.right.firstOrNull { it.first.trim('(', ')', ' ', '.').uppercase() == k }?.first?.trim('(', ')', ' ', '.') ?: k
                                 Text(
                                     "→ $partner",
-                                    style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color(0xFF0B6B2B), textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline),
-                                    modifier = Modifier.padding(top = 2.dp).clip(RoundedCornerShape(4.dp)).background(Color(0xFFC8F2D0)).padding(horizontal = 4.dp),
+                                    style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = C.ink(Color(0xFF0B6B2B)), textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline),
+                                    modifier = Modifier.padding(top = 2.dp).clip(RoundedCornerShape(4.dp)).background(C.soft(Color(0xFFC8F2D0))).padding(horizontal = 4.dp),
                                 )
                             }
                         }
@@ -1313,7 +1314,7 @@ private fun QuestionTable(rows: List<List<String>>) {
     ) {
         Column {
             rows.forEachIndexed { ri, r ->
-                Row(Modifier.height(IntrinsicSize.Min).background(if (ri == 0) C.AccentSoft else if (ri % 2 == 0) C.Surface else Color.White)) {
+                Row(Modifier.height(IntrinsicSize.Min).background(if (ri == 0) C.AccentSoft else if (ri % 2 == 0) C.Surface else C.Card)) {
                     for (c in 0 until cols) {
                         Text(
                             r.getOrElse(c) { "" },
@@ -1504,7 +1505,7 @@ private fun ReviewList(
                         // what to hear: a quick question-and-answer run, or with the explanation
                         Spacer(Modifier.height(8.dp))
                         Text("WHAT TO HEAR", style = TextStyle(fontSize = 10.sp, fontWeight = FontWeight.Bold, color = C.Muted, letterSpacing = 0.6.sp))
-                        Row(Modifier.padding(top = 4.dp).fillMaxWidth().height(IntrinsicSize.Min).clip(RoundedCornerShape(10.dp)).background(Color.White).border(1.dp, C.Accent, RoundedCornerShape(10.dp))) {
+                        Row(Modifier.padding(top = 4.dp).fillMaxWidth().height(IntrinsicSize.Min).clip(RoundedCornerShape(10.dp)).background(C.Card).border(1.dp, C.Accent, RoundedCornerShape(10.dp))) {
                             listOf(false to "Question + answer", true to "Question + answer + explanation").forEach { (ex, label) ->
                                 val on = store.listenExplain == ex
                                 Box(
@@ -1523,7 +1524,7 @@ private fun ReviewList(
                             fun pill(label: String, on: Boolean = false, onClick: () -> Unit) = Text(
                                 label,
                                 style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = if (on) Color.White else C.Accent),
-                                modifier = Modifier.clip(RoundedCornerShape(18.dp)).background(if (on) C.Accent else Color.White)
+                                modifier = Modifier.clip(RoundedCornerShape(18.dp)).background(if (on) C.Accent else C.Card)
                                     .border(1.dp, C.Accent, RoundedCornerShape(18.dp)).clickable(onClick = onClick)
                                     .padding(horizontal = 14.dp, vertical = 8.dp),
                             )
@@ -1557,7 +1558,7 @@ private fun ReviewList(
                 Column(
                     Modifier.padding(horizontal = 14.dp, vertical = 6.dp).fillMaxWidth()
                         .clip(RoundedCornerShape(14.dp)).border(1.dp, C.Line, RoundedCornerShape(14.dp))
-                        .background(Color.White).padding(14.dp),
+                        .background(C.Card).padding(14.dp),
                 ) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Tag("Question ${i + 1} of ${shownSet.size}", C.AccentSoft, C.Accent)
@@ -1600,7 +1601,7 @@ private fun ReviewList(
                     androidx.compose.runtime.CompositionLocalProvider(LocalReading provides readingNow, LocalReadFrom provides readFrom, LocalMcqMark provides MarkCtx(rMarks, false, 0) { store.setMcqMarks(q.id, it) }) {
                     Column(Modifier.fillMaxWidth().readingMark("qall").readingMark("q", paint = false)) {
                         val qmap = app.repo.questionMaps[q.id]?.takeIf { app.repo.mapData != null }
-                        StemText(if (qmap != null) com.appsc.prep.data.QuestionMap.stem(q.stem) else q.stem, match, TextStyle(fontSize = 16.sp, lineHeight = 23.sp, fontWeight = FontWeight.Medium, color = Color.Black), keyOption = q.options.getOrNull(q.answer))
+                        StemText(if (qmap != null) com.appsc.prep.data.QuestionMap.stem(q.stem) else q.stem, match, TextStyle(fontSize = 16.sp, lineHeight = 23.sp, fontWeight = FontWeight.Medium, color = C.Strong), keyOption = q.options.getOrNull(q.answer))
                         if (qmap != null) QuestionMapView(app.repo.mapData!!, qmap, Modifier.padding(top = 12.dp))
                         if (q.table.isNotEmpty()) QuestionTable(q.table)
                     }
@@ -1867,7 +1868,7 @@ private fun NotesPeek(q: Question, onClose: () -> Unit) {
         }.getOrNull()
     }
     androidx.compose.ui.window.Dialog(onDismissRequest = onClose, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
-        Column(Modifier.fillMaxSize().background(Color.White)) {
+        Column(Modifier.fillMaxSize().background(C.Card)) {
             Row(Modifier.fillMaxWidth().height(60.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onClose) { Icon(Icons.Filled.Close, "Back to the MCQ", tint = C.Ink) }
                 Text(
@@ -1924,7 +1925,7 @@ private fun NotesPeek(q: Question, onClose: () -> Unit) {
                             )
                             lastSec = si
                         }
-                        Box(Modifier.fillMaxWidth().background(Color(0xFFFFF4C2), RoundedCornerShape(6.dp)).padding(horizontal = 4.dp)) {
+                        Box(Modifier.fillMaxWidth().background(C.soft(Color(0xFFFFF4C2)), RoundedCornerShape(6.dp)).padding(horizontal = 4.dp)) {
                             com.appsc.prep.ui.components.BlockView(blk, 0.95f)
                         }
                         Spacer(Modifier.height(4.dp))
@@ -1949,7 +1950,7 @@ private fun NotesPeek(q: Question, onClose: () -> Unit) {
                 val marked = remember(q.id, at) { com.appsc.prep.data.NotesFinder.marked(q, sec.blocks) }
                 sec.blocks.forEachIndexed { bi, blk ->
                     val hit = bi in marked
-                    Box(if (hit) Modifier.fillMaxWidth().background(Color(0xFFFFF4C2), RoundedCornerShape(6.dp)).padding(horizontal = 4.dp) else Modifier) {
+                    Box(if (hit) Modifier.fillMaxWidth().background(C.soft(Color(0xFFFFF4C2)), RoundedCornerShape(6.dp)).padding(horizontal = 4.dp) else Modifier) {
                         com.appsc.prep.ui.components.BlockView(blk, 0.95f)
                     }
                 }

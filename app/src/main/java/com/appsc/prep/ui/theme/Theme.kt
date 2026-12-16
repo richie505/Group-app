@@ -2,69 +2,112 @@ package com.appsc.prep.ui.theme
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
+/**
+ * The app's colours, light or dark ([dark], set from the reader's choice in ProgressStore.darkMode). Every colour is
+ * read when drawn, so the whole app follows a switch at once.
+ */
 object C {
-    val Navy = Color(0xFF0F2557)
-    val Ink = Color(0xFF12203A)
-    val Body = Color(0xFF1F2937)
-    val Muted = Color(0xFF5A6B88)
-    val Faint = Color(0xFF8A96AD)
-    val Accent = Color(0xFF3949AB)
-    val AccentSoft = Color(0xFFE8EAF6)
-    val Blue = Color(0xFF1D4ED8)
-    val Line = Color(0xFFE5E8EF)
-    val Chip = Color(0xFFF1F3F6)
-    val Surface = Color(0xFFF7F8FA)
-    val ExamBg = Color(0xFFFFF4E8)
-    val ExamInk = Color(0xFF9A3412)
-    val SeeBg = Color(0xFFF3EEFF)
-    val SeeInk = Color(0xFF6D28D9)
-    val Green = Color(0xFF15803D)
-    val GreenSoft = Color(0xFFE7F6EC)
-    val High = Color(0xFFC62828)
-    val HighSoft = Color(0xFFFDECEC)
-    val Med = Color(0xFFB45309)
-    val MedSoft = Color(0xFFFFF4E0)
-    val Light = Color(0xFF4B5563)
-    val LightSoft = Color(0xFFF1F3F6)
-    val FabSoft = Color(0xFFA9C1F0)
+    var dark by mutableStateOf(false)
+
+    private fun c(light: Long, night: Long) = if (dark) Color(night) else Color(light)
+
+    val Navy get() = c(0xFF0F2557, 0xFFC5CFF0)
+    /** navy as a filled background (white text on it) */
+    val NavyFill get() = c(0xFF0F2557, 0xFF2B3B78)
+    val Ink get() = c(0xFF12203A, 0xFFE6E9F0)
+    val Body get() = c(0xFF1F2937, 0xFFD3D8E2)
+    val Muted get() = c(0xFF5A6B88, 0xFF9AA6BD)
+    val Faint get() = c(0xFF8A96AD, 0xFF6E7A93)
+    val Accent get() = c(0xFF3949AB, 0xFF7383EC)
+    val AccentSoft get() = c(0xFFE8EAF6, 0xFF252B48)
+    val Blue get() = c(0xFF1D4ED8, 0xFF7FA6FF)
+    val Line get() = c(0xFFE5E8EF, 0xFF2E3446)
+    val Chip get() = c(0xFFF1F3F6, 0xFF232836)
+    val Surface get() = c(0xFFF7F8FA, 0xFF171B24)
+    val ExamBg get() = c(0xFFFFF4E8, 0xFF3A2A1C)
+    val ExamInk get() = c(0xFF9A3412, 0xFFFFB27A)
+    val SeeBg get() = c(0xFFF3EEFF, 0xFF2B2440)
+    val SeeInk get() = c(0xFF6D28D9, 0xFFC4A8FF)
+    val Green get() = c(0xFF15803D, 0xFF3DB46A)
+    val GreenSoft get() = c(0xFFE7F6EC, 0xFF183025)
+    val High get() = c(0xFFC62828, 0xFFE5574F)
+    val HighSoft get() = c(0xFFFDECEC, 0xFF3A1F23)
+    val Med get() = c(0xFFB45309, 0xFFDE8E31)
+    val MedSoft get() = c(0xFFFFF4E0, 0xFF372A16)
+    val Light get() = c(0xFF4B5563, 0xFFAEB6C4)
+    val LightSoft get() = c(0xFFF1F3F6, 0xFF232836)
+    val FabSoft get() = c(0xFFA9C1F0, 0xFF34477A)
+    /** cards, sheets and option boxes (white in light mode) */
+    val Card get() = c(0xFFFFFFFF, 0xFF1C212C)
+    /** the page behind everything */
+    val Page get() = c(0xFFFFFFFF, 0xFF11151D)
+    /** the strongest text: question stems, titles (black in light mode) */
+    val Strong get() = c(0xFF000000, 0xFFF2F4F8)
+
+    /** a pastel box or highlight colour made for light mode, toned down in dark mode so light text stays readable */
+    fun soft(bg: Color): Color = if (dark) lerp(bg, Color(0xFF1C212C), 0.8f) else bg
+
+    /** a dark ink made for a pastel box, lightened in dark mode */
+    fun ink(fg: Color): Color = if (dark) lerp(fg, Color.White, 0.55f) else fg
 }
-
-private val colors = lightColorScheme(
-    primary = C.Accent,
-    onPrimary = Color.White,
-    primaryContainer = C.AccentSoft,
-    onPrimaryContainer = C.Navy,
-    secondary = C.Navy,
-    background = Color.White,
-    onBackground = C.Ink,
-    surface = Color.White,
-    onSurface = C.Ink,
-    surfaceVariant = C.Surface,
-    onSurfaceVariant = C.Muted,
-    outline = C.Line,
-    outlineVariant = C.Line,
-    surfaceContainer = Color.White,
-    surfaceContainerLow = Color.White,
-    surfaceContainerHigh = Color.White,
-)
-
-private val type = Typography(
-    headlineSmall = TextStyle(fontSize = 24.sp, lineHeight = 31.sp, fontWeight = FontWeight.Bold, color = Color.Black),
-    titleLarge = TextStyle(fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.Medium),
-    titleMedium = TextStyle(fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold),
-    bodyLarge = TextStyle(fontSize = 16.sp, lineHeight = 25.sp),
-    bodyMedium = TextStyle(fontSize = 14.sp, lineHeight = 20.sp),
-    labelMedium = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium),
-)
 
 @Composable
 fun PrepTheme(content: @Composable () -> Unit) {
+    val dark = C.dark
+    val colors = if (dark) darkColorScheme(
+        primary = C.Accent,
+        onPrimary = Color.White,
+        primaryContainer = C.AccentSoft,
+        onPrimaryContainer = C.Navy,
+        secondary = C.Navy,
+        background = C.Page,
+        onBackground = C.Ink,
+        surface = C.Page,
+        onSurface = C.Ink,
+        surfaceVariant = C.Surface,
+        onSurfaceVariant = C.Muted,
+        outline = C.Line,
+        outlineVariant = C.Line,
+        surfaceContainer = C.Card,
+        surfaceContainerLow = C.Card,
+        surfaceContainerHigh = C.Card,
+    ) else lightColorScheme(
+        primary = C.Accent,
+        onPrimary = Color.White,
+        primaryContainer = C.AccentSoft,
+        onPrimaryContainer = C.Navy,
+        secondary = C.Navy,
+        background = Color.White,
+        onBackground = C.Ink,
+        surface = Color.White,
+        onSurface = C.Ink,
+        surfaceVariant = C.Surface,
+        onSurfaceVariant = C.Muted,
+        outline = C.Line,
+        outlineVariant = C.Line,
+        surfaceContainer = Color.White,
+        surfaceContainerLow = Color.White,
+        surfaceContainerHigh = Color.White,
+    )
+    val type = Typography(
+        headlineSmall = TextStyle(fontSize = 24.sp, lineHeight = 31.sp, fontWeight = FontWeight.Bold, color = C.Strong),
+        titleLarge = TextStyle(fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.Medium),
+        titleMedium = TextStyle(fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold),
+        bodyLarge = TextStyle(fontSize = 16.sp, lineHeight = 25.sp),
+        bodyMedium = TextStyle(fontSize = 14.sp, lineHeight = 20.sp),
+        labelMedium = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium),
+    )
     MaterialTheme(colorScheme = colors, typography = type, content = content)
 }

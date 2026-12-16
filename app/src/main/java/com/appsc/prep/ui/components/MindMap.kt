@@ -91,7 +91,7 @@ fun MindMap(
         Text(
             title,
             style = TextStyle(fontSize = (15 * scale).sp, lineHeight = (21 * scale).sp, fontWeight = FontWeight.Bold, color = Color.White),
-            modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(C.Navy).padding(horizontal = 14.dp, vertical = 10.dp),
+            modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(C.NavyFill).padding(horizontal = 14.dp, vertical = 10.dp),
         )
         branches.forEachIndexed { i, b ->
             Connected(C.Navy, last = i == branches.lastIndex, indent = 18.dp, top = 22.dp) {
@@ -155,7 +155,7 @@ private fun Children(nodes: List<MapNode>, color: Color, scale: Float, depth: In
 
 @Composable
 private fun Node(n: MapNode, color: Color, scale: Float, depth: Int, ctx: MapCtx) {
-    val text = remember(n) { annotated(n.runs, strong = Color.Black) }
+    val text = remember(n) { annotated(n.runs, strong = C.Strong) }
     // the node being read aloud: a highlight behind it
     val hl = if (ctx.reads(n)) Modifier.clip(RoundedCornerShape(10.dp)).background(C.AccentSoft) else Modifier
     val base = ctx.mod(n).then(hl)

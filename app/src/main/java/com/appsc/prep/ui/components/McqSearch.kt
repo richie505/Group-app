@@ -145,7 +145,7 @@ fun McqSearchSheet(
                     .offset { IntOffset(0, offset.value.coerceIn(0f, if (height > 0f) height else 0f).roundToInt()) }
                     .graphicsLayer { alpha = if (height > 0f) 1f else 0f } // not seen before it can slide up
                     .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
-                    .background(Color.White),
+                    .background(C.Card),
             ) {
                 // the top bar: drag it down to close; the page below scrolls on its own
                 Column(
@@ -185,7 +185,7 @@ fun McqSearchSheet(
                     )
                 }
                 HorizontalDivider(color = C.Line)
-                val page = Modifier.fillMaxWidth().weight(1f).background(Color.White)
+                val page = Modifier.fillMaxWidth().weight(1f).background(C.Card)
                 if (viaBing && holder?.refusedCode == null) {
                     Row(
                         Modifier.fillMaxWidth().background(C.MedSoft).padding(horizontal = 16.dp, vertical = 6.dp),

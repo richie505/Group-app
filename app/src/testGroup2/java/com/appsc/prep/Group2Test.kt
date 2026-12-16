@@ -2,6 +2,7 @@ package com.appsc.prep
 
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.foundation.background
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.swipeUp
@@ -729,6 +730,7 @@ class Group2Test {
         rule.onNodeWithText("See results").assertIsEnabled()
         assertEquals(true, store.answers[q.id])
         assertTrue(q.id !in store.missed)
+        assertEquals(1, store.comebacks)
         rule.mainClock.advanceTimeBy(300)
         rule.onRoot().captureRoboImage("screenshots/group2/31_wrong_tap_found.png")
     }
@@ -910,6 +912,60 @@ class Group2Test {
         rule.onNodeWithText("PART 4 OF", substring = true).assertIsDisplayed()
         assertTrue(rule.onAllNodes(hasText("Visual notes")).fetchSemanticsNodes().isEmpty())
         rule.onRoot().captureRoboImage("screenshots/group2/36_back_from_part_quiz.png")
+    }
+
+    /** Dark mode: the switch is kept, and the main screens draw on dark backgrounds. */
+    @Test fun darkModeShots() {
+        val store = ProgressStore(PrefsStorage(ctx))
+        store.changeDarkMode("dark")
+        assertEquals("dark", ProgressStore(PrefsStorage(ctx)).darkMode)
+        com.appsc.prep.ui.theme.C.dark = true
+        try {
+            val b = runBlocking { repo.book(4) }
+            runBlocking { repo.mcq(4) }
+            val P = com.appsc.prep.data.NoteParts
+            val (r, s) = b.rows.indices.asSequence().flatMap { r -> b.rows[r].secs.indices.asSequence().map { r to it } }
+                .first { (r, s) -> b.rows[r].secs[s].blocks.any { it is com.appsc.prep.data.TableBlock && P.text(it).contains("Bhakra") && P.text(it).contains("Tilpara") } }
+            shot("38_dark_reader", AppState(repo, store, AndroidPlatform(ctx))) { com.appsc.prep.ui.screens.ReaderScreen(4, r, s, nav) }
+            rule.waitUntil(20_000) { rule.onAllNodes(hasText("PART 1 OF", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+            rule.onRoot().captureRoboImage("screenshots/group2/38_dark_reader.png")
+            assertEquals(androidx.compose.ui.graphics.Color(0xFF11151D), com.appsc.prep.ui.theme.C.Page)
+        } finally {
+            com.appsc.prep.ui.theme.C.dark = false
+            store.changeDarkMode("system")
+        }
+    }
+
+    /** Dark mode on the home screen. */
+    @Test fun darkModeTodayShot() {
+        com.appsc.prep.ui.theme.C.dark = true
+        try {
+            shot("40_dark_today") { com.appsc.prep.ui.screens.TodayScreen(nav) }
+            rule.mainClock.advanceTimeBy(5000)
+            rule.waitForIdle()
+            rule.onRoot().captureRoboImage("screenshots/group2/40_dark_today.png")
+        } finally {
+            com.appsc.prep.ui.theme.C.dark = false
+        }
+    }
+
+    /** Dark mode on a quiz question, after a wrong tap. */
+    @Test fun darkModeQuizShot() {
+        com.appsc.prep.ui.theme.C.dark = true
+        try {
+            val q = wrongTapQuestion()
+            val store = ProgressStore(PrefsStorage(ctx))
+            shot("39_dark_quiz", AppState(repo, store, AndroidPlatform(ctx))) {
+                androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.background(com.appsc.prep.ui.theme.C.Page)) {
+                    com.appsc.prep.ui.screens.QuizRound("dark", listOf(q), listOf(q), onNext = {}, onDone = {}); GameFeedback()
+                }
+            }
+            rule.onNodeWithText(q.options[(q.answer + 1) % 4]).performClick()
+            rule.waitForIdle(); rule.mainClock.advanceTimeBy(800)
+            rule.onRoot().captureRoboImage("screenshots/group2/39_dark_quiz.png")
+        } finally {
+            com.appsc.prep.ui.theme.C.dark = false
+        }
     }
 
     /** More views of the parts: the precipitation page (Geography), part headers, a Practise card and a part's own quiz. */

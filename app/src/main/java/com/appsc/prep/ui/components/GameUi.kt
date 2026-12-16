@@ -1,5 +1,7 @@
 package com.appsc.prep.ui.components
 
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -82,6 +84,7 @@ fun GameCard(modifier: Modifier = Modifier) {
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(Game.rank(level), style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White), modifier = Modifier.weight(1f))
+                DarkModeToggle(Modifier.size(32.dp), light = true)
                 SoundToggle(Modifier.size(32.dp), light = true)
             }
             Text(
@@ -219,7 +222,7 @@ fun BoxScope.GameFeedback() {
             (if (g.lucky) "🍀 " else "") + "+${g.points} XP" + if (g.combo >= 2) "  🔥×${g.combo}" else "",
             style = TextStyle(fontSize = 26.sp, fontWeight = FontWeight.Bold, color = C.Green),
             modifier = Modifier.align(Alignment.Center).offset(y = (-70 * p).dp).alpha((1f - p * p).coerceIn(0f, 1f))
-                .clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.92f)).padding(horizontal = 14.dp, vertical = 6.dp),
+                .clip(RoundedCornerShape(14.dp)).background(C.Card.copy(alpha = 0.92f)).padding(horizontal = 14.dp, vertical = 6.dp),
         )
     }
     // a level, badge or streak: a toast that slides up just above Previous / Next, clear of the question
@@ -292,7 +295,7 @@ fun QuestsCard(modifier: Modifier = Modifier) {
     val store = LocalApp.current.store
     val day = store.today()
     val quests = Game.quests(day.date)
-    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).border(1.dp, C.Line, RoundedCornerShape(16.dp)).background(Color.White).padding(16.dp)) {
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).border(1.dp, C.Line, RoundedCornerShape(16.dp)).background(C.Card).padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("TODAY'S QUESTS", style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = C.Accent, letterSpacing = 0.8.sp), modifier = Modifier.weight(1f))
             Text("${quests.count { it.id in day.claimed }} / 3 done", style = TextStyle(fontSize = 12.sp, color = C.Muted))
@@ -482,6 +485,21 @@ fun BoxScope.BadgeUnlock(b: Game.Badge, onDone: () -> Unit) {
 fun rememberSfx(): (com.appsc.prep.data.Sfx) -> Unit {
     val app = LocalApp.current
     return { s -> if (app.store.soundOn) app.platform.sounds?.invoke(s) }
+}
+
+/** The dark-mode switch: a moon (dark) or sun (light); a tap goes to the other one. [light] for a dark background. */
+@Composable
+fun DarkModeToggle(modifier: Modifier = Modifier, light: Boolean = false) {
+    val app = LocalApp.current
+    val dark = C.dark
+    val tint = if (light) Color.White else C.Ink
+    androidx.compose.material3.IconButton(onClick = { app.store.changeDarkMode(if (dark) "light" else "dark") }, modifier = modifier) {
+        androidx.compose.material3.Icon(
+            if (dark) androidx.compose.material.icons.Icons.Filled.LightMode else androidx.compose.material.icons.Icons.Filled.DarkMode,
+            if (dark) "Dark mode on. Tap for light mode" else "Light mode. Tap for dark mode",
+            tint = tint,
+        )
+    }
 }
 
 /** The sound switch: a speaker, struck through when muted. [light] for a dark background. */

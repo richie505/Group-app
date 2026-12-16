@@ -198,7 +198,7 @@ fun ExamSubjectScreen(exam: Int, subject: Int, nav: Nav) {
             item {
                 Column(Modifier.padding(20.dp)) {
                     Text(e.title.uppercase(), style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = C.Accent, letterSpacing = 0.8.sp))
-                    Text(sj.title, style = TextStyle(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, color = Color.Black))
+                    Text(sj.title, style = TextStyle(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, color = C.Strong))
                     Text(sj.sub, style = TextStyle(fontSize = 13.sp, color = C.Muted), modifier = Modifier.padding(top = 4.dp))
                     Spacer(Modifier.height(10.dp))
                     val (done, total) = sectionsDone(sj.groups.flatMap { it.rows })
@@ -272,7 +272,7 @@ fun BookScreen(id: Int, nav: Nav) {
         PageList(Modifier.fillMaxSize()) {
             item {
                 Column(Modifier.padding(20.dp)) {
-                    Text(b.title, style = TextStyle(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, color = Color.Black))
+                    Text(b.title, style = TextStyle(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, color = C.Strong))
                     if (id == 6) app.repo.caUpTo?.let { upTo ->
                         Text(
                             "Covers news up to $upTo" + (if (app.repo.caDownloaded) " (updated online)" else "") + " · new items sit under \"Update\" at the end of each topic page",
@@ -1013,7 +1013,7 @@ private fun NotesModeSwitch() {
             listOf(true to "MCQ notes", false to "Full notes").forEach { (mode, label) ->
                 val sel = on == mode
                 Box(
-                    Modifier.weight(1f).clip(RoundedCornerShape(9.dp)).background(if (sel) Color.White else C.Chip)
+                    Modifier.weight(1f).clip(RoundedCornerShape(9.dp)).background(if (sel) C.Card else C.Chip)
                         .clickable { app.store.useMcqNotes(mode); app.repo.mcqNotes = mode; app.store.skip = app.repo.emptyPages(mode) }.padding(vertical = 10.dp),
                     contentAlignment = Alignment.Center,
                 ) {

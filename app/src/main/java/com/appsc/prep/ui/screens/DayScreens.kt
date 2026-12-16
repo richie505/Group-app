@@ -618,7 +618,7 @@ fun DayScreen(n: Int, nav: Nav) {
                     Spacer(Modifier.height(4.dp))
                     Text(
                         day.focus.titleCase().ifBlank { prettyPhase(day) },
-                        style = TextStyle(fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold, color = Color.Black),
+                        style = TextStyle(fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold, color = C.Strong),
                     )
                     Spacer(Modifier.height(6.dp))
                     Tag(prettyPhase(day), C.AccentSoft, C.Accent)

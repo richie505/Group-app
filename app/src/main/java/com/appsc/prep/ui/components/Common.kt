@@ -262,7 +262,7 @@ fun TopBar(
     }
 }
 
-private val MaterialThemeTitle = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Medium, color = C.Ink)
+private val MaterialThemeTitle get() = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Medium, color = C.Ink)
 
 @Composable
 fun Tag(text: String, bg: Color = C.Chip, fg: Color = C.Muted, modifier: Modifier = Modifier) {
@@ -329,7 +329,7 @@ fun Card(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: 
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
             .border(1.dp, C.Line, RoundedCornerShape(14.dp))
-            .background(Color.White)
+            .background(C.Card)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
     ) { content() }
 }

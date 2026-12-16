@@ -30,7 +30,7 @@ object McqMarks {
                 val style = when (pen) {
                     RIGHT -> androidx.compose.ui.text.SpanStyle(background = RIGHT_FILL, color = RIGHT_INK, textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline)
                     WRONG -> androidx.compose.ui.text.SpanStyle(background = WRONG_FILL, color = WRONG_INK, textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline)
-                    else -> androidx.compose.ui.text.SpanStyle(background = Markers.pens[pen.coerceIn(0, Markers.pens.size - 1)].fill)
+                    else -> androidx.compose.ui.text.SpanStyle(background = com.appsc.prep.ui.theme.C.soft(Markers.pens[pen.coerceIn(0, Markers.pens.size - 1)].fill))
                 }
                 addStyle(style, r.first, end)
             }
@@ -46,10 +46,10 @@ object McqMarks {
     /** Auto-mark's right / wrong underlines: the words that make a statement (or option) right, or wrong. */
     const val RIGHT = 10
     const val WRONG = 11
-    private val RIGHT_FILL = androidx.compose.ui.graphics.Color(0xFFC8F2D0)
-    private val RIGHT_INK = androidx.compose.ui.graphics.Color(0xFF0B6B2B)
-    private val WRONG_FILL = androidx.compose.ui.graphics.Color(0xFFFFD2D2)
-    private val WRONG_INK = androidx.compose.ui.graphics.Color(0xFFB3141B)
+    private val RIGHT_FILL get() = com.appsc.prep.ui.theme.C.soft(androidx.compose.ui.graphics.Color(0xFFC8F2D0))
+    private val RIGHT_INK get() = com.appsc.prep.ui.theme.C.ink(androidx.compose.ui.graphics.Color(0xFF0B6B2B))
+    private val WRONG_FILL get() = com.appsc.prep.ui.theme.C.soft(androidx.compose.ui.graphics.Color(0xFFFFD2D2))
+    private val WRONG_INK get() = com.appsc.prep.ui.theme.C.ink(androidx.compose.ui.graphics.Color(0xFFB3141B))
 
     /** The colour key: fill, ink, what it means. */
     val key: List<Triple<androidx.compose.ui.graphics.Color, androidx.compose.ui.graphics.Color, String>> by lazy {

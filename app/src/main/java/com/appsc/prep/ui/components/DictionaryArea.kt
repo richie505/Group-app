@@ -130,7 +130,7 @@ fun DictionaryArea(
 @Composable
 internal fun MenuRow(canMark: Boolean, canSelectAll: Boolean, onMeaning: () -> Unit, onPen: (Int) -> Unit, onCopy: () -> Unit, onSelectAll: () -> Unit) {
     Row(
-        Modifier.shadow(6.dp, RoundedCornerShape(10.dp)).clip(RoundedCornerShape(10.dp)).background(C.Navy),
+        Modifier.shadow(6.dp, RoundedCornerShape(10.dp)).clip(RoundedCornerShape(10.dp)).background(C.NavyFill),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         MenuItem("Meaning", bold = true, onClick = onMeaning)
@@ -224,7 +224,7 @@ private fun MeaningCard(text: String, onOpenNotes: (Int, Int, Int) -> Unit, onCl
                 .shadow(16.dp, RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
                 .border(1.dp, C.Line, RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
                 .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
-                .background(Color.White)
+                .background(C.Card)
                 .clickable(remember { MutableInteractionSource() }, indication = null) {}
                 .padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 20.dp),
         ) {
@@ -348,7 +348,7 @@ fun GooglePage(
         onDismissRequest = { if (back.value?.invoke() != true) onClose() },
         properties = PopupProperties(focusable = true, dismissOnClickOutside = false),
     ) {
-        Column(Modifier.fillMaxWidth().fillMaxHeight().background(Color.White)) {
+        Column(Modifier.fillMaxWidth().fillMaxHeight().background(C.Card)) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onClose) { Icon(Icons.Filled.Close, "Close", tint = C.Ink) }
                 Text(title, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = C.Ink), maxLines = 1, modifier = Modifier.weight(1f))

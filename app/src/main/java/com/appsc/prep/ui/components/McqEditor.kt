@@ -68,7 +68,7 @@ fun McqEditor(current: Question, edited: Boolean, onDismiss: () -> Unit, onSave:
     val ok = stem.isNotBlank() && options.all { it.isNotBlank() } && (noKey || answer in options.indices)
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Column(Modifier.fillMaxSize().background(Color.White).imePadding()) {
+        Column(Modifier.fillMaxSize().background(C.Card).imePadding()) {
             Row(Modifier.fillMaxWidth().height(60.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, "Close", tint = C.Ink) }
                 Text(

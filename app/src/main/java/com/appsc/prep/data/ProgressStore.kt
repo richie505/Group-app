@@ -228,6 +228,15 @@ class ProgressStore(private val prefs: Storage) {
     var speechRate by mutableFloatStateOf(prefs.getFloat(KEY_RATE, 1f))
         private set
 
+    /** Light or dark screens: "system" (follow the phone, the default), "light" or "dark". */
+    var darkMode by mutableStateOf(prefs.getString(KEY_DARK) ?: "system")
+        private set
+
+    fun changeDarkMode(mode: String) {
+        darkMode = mode
+        prefs.putString(KEY_DARK, mode)
+    }
+
     /** Sound effects on (the default) or muted. */
     var soundOn by mutableStateOf(prefs.getString(KEY_SOUND) != "0")
         private set
@@ -918,6 +927,7 @@ class ProgressStore(private val prefs: Storage) {
         const val KEY_TABLE_VIEW = "table_view"
         const val KEY_RATE = "speech_rate"
         const val KEY_SPEECH_SCOPE = "speech_scope"
+        const val KEY_DARK = "dark_mode"
         const val KEY_TARGET_DATE = "target_date"
         const val KEY_TARGET_LABEL = "target_label"
         const val KEY_DAILY_GOAL = "daily_goal"

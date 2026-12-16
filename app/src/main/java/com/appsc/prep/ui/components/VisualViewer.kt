@@ -658,8 +658,8 @@ fun VisualNotesCard(
     Row(
         Modifier.fillMaxWidth().padding(vertical = 10.dp)
             .clip(RoundedCornerShape(12.dp))
-            .background(Color(0xFFFFF8E6))
-            .border(1.dp, Color(0xFFF2D58A), RoundedCornerShape(12.dp))
+            .background(C.soft(Color(0xFFFFF8E6)))
+            .border(1.dp, C.soft(Color(0xFFF2D58A)), RoundedCornerShape(12.dp))
             .clickable(enabled = have && first >= 0) { onOpen(first) }
             .padding(10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -673,7 +673,7 @@ fun VisualNotesCard(
             }
         }
         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-            Text("Visual notes", style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color(0xFF7A4B00)))
+            Text("Visual notes", style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold, color = C.ink(Color(0xFF7A4B00))))
             val line = when {
                 progress != null -> "Downloading… ${((progress ?: 0f) * 100).toInt()}%"
                 failed -> "Could not download. Check the internet and try again."
@@ -681,7 +681,7 @@ fun VisualNotesCard(
                 count > 0 -> "$count hand-drawn page${if (count > 1) "s" else ""} for this page · ${topic.pages.size} in the topic"
                 else -> "${topic.pages.size} hand-drawn pages in this topic"
             }
-            Text(line, style = TextStyle(fontSize = 13.sp, lineHeight = 17.sp, color = Color(0xFF8A6A2E)))
+            Text(line, style = TextStyle(fontSize = 13.sp, lineHeight = 17.sp, color = C.ink(Color(0xFF8A6A2E))))
             progress?.let {
                 androidx.compose.material3.LinearProgressIndicator(
                     progress = { it }, modifier = Modifier.fillMaxWidth().padding(top = 6.dp),

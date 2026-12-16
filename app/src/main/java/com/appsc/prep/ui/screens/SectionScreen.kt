@@ -120,7 +120,7 @@ fun SectionScreen(bookId: Int, rowIndex: Int, nav: Nav, day: Int = 0) {
                     }
                     Text(
                         row.title,
-                        style = TextStyle(fontSize = 23.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold, color = Color.Black),
+                        style = TextStyle(fontSize = 23.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold, color = C.Strong),
                     )
                     Spacer(Modifier.height(10.dp))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -166,7 +166,7 @@ fun SectionScreen(bookId: Int, rowIndex: Int, nav: Nav, day: Int = 0) {
                             listOf(true to "Short notes · ${(words / 180).coerceAtLeast(1)} min", false to "Full notes · ${shown.size} pages").forEach { (on, label) ->
                                 val sel = app.store.shortNotes == on
                                 Box(
-                                    Modifier.weight(1f).fillMaxHeight().background(if (sel) C.Accent else Color.White)
+                                    Modifier.weight(1f).fillMaxHeight().background(if (sel) C.Accent else C.Card)
                                         .clickable { app.store.changeShortNotes(on) }.padding(vertical = 10.dp, horizontal = 6.dp),
                                     contentAlignment = Alignment.Center,
                                 ) { Text(label, style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = if (sel) Color.White else C.Accent), maxLines = 1) }
@@ -239,7 +239,7 @@ fun SectionScreen(bookId: Int, rowIndex: Int, nav: Nav, day: Int = 0) {
                     // the block being read aloud is highlighted, like the line in the notes reader
                     Column(
                         Modifier.padding(horizontal = 14.dp).clip(RoundedCornerShape(8.dp))
-                            .background(if (k == readingBlock) Color(0xFFFFE9A8) else Color.Transparent)
+                            .background(if (k == readingBlock) C.soft(Color(0xFFFFE9A8)) else Color.Transparent)
                             // listening: a tap on a block reads from it, as in the notes reader
                             .then(if (readingShort) Modifier.clickable { shortParts.indexOfFirst { it.first == k }.takeIf { it >= 0 }?.let { speech?.seek(it) } } else Modifier)
                             .padding(horizontal = 6.dp),

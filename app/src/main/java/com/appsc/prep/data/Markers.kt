@@ -44,7 +44,7 @@ object Markers {
         if (spans.isEmpty()) return text
         return androidx.compose.ui.text.AnnotatedString.Builder(text).apply {
             spans.forEach { (a, b, c) ->
-                addStyle(androidx.compose.ui.text.SpanStyle(background = pens[c.coerceIn(0, pens.size - 1)].fill), a, b)
+                addStyle(androidx.compose.ui.text.SpanStyle(background = com.appsc.prep.ui.theme.C.soft(pens[c.coerceIn(0, pens.size - 1)].fill)), a, b)
             }
         }.toAnnotatedString()
     }

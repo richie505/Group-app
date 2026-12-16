@@ -32,6 +32,8 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.MenuOpen
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
@@ -366,7 +368,7 @@ fun ReaderScreen(bookId: Int, rowIndex: Int, secIndex: Int, nav: Nav, day: Int =
     }
 
     var visualAt by remember(bookId, rowI) { mutableStateOf(-1) } // >= 0: the visual notes viewer is open on this page
-    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().background(Color.White)) {
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().background(C.Card)) {
         // a wide window (Windows, tablets): the subsections stay listed on the left
         val wide = maxWidth >= 1100.dp
         Column(Modifier.fillMaxSize()) {
@@ -405,6 +407,11 @@ fun ReaderScreen(bookId: Int, rowIndex: Int, secIndex: Int, nav: Nav, day: Int =
                             text = { Text("Smaller text") },
                             leadingIcon = { Icon(Icons.Filled.Remove, null) },
                             onClick = { store.changeTextScale(-0.1f) },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(if (C.dark) "Light mode" else "Dark mode") },
+                            leadingIcon = { Icon(if (C.dark) Icons.Filled.LightMode else Icons.Filled.DarkMode, null) },
+                            onClick = { store.changeDarkMode(if (C.dark) "light" else "dark") },
                         )
                         DropdownMenuItem(
                             text = { Text("Explain simply") },
@@ -470,7 +477,7 @@ fun ReaderScreen(bookId: Int, rowIndex: Int, secIndex: Int, nav: Nav, day: Int =
                             Spacer(Modifier.height(8.dp))
                             Text(
                                 sec.title,
-                                style = TextStyle(fontSize = (24 * scale).sp, lineHeight = (31 * scale).sp, fontWeight = FontWeight.Bold, color = Color.Black),
+                                style = TextStyle(fontSize = (24 * scale).sp, lineHeight = (31 * scale).sp, fontWeight = FontWeight.Bold, color = C.Strong),
                             )
                             Spacer(Modifier.height(14.dp))
                             HorizontalDivider(color = C.Line)
@@ -522,7 +529,7 @@ fun ReaderScreen(bookId: Int, rowIndex: Int, secIndex: Int, nav: Nav, day: Int =
                             onClick = { slidesFrom = secI },
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp).height(64.dp),
                             shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = C.Navy, contentColor = Color.White),
+                            colors = ButtonDefaults.buttonColors(containerColor = C.NavyFill, contentColor = Color.White),
                         ) {
                             Text("▶  Watch slides", style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Bold))
                         }
@@ -811,7 +818,7 @@ fun ReaderScreen(bookId: Int, rowIndex: Int, secIndex: Int, nav: Nav, day: Int =
                 Modifier
                     .fillMaxHeight()
                     .fillMaxWidth(0.78f)
-                    .background(Color.White)
+                    .background(C.Card)
                     .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
             ) {
                 Row(Modifier.padding(start = 20.dp, end = 8.dp, top = 12.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -926,7 +933,7 @@ private fun PartPractice(k: Int, of: Int, n: Int, left: Int, wrong: Int, onPract
             fun Chip(label: String, ink: Color, mode: String) = Text(
                 label,
                 style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = ink),
-                modifier = Modifier.clip(RoundedCornerShape(14.dp)).border(1.dp, C.Line, RoundedCornerShape(14.dp)).background(Color.White)
+                modifier = Modifier.clip(RoundedCornerShape(14.dp)).border(1.dp, C.Line, RoundedCornerShape(14.dp)).background(C.Card)
                     .clickable { onPractise(mode) }.padding(horizontal = 12.dp, vertical = 6.dp),
             )
             if (!done) Chip("All $n", C.Accent, "all")
@@ -1139,7 +1146,7 @@ private fun PlayerBar(
             .padding(horizontal = 12.dp, vertical = 10.dp)
             .shadow(6.dp, RoundedCornerShape(16.dp))
             .clip(RoundedCornerShape(16.dp))
-            .background(Color.White)
+            .background(C.Card)
             .padding(horizontal = 6.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
