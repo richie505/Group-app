@@ -124,7 +124,7 @@ private fun AppRoot() {
     Column(
         Modifier
             .fillMaxSize()
-            .background(C.Card)
+            .background(C.Page)
             .systemBarsPadding(),
     ) {
         Box(Modifier.weight(1f)) { AppNavHost(nav, actions) }

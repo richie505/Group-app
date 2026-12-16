@@ -70,7 +70,7 @@ class Group2Test {
     }
 
     private fun shot(name: String, app: AppState = AppState(repo, ProgressStore(PrefsStorage(ctx)), AndroidPlatform(ctx)), content: @androidx.compose.runtime.Composable () -> Unit): AppState {
-        rule.setContent { PrepTheme { CompositionLocalProvider(LocalApp provides app) { content() } } }
+        rule.setContent { PrepTheme { CompositionLocalProvider(LocalApp provides app) { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.background(com.appsc.prep.ui.theme.C.Page)) { content() } } } }
         rule.waitForIdle()
         rule.mainClock.advanceTimeBy(1000)
         rule.waitForIdle()
