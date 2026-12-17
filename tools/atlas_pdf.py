@@ -624,10 +624,198 @@ def diagram_section(L, book, place_pages):
 
 
 # ---------------------------------------------------------------- the book
-ORDER = ["Atlas: India", "Atlas: Andhra Pradesh", "Atlas: World", "Atlas: places in your MCQs", "Geography: India",
-         "Geography: Andhra Pradesh", "Geography: World", "History: India", "History: Andhra Pradesh",
-         "Geography: Concepts"]
-LAYERS = sorted([L for L in M["layers"] if not os.environ.get("ONLY") or L["id"] in os.environ["ONLY"].split(",")], key=lambda L: (ORDER.index(L["g"]) if L["g"] in ORDER else 99))
+# ---------------------------------------------------------------- one map per kind of feature (owner, 17 Dec 2026:
+# "ranges separately, passes separately, rivers separately")
+PEAK_NAMES = {"kanchenjunga", "nanda devi", "kamet", "guru shikhar", "anamudi", "doddabetta", "mahendragiri",
+              "arma konda", "k2", "aconcagua", "denali", "mount everest", "mount elbrus", "mont blanc", "anantagiri"}
+REGION_NAME = {"IN": "India", "AP": "Andhra Pradesh", "W": "World"}
+# (category key, title, base map, symbol kind)
+CATS = {
+    "IN": [("capital", "States, union territories and capitals", "political", "capital"),
+           ("city", "Cities and towns", "plain", "city"),
+           ("range", "Mountain ranges and hills", "physical", "range"),
+           ("peak", "Peaks", "physical", "peak"),
+           ("pass", "Mountain passes", "physical", "pass"),
+           ("glacier", "Glaciers", "physical", "glacier"),
+           ("plateau", "Plateaus", "physical", "plateau"),
+           ("plain", "Plains, deserts and deltas", "physical", "plain"),
+           ("river", "Rivers", "physical", "river"),
+           ("source", "River sources and confluences", "physical", "river"),
+           ("lake", "Lakes and lagoons", "plain", "lake"),
+           ("dam", "Dams, reservoirs, canals and waterfalls", "plain", "lake"),
+           ("valley", "Valleys", "physical", None),
+           ("sea", "Seas, bays, gulfs, straits and channels", "physical", "sea"),
+           ("island", "Islands", "plain", "island"),
+           ("extreme", "Extreme points and standard time", "plain", None),
+           ("rain", "Rainfall stations (wettest and driest)", "plain", None),
+           ("mines", "Mines, oil fields and power plants", "plain", None),
+           ("industry", "Industrial centres", "plain", None),
+           ("ports", "Major ports", "plain", None),
+           ("parks", "National parks, tiger reserves and Ramsar sites", "plain", "park"),
+           ("ivc", "Indus Valley sites", "plain", "site"),
+           ("ashoka", "Ashokan edicts", "plain", "site"),
+           ("buddhist", "Buddhist sites", "plain", "site"),
+           ("history", "Historical sites, forts, caves and temples", "plain", "site"),
+           ("freedom", "Freedom struggle – key places", "plain", "site")],
+    "AP": [("hq", "Districts and headquarters", "political", "hq"),
+           ("city", "Cities and towns", "plain", "city"),
+           ("range", "Hills and ranges", "physical", "range"),
+           ("peak", "Peaks", "physical", "peak"),
+           ("river", "Rivers", "physical", "river"),
+           ("dam", "Dams, barrages and reservoirs", "plain", "lake"),
+           ("lake", "Lakes", "plain", "lake"),
+           ("coast", "Coast, islands, ports and deltas", "plain", "island"),
+           ("other", "Valleys, caves and gorges", "physical", None),
+           ("parks", "National parks, sanctuaries and Ramsar sites", "plain", "park"),
+           ("apbuddhist", "Buddhist sites", "plain", "site"),
+           ("apdynasties", "Capitals and forts of Andhra's dynasties", "plain", "site"),
+           ("aptemples", "Temples, caves and art", "plain", "site"),
+           ("apfreedom", "Andhra in the freedom struggle", "plain", "site")],
+    "W": [("capital", "Countries and capitals", "political", "capital"),
+          ("range", "Mountain ranges and highlands", "physical", "range"),
+          ("peak", "Highest peaks", "physical", "peak"),
+          ("volcano", "Volcanoes and the Ring of Fire", "plain", "peak"),
+          ("plateau", "Plateaus", "physical", "plateau"),
+          ("plain", "Plains and grasslands", "physical", "plain"),
+          ("desert", "Deserts", "physical", "desert"),
+          ("river", "Rivers", "physical", "river"),
+          ("lake", "Lakes and inland seas", "plain", "lake"),
+          ("sea", "Seas, gulfs and bays", "physical", "sea"),
+          ("strait", "Straits and canals", "plain", "sea"),
+          ("ocean", "Ocean floor – trenches, ridges and banks", "physical", "sea"),
+          ("wcurrents", "Ocean currents – warm and cold", "plain", None),
+          ("wwinds", "Pressure belts and planetary winds", "plain", None),
+          ("wcyclones", "Cyclones and their local names", "plain", None),
+          ("wcoral", "Coral reefs", "plain", None),
+          ("wgrid", "Latitudes, longitudes and time", "plain", None)],
+}
+FIXED = {"location": "extreme", "monsoon": "rain", "mines": "mines", "industry": "industry", "ports": "ports",
+         "parks": "parks", "apparks": "parks", "ivc": "ivc", "ashoka": "ashoka", "buddhist": "buddhist",
+         "mcq_history": "history", "freedom": "freedom", "apbuddhist": "apbuddhist", "apdynasties": "apdynasties",
+         "aptemples": "aptemples", "apfreedom": "apfreedom", "wcurrents": "wcurrents", "wwinds": "wwinds",
+         "wcyclones": "wcyclones", "wcoral": "wcoral", "wgrid": "wgrid", "wocean": "ocean", "wplates": "volcano",
+         "mcq_cities": "city", "mcq_cities_ap": "city", "mcq_parks": "parks", "apdistricts": "city"}
+
+
+def category(L, it):
+    lid, n, y = L["id"], fold(it["n"]), it.get("y")
+    if lid in FIXED:
+        return FIXED[lid]
+    if n in ("drakensberg",):
+        return "range"
+    if n in ("llanos",):
+        return "plain"
+    if re.search(r"\b(gulf|bay)\b", n) and L["v"] != "W":
+        return "sea"
+    if n in ("pichola", "harike wetland"):
+        return "lake"
+    if re.search(r"\b(canal|hundru|falls|waterfall)\b", n):
+        return "dam"
+    if (re.search(r"\bvalley\b", n) or n == "neora") and L["v"] == "IN":
+        return "valley"
+    if lid in ("himrivers", "penrivers", "aprivers") and it["t"] == "p":
+        return "dam" if lid == "aprivers" else "source"
+    if re.search(r"\b(dam|barrage|reservoir|sagar|falls|anicut)\b", n):
+        return "dam"
+    if y in ("capital", "hq", "city"):
+        return y
+    if y == "lake" and L["v"] != "W" and re.search(r"\b(lake|lagoon|tso|sar|tal|jheel)\b", n) is None and lid == "mcq_water":
+        return "dam"
+    if L["v"] == "W" and y is None and lid == "wwater":
+        if it["t"] == "l":
+            return "river"
+        if re.search(r"\b(strait|canal|bab|bosphorus|dardanelles|channel)\b", n):
+            return "strait"
+        return "lake"
+    if re.search(r"\b(la|pass)\b$", n) or y == "pass":
+        return "pass"
+    if n in PEAK_NAMES or y == "peak" or n.startswith("mount "):
+        return "peak"
+    if "glacier" in n or y == "glacier":
+        return "glacier" if L["v"] != "W" else "range"
+    if y == "river" or (it["t"] == "l"):
+        return "river"
+    if re.search(r"\b(plateau|highlands|knot)\b", n) or y == "plateau":
+        return "plateau"
+    if re.search(r"\b(desert|sahara)\b", n) or y == "desert":
+        return "desert" if L["v"] == "W" else "plain"
+    if re.search(r"\b(prairies|pampas|plain|rann|sundarbans|steppes?)\b", n) or y == "plain":
+        return "plain"
+    if re.search(r"\b(range|hills?|ghats|mountains|andes|alps|konda)\b", n) or y == "range":
+        return "range"
+    if y == "lake" or re.search(r"\blake\b", n):
+        return "lake"
+    if y == "island" or re.search(r"\b(island|majuli)\b", n):
+        return "coast" if L["v"] == "AP" else "island"
+    if y == "sea":
+        return "sea"
+    if L["v"] == "AP" and re.search(r"\b(sriharikota|kakinada|machilipatnam)\b", n):
+        return "coast"
+    if L["v"] == "AP":
+        return "other"
+    return None
+
+
+def build_layers():
+    groups = collections.OrderedDict()
+    for L in M["layers"]:
+        if L["v"] == "D" or L["k"] == "regions":
+            continue
+        view = "AP" if L["v"] == "AP" else ("W" if L["v"] == "W" else "IN")
+        for it in L["i"]:
+            if it["t"] not in ("p", "l"):
+                continue
+            c = category(L, it)
+            if c is None:
+                print("unsorted:", L["id"], it["n"], file=sys.stderr)
+                continue
+            key = fold(it["n"]).replace(" ", "")
+            g = groups.setdefault((view, c), collections.OrderedDict())
+            if key in g:
+                old = g[key]
+                if "ln" in it and "ln" not in old:
+                    it2 = dict(it)
+                    it2["q"] = list(dict.fromkeys((old.get("q") or []) + (it.get("q") or [])))
+                    it2["f"] = (it.get("f") or []) + (old.get("f") or [])
+                    g[key] = it2
+                else:
+                    old["q"] = list(dict.fromkeys((old.get("q") or []) + (it.get("q") or [])))
+                    old["f"] = (old.get("f") or []) + (it.get("f") or [])
+                    old.setdefault("d", it.get("d"))
+            else:
+                g[key] = dict(it)
+    regions = {L["id"]: L for L in M["layers"] if L["k"] == "regions"}
+    after = {"IN": ["rainfall", "soils", "vegetation", "minerals", "crops"],
+             "AP": ["apclimate", "apsoils", "apminerals", "apcrops", "aptribes"]}
+    out = []
+    for view in ("IN", "AP", "W"):
+        for c, title, base, kind in CATS[view]:
+            items = list(groups.get((view, c), {}).values())
+            if not items:
+                continue
+            for it in items:
+                if kind and it["t"] == "p":
+                    it["y"] = kind if it.get("y") not in ("capital", "hq") or kind in ("capital", "hq") else it["y"]
+            items.sort(key=lambda it: (it.get("ll") or line_anchor(it["ln"], (-999, -999, 999, 999)))[1] * -1
+                       if view != "W" else 0)
+            src = next((L for L in M["layers"] if FIXED.get(L["id"]) == c and (L["v"] == view or view == "IN")), None)
+            out.append({"id": f"{view}_{c}", "g": REGION_NAME[view], "t": f"{REGION_NAME[view]} – {title}",
+                        "v": view, "o": "plates" if c == "volcano" else base, "k": "places", "i": items,
+                        "a": (src or {}).get("a", "") if c in ("wcurrents", "wwinds", "wcyclones", "wcoral", "wgrid", "extreme", "rain") else
+                        f"{len(items)} {title.lower()} named in your Group 2 notes and PYQs."})
+            if view == "IN" and c == "plain":
+                pass
+        for rid in after.get(view, []):
+            L = dict(regions[rid])
+            L["g"] = REGION_NAME[view]
+            out.append(L)
+    for L in M["layers"]:
+        if L["v"] == "D":
+            out.append(L)
+    return out
+
+
+LAYERS = [L for L in build_layers() if not os.environ.get("ONLY") or L["id"] in os.environ["ONLY"].split(",")]
 
 
 def top_asked():
