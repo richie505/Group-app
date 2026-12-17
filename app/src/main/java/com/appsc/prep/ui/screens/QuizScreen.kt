@@ -421,16 +421,23 @@ internal fun QuizRound(
     val sfx = com.appsc.prep.ui.components.rememberSfx()
     fun pick(i: Int) {
         if (answered || q.kind == 'f' || i !in q.options.indices || i in tried) return
-        // no wrong answers: a wrong tap is marked (the answer not shown) and nothing is counted; the reader keeps
-        // trying until the right option, which then counts as the answer
+        // two chances: a first wrong tap is marked (the answer not shown) and nothing is counted yet; the right option
+        // on the second try counts as right. A second wrong tap counts as wrong (it goes to "Answered wrong") and the
+        // answer is shown. With only two options there is one chance.
         if (q.kind != 'u' && q.scored && q.answer in q.options.indices && i != q.answer) {
             sfx(com.appsc.prep.data.Sfx.WRONG)
             store.recordPick(q.id, i)
+            if (tried.isEmpty() && q.options.size > 2) {
+                tries[index] = listOf(i)
+                return
+            }
             tries[index] = tried + i
+            picks[index] = i
+            store.recordAnswer(q.id, false)
             return
         }
         if (tried.isNotEmpty()) {
-            picks[index] = i // found after wrong taps: counted as answered (right), never as wrong
+            picks[index] = i // right at the second try: a right answer
             store.recordPick(q.id, i)
             store.recordAnswer(q.id, true)
             store.recordFound(q.id) // the "find the right answer after a miss" quest and comeback badges
@@ -588,7 +595,7 @@ internal fun QuizRound(
     }
 }
 
-/** After a wrong tap: not this one, try another (the answer is not shown; wrong taps are not counted). */
+/** After a first wrong tap: not this one, one more chance (the answer is not shown). */
 @Composable
 private fun TryAgain(tried: List<Int>, options: Int) {
     val left = options - tried.size
@@ -601,18 +608,18 @@ private fun TryAgain(tried: List<Int>, options: Int) {
         Modifier.padding(bottom = 6.dp).graphicsLayer { scaleX = scale.value; scaleY = scale.value }
             .clip(RoundedCornerShape(12.dp)).background(C.HighSoft).border(1.dp, C.High, RoundedCornerShape(12.dp))
             .padding(horizontal = 12.dp, vertical = 8.dp)
-            .semantics { contentDescription = "Not true. Try another option" },
+            .semantics { contentDescription = "Not true. One more chance" },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text("✗", style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold, color = C.High))
         Spacer(Modifier.width(8.dp))
         Column {
             Text(
-                if (tried.size == 1) "Not true – try another option" else "Not this one either – keep going",
+                "Not true – one more chance",
                 style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold, color = C.High),
             )
             Text(
-                "Option ${tried.joinToString(", ") { "${it + 1}" }} ruled out · $left left. Wrong taps are not counted – find the right one.",
+                "Option ${tried.joinToString(", ") { "${it + 1}" }} ruled out · $left left. Get it now and it counts as right; a second wrong answer counts as wrong and shows the answer.",
                 style = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, color = C.Ink),
             )
         }
