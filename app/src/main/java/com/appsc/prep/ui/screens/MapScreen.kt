@@ -87,6 +87,8 @@ fun MapScreen(nav: Nav) {
         val layer = data.layers.getOrElse(layerIx) { data.layers.first() }
         // "find it on the map": the place asked, the tap's result, the score
         var quiz by remember(layer.id) { mutableStateOf<MapQuiz?>(null) }
+        // outline practice: the names go, every place shows a number; name the asked number from four
+        var outline by remember(layer.id) { mutableStateOf<OutlineQuiz?>(null) }
         var searching by remember { mutableStateOf(false) }
         var focus by remember { mutableIntStateOf(0) } // asks the map to zoom to the selected item
         val sfx = com.appsc.prep.ui.components.rememberSfx()
@@ -115,7 +117,7 @@ fun MapScreen(nav: Nav) {
         if (searching) PlaceSearch(data, onDismiss = { searching = false }) { li, ii ->
             searching = false
             group = data.layers[li].group
-            layerIx = li; itemIx = ii; area = null; quiz = null
+            layerIx = li; itemIx = ii; area = null; quiz = null; outline = null
             focus++
         }
         val inGroup = data.layers.withIndex().filter { it.value.group == group }
@@ -123,12 +125,17 @@ fun MapScreen(nav: Nav) {
 
         // the base map under any topic: plain, political (states in colours) or physical (height and depth)
         var baseOverride by rememberSaveable(layer.id) { mutableStateOf<String?>(null) }
-        val base = baseOverride ?: layer.overlay.takeIf { it == "political" || it == "physical" } ?: "plain"
+        val base = if (outline != null) "plain" else baseOverride ?: layer.overlay.takeIf { it == "political" || it == "physical" } ?: "plain"
         Box(Modifier.weight(1f).fillMaxWidth()) {
             MapCanvas(
-                data, layer, if (quiz != null && quiz!!.result == null) -1 else itemIx, base,
-                onItem = { itemIx = it; area = null }, onArea = { itemIx = -1; area = it },
-                quizMode = quiz != null && quiz!!.result == null, focus = focus,
+                data, layer, outline?.target ?: if (quiz != null && quiz!!.result == null) -1 else itemIx, base,
+                onItem = { i ->
+                    val o = outline
+                    if (o != null) { if (i in OutlineQuiz.numbered(layer)) outline = OutlineQuiz.ask(layer, i, o) }
+                    else { itemIx = i; area = null }
+                },
+                onArea = { if (outline == null) { itemIx = -1; area = it } },
+                quizMode = quiz != null && quiz!!.result == null, focus = focus, outline = outline != null,
                 onPoint = { lon, lat ->
                     val q = quiz ?: return@MapCanvas
                     val t = layer.items[q.target].at!!
@@ -139,7 +146,7 @@ fun MapScreen(nav: Nav) {
                     itemIx = q.target
                 },
             )
-            if (layer.view != "D" && data.atlas != null) {
+            if (layer.view != "D" && data.atlas != null && outline == null) {
                 Row(
                     Modifier.align(Alignment.TopStart).padding(8.dp).clip(RoundedCornerShape(10.dp))
                         .background(Color.White.copy(alpha = 0.94f)).border(1.dp, C.Line, RoundedCornerShape(10.dp)).padding(3.dp),
@@ -156,7 +163,7 @@ fun MapScreen(nav: Nav) {
                 }
             }
             if (base == "physical" && layer.view != "D") ReliefKey(Modifier.align(Alignment.BottomStart).padding(8.dp))
-            if (layer.kind == "regions") {
+            if (layer.kind == "regions" && outline == null) {
                 // the concepts of a concept map, as a legend to pick from
                 Column(
                     Modifier.align(Alignment.TopEnd).padding(8.dp).width(150.dp).heightIn(max = 260.dp)
@@ -185,13 +192,23 @@ fun MapScreen(nav: Nav) {
                 .verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
             when {
+                outline != null -> OutlineCard(layer, outline!!, onPick = { k ->
+                    val o = outline!!
+                    val ok = k == o.target
+                    sfx(if (ok) com.appsc.prep.data.Sfx.RIGHT else com.appsc.prep.data.Sfx.WRONG)
+                    outline = o.copy(picked = k, right = o.right + if (ok) 1 else 0, asked = o.asked + 1)
+                }, onNext = { outline = OutlineQuiz.next(layer, outline) }, onStop = { outline = null; itemIx = -1 })
                 quiz != null -> QuizCard(layer, quiz!!, onNext = {
                     quiz = MapQuiz.next(layer, quiz)
                     itemIx = -1
                 }, onStop = { quiz = null; itemIx = -1 })
                 item != null -> ItemCard(layer, layerIx, itemIx, item, data, nav)
                 area != null -> AreaCard(data, area!!, layer, nav)
-                else -> LayerCard(layer, layerIx, nav, onQuiz = if (MapQuiz.places(layer).size >= 4) ({ quiz = MapQuiz.next(layer, null); itemIx = -1 }) else null)
+                else -> LayerCard(
+                    layer, layerIx, nav,
+                    onQuiz = if (MapQuiz.places(layer).size >= 4) ({ quiz = MapQuiz.next(layer, null); itemIx = -1 }) else null,
+                    onOutline = if (OutlineQuiz.numbered(layer).size >= 4) ({ outline = OutlineQuiz.next(layer, null); itemIx = -1; area = null }) else null,
+                )
             }
         }
     }
@@ -221,7 +238,7 @@ private fun <T> ChipRow(items: List<T>, selected: T, label: (T) -> String, small
 }
 
 @Composable
-private fun LayerCard(layer: MapLayer, layerIx: Int, nav: Nav, onQuiz: (() -> Unit)? = null) {
+private fun LayerCard(layer: MapLayer, layerIx: Int, nav: Nav, onQuiz: (() -> Unit)? = null, onOutline: (() -> Unit)? = null) {
     val counts = layer.items.groupingBy { it.type }.eachCount()
     val diagram = layer.items.count { it.type == 'l' && it.color != null }
     val what = if (layer.view == "D") "${layer.items.size} parts" else listOfNotNull(
@@ -239,6 +256,7 @@ private fun LayerCard(layer: MapLayer, layerIx: Int, nav: Nav, onQuiz: (() -> Un
         Action("Read the topic") { nav.row(layer.book, layer.row) }
         if (layer.pyqCount > 0) Action("Practise its MCQs (${layer.pyqCount})", filled = true) { nav.quiz("map", 0, MapData.quizIndex(layerIx, 999)) }
     }
+    if (onOutline != null) Row(Modifier.padding(top = 8.dp)) { Action(if (layer.view == "D") "Label it – blank diagram practice" else "Outline map practice – name the numbers", filled = true, onClick = onOutline) }
     if (onQuiz != null) Row(Modifier.padding(top = 8.dp)) { Action("Find it on the map – quiz", filled = true, onClick = onQuiz) }
 }
 
@@ -347,6 +365,8 @@ private class Proj(size: IntSize, box: FloatArray, flat: Boolean = false) {
 private fun MapCanvas(
     data: MapData, layer: MapLayer, itemIx: Int, base: String, onItem: (Int) -> Unit, onArea: (String) -> Unit,
     quizMode: Boolean = false, focus: Int = 0, onPoint: (Float, Float) -> Unit = { _, _ -> },
+    /** Outline practice: no names anywhere, every place and river shows its number instead. */
+    outline: Boolean = false,
 ) {
     var size by remember { mutableStateOf(IntSize.Zero) }
     var zoom by remember(layer.id) { mutableFloatStateOf(1f) }
@@ -437,7 +457,7 @@ private fun MapCanvas(
                     zoom = z
                 }
             }
-            .pointerInput(layer.id, proj, itemIx, quizMode) {
+            .pointerInput(layer.id, proj, itemIx, quizMode, outline) {
                 detectTapGestures(
                     onDoubleTap = { c ->
                         val z = (zoom * 2f).coerceAtMost(12f); val f = z / zoom
@@ -578,19 +598,22 @@ private fun MapCanvas(
         val shown = order.filter { (i, it) ->
             if (quizMode) return@filter false
             val c = Offset(sx(it.at!!.first), sy(it.at.second))
-            !(c.x < -40 || c.y < -40 || c.x > size.width + 40 || c.y > size.height + 40) && !(it.regionLabel && i != itemIx && zoom < minZoom(it.rank, world))
+            !(c.x < -40 || c.y < -40 || c.x > size.width + 40 || c.y > size.height + 40) && (outline || !(it.regionLabel && i != itemIx && zoom < minZoom(it.rank, world)))
         }
         shown.forEach { (i, it) ->
-            if (it.regionLabel) return@forEach
             val c = Offset(sx(it.at!!.first), sy(it.at.second))
-            symbol(it.symbol, c, i == itemIx)
+            if (it.regionLabel) {
+                if (outline) { drawCircle(Color.White, 5f.dp.toPx(), c); drawCircle(if (i == itemIx) REGION else Color(0xFF455A64), 3.4f.dp.toPx(), c) }
+                else return@forEach
+            } else symbol(it.symbol, c, i == itemIx)
             val r = 6.dp.toPx()
             placed += androidx.compose.ui.geometry.Rect(c.x - r, c.y - r, c.x + r, c.y + r)
         }
         shown.forEach { (i, it) ->
             val on = i == itemIx
-            if (!on && zoom < minZoom(it.rank, world)) return@forEach
             val c = Offset(sx(it.at!!.first), sy(it.at.second))
+            if (outline) { placeLabel(measurer, "${i + 1}", c, false, if (on) REGION else NUMBER, numberStyle(on), placed, force = on); return@forEach }
+            if (!on && zoom < minZoom(it.rank, world)) return@forEach
             val (color, style) = labelStyle(it.symbol, it.rank, on)
             placeLabel(measurer, it.name, c, it.regionLabel, color, style, placed, force = on)
         }
@@ -633,21 +656,22 @@ private fun MapCanvas(
             val c = Offset(sx(at.first), sy(at.second))
             if (c.x < -40 || c.y < -40 || c.x > size.width + 40 || c.y > size.height + 40) return@forEachIndexed
             val on = i == itemIx
+            val name = if (outline) "${i + 1}" else it.name
             if (it.regionLabel && diagram) {
                 // a part of a diagram: a small dot and its name, handwritten
                 drawCircle(Color.White, (if (on) 7f else 5f).dp.toPx(), c)
                 drawCircle(if (on) REGION else C.Ink, (if (on) 5f else 3.2f).dp.toPx(), c)
-                handLabel(measurer, it.name, c + Offset(7.dp.toPx(), -11.dp.toPx()), on, if (on) REGION else Color(0xFF1E1E1E), hand)
+                handLabel(measurer, name, c + Offset(7.dp.toPx(), -11.dp.toPx()), on, if (on) REGION else if (outline) NUMBER else Color(0xFF1E1E1E), hand)
                 return@forEachIndexed
             }
             if (it.regionLabel) {
                 drawCircle(if (on) REGION else Color(0xFF6D28D9), (if (on) 8f else 6f).dp.toPx(), c, style = Stroke(width = 2.dp.toPx()))
-                label(measurer, it.name, c + Offset(9.dp.toPx(), -8.dp.toPx()), on, Color(0xFF6D28D9))
+                label(measurer, name, c + Offset(9.dp.toPx(), -8.dp.toPx()), on, if (outline && !on) NUMBER else Color(0xFF6D28D9))
                 return@forEachIndexed
             }
             drawCircle(Color.White, (if (on) 9 else 6).dp.toPx(), c)
             drawCircle(if (on) REGION else PIN, (if (on) 7f else 4.5f).dp.toPx(), c)
-            if (labelAll || on) label(measurer, it.name, c + Offset(7.dp.toPx(), -8.dp.toPx()), on)
+            if (labelAll || on || outline) label(measurer, name, c + Offset(7.dp.toPx(), -8.dp.toPx()), on, if (outline && !on) NUMBER else C.Ink)
         }
         // a diagram's arrowheads and captions, at screen size
         layer.shapes.forEach { sh ->
@@ -660,7 +684,7 @@ private fun MapCanvas(
                     lineTo(b.x - h * u.x - h * 0.55f * u.y, b.y - h * u.y + h * 0.55f * u.x); close()
                 }, sh.stroke?.let { Color(it) } ?: C.Muted)
             }
-            if (sh.kind == 't') handLabel(measurer, sh.text, Offset(sx(sh.pts[0]), sy(sh.pts[1])), false, sh.stroke?.let { Color(it) } ?: C.Muted, hand)
+            if (sh.kind == 't' && !(outline && layer.items.any { i -> i.name.length > 2 && sh.text.contains(i.name, ignoreCase = true) })) handLabel(measurer, sh.text, Offset(sx(sh.pts[0]), sy(sh.pts[1])), false, sh.stroke?.let { Color(it) } ?: C.Muted, hand)
         }
         // arrow heads on diagram lines (currents, winds), at screen size
         layer.items.forEachIndexed { i, it ->
@@ -683,6 +707,13 @@ private fun MapCanvas(
         val labelLines = layer.items.count { it.type == 'l' } <= 16
         layer.items.forEachIndexed { i, it ->
             // an atlas river: its name on the visible middle of its line, fitted among the other labels
+            if (it.type == 'l' && outline && it.lines.isNotEmpty()) {
+                val r = it.lines.maxBy { l -> l.size }
+                val vis = (0 until r.size / 2).map { k -> Offset(sx(r[2 * k]), sy(r[2 * k + 1])) }.filter { o -> o.x in 0f..size.width.toFloat() && o.y in 0f..size.height.toFloat() }
+                val at = vis.getOrNull(vis.size / 2) ?: return@forEachIndexed
+                placeLabel(measurer, "${i + 1}", at, true, if (i == itemIx) REGION else NUMBER, numberStyle(i == itemIx), placed, force = i == itemIx)
+                return@forEachIndexed
+            }
             if (it.type == 'l' && it.symbol.isNotBlank() && it.lines.isNotEmpty()) {
                 if (quizMode || (i != itemIx && zoom < minZoom(it.rank, world))) return@forEachIndexed
                 val r = it.lines.maxBy { l -> l.size }
@@ -703,6 +734,74 @@ private fun MapCanvas(
 }
 
 private val LAND = Color(0xFFF7F3EA)
+private val NUMBER = Color(0xFFB3261E)
+
+private fun numberStyle(on: Boolean) = TextStyle(fontSize = if (on) 15.sp else 12.sp, fontWeight = FontWeight.Bold, color = if (on) REGION else NUMBER)
+
+/**
+ * Outline practice (owner, 18 Dec 2026: the outline-map atlas "in the app for practice"): the map with no names, every
+ * place and river numbered (its place in the layer, 1 up); the asked number is picked out and its name chosen from
+ * four. Tapping any number asks that one.
+ */
+private data class OutlineQuiz(
+    val target: Int, val options: List<Int>, val picked: Int? = null, val right: Int = 0, val asked: Int = 0,
+    val done: Set<Int> = emptySet(),
+) {
+    companion object {
+        /** What carries a number: places with a point and rivers / lines. */
+        fun numbered(layer: MapLayer) = layer.items.indices.filter { layer.items[it].at != null || (layer.items[it].type == 'l' && layer.items[it].lines.isNotEmpty()) }
+
+        fun ask(layer: MapLayer, target: Int, q: OutlineQuiz?): OutlineQuiz {
+            val all = numbered(layer)
+            val t = layer.items[target]
+            // the wrong options: the same kind of place first, never the same name
+            val others = all.filter { it != target && layer.items[it].name != t.name }.shuffled()
+                .sortedBy { if (layer.items[it].symbol == t.symbol) 0 else 1 }.distinctBy { layer.items[it].name }.take(3)
+            return OutlineQuiz(target, (others + target).shuffled(), null, q?.right ?: 0, q?.asked ?: 0, q?.done.orEmpty())
+        }
+
+        fun next(layer: MapLayer, q: OutlineQuiz?): OutlineQuiz {
+            val all = numbered(layer)
+            val done = (q?.done.orEmpty() + listOfNotNull(q?.target?.takeIf { q.picked != null })).let { if (it.size >= all.size) emptySet() else it }
+            return ask(layer, (all - done).random(), q?.copy(done = done))
+        }
+    }
+}
+
+@Composable
+private fun OutlineCard(layer: MapLayer, q: OutlineQuiz, onPick: (Int) -> Unit, onNext: () -> Unit, onStop: () -> Unit) {
+    val t = layer.items[q.target]
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(if (layer.view == "D") "LABEL THE DIAGRAM" else "OUTLINE MAP PRACTICE", Modifier.weight(1f), style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = C.Accent, letterSpacing = 0.8.sp))
+        Text("Score ${q.right} / ${q.asked} · ${q.done.size} of ${OutlineQuiz.numbered(layer).size} done", style = TextStyle(fontSize = 13.sp, color = C.Muted))
+    }
+    Text("What is number ${q.target + 1}?", Modifier.padding(top = 6.dp), style = TextStyle(fontSize = 19.sp, fontWeight = FontWeight.Bold, color = C.Ink))
+    Text((SYMBOL_NAMES[t.symbol] ?: if (t.type == 'l') "River / line" else if (layer.view == "D") "Part" else "Place") + " · shown in orange · tap any number to try that one", style = TextStyle(fontSize = 13.sp, color = C.Muted))
+    q.options.forEach { k ->
+        val o = layer.items[k]
+        val done = q.picked != null
+        val bg = when {
+            done && k == q.target -> C.Green.copy(alpha = 0.16f)
+            done && k == q.picked -> C.High.copy(alpha = 0.14f)
+            else -> C.Chip
+        }
+        Text(
+            o.name,
+            Modifier.padding(top = 6.dp).fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(bg)
+                .clickable(enabled = !done) { onPick(k) }.padding(horizontal = 12.dp, vertical = 10.dp),
+            style = TextStyle(fontSize = 15.sp, fontWeight = if (done && k == q.target) FontWeight.Bold else FontWeight.Medium, color = C.Ink),
+        )
+    }
+    if (q.picked != null) {
+        val ok = q.picked == q.target
+        Text(if (ok) "✓ Right – ${t.name}" else "✗ It is ${t.name}", Modifier.padding(top = 8.dp), style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold, color = if (ok) C.Green else C.High))
+        if (t.desc.isNotBlank()) Text(t.desc, Modifier.padding(top = 2.dp), style = TextStyle(fontSize = 13.sp, color = C.Body))
+    }
+    Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Action(if (q.picked == null) "Skip" else "Next number", filled = q.picked != null, onClick = onNext)
+        Action("Show the names", onClick = onStop)
+    }
+}
 
 /** "Find it on the map": the place asked ([target], an item index), the answer's distance in km once tapped. */
 private data class MapQuiz(val target: Int, val result: Float? = null, val right: Int = 0, val asked: Int = 0, val tapped: Pair<Float, Float>? = null, val done: Set<Int> = emptySet()) {

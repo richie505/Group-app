@@ -114,6 +114,37 @@ class MapShots {
 
     @Test fun atlasWorldPhysical() = shot("25_atlas_world_physical") { atlas("Atlas · World", "World – physical (relief, mountains, rivers, seas)") }
 
+    /** The by-feature maps (one kind of feature each) are there for India, AP and the world. */
+    @Test fun byFeatureLayers() {
+        val m = repo.mapData!!
+        val f = m.layers.filter { it.id.startsWith("f_") }
+        assertTrue("by-feature layers ${f.size}", f.size >= 30)
+        listOf("f_IN_pass", "f_IN_range", "f_IN_river", "f_AP_river", "f_W_capital").forEach { id -> assertTrue(id, f.any { it.id == id }) }
+        assertTrue("passes", f.first { it.id == "f_IN_pass" }.items.all { it.symbol == "pass" })
+        assertTrue(m.groups.contains("By feature: India"))
+    }
+
+    /** Outline practice: the passes of India with numbers only, then a number answered. */
+    @Test fun outlinePractice() = shot("30_outline_passes") {
+        atlas("By feature · India", "Mountain passes")
+        rule.waitForIdle()
+        rule.onNodeWithText("Outline map practice – name the numbers").performScrollTo().performClick()
+        rule.waitForIdle()
+        assertTrue(rule.onAllNodesWithText("What is number", substring = true).fetchSemanticsNodes().isNotEmpty())
+    }
+
+    @Test fun outlineRivers() = shot("31_outline_rivers") {
+        atlas("By feature · India", "Rivers")
+        rule.waitForIdle()
+        rule.onNodeWithText("Outline map practice – name the numbers").performScrollTo().performClick()
+    }
+
+    @Test fun outlineDiagram() = shot("32_outline_diagram") {
+        atlas("Geography · Concepts", "Interior of the Earth")
+        rule.waitForIdle()
+        rule.onNodeWithText("Label it – blank diagram practice").performScrollTo().performClick()
+    }
+
     /** Any topic on a physical base: the soils of India over the relief. */
     @Test fun topicOnPhysicalBase() = shot("26_soils_on_physical") {
         rule.onNodeWithText("Geography · India").performScrollTo().performClick()

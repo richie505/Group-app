@@ -34,6 +34,7 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else "docs/APPSC-Group2-Atlas.pdf"
 A = sys.argv[2] if len(sys.argv) > 2 else "app/src/group2/assets"
 J = lambda p: json.load(open(p, encoding="utf8"))
 M = J(f"{A}/map.json")
+M["layers"] = [L for L in M["layers"] if not L["id"].startswith("f_")]  # the app's by-feature copies (map_features.py)
 AT = J(f"{A}/atlas.json")
 Q = {}
 for k in range(1, 7):
