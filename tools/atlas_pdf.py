@@ -934,8 +934,9 @@ def build(book, final):
     doc.build(story, onFirstPage=foot, onLaterPages=foot)
 
 
-book = {}
-build(book, False)
-first = dict(book)
-build(book, True)
-print(OUT, "pages:", max(book.values()), "stable:", first == book)
+if __name__ == "__main__":
+    book = {}
+    build(book, False)
+    first = dict(book)
+    build(book, True)
+    print(OUT, "pages:", max(book.values()), "stable:", first == book)
