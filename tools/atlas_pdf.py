@@ -760,7 +760,7 @@ def category(L, it):
 def build_layers():
     groups = collections.OrderedDict()
     for L in M["layers"]:
-        if L["v"] == "D" or L["k"] == "regions":
+        if L["v"] == "D" or L["k"] == "regions" or L["id"].startswith("s_"):
             continue
         view = "AP" if L["v"] == "AP" else ("W" if L["v"] == "W" else "IN")
         for it in L["i"]:
@@ -809,6 +809,10 @@ def build_layers():
         for rid in after.get(view, []):
             L = dict(regions[rid])
             L["g"] = REGION_NAME[view]
+            out.append(L)
+    # the other subjects' maps (tools/map_subjects.py), as they are
+    for L in M["layers"]:
+        if L["id"].startswith("s_"):
             out.append(L)
     for L in M["layers"]:
         if L["v"] == "D":

@@ -124,6 +124,27 @@ class MapShots {
         assertTrue(m.groups.contains("By feature: India"))
     }
 
+    /** Maps for the other subjects: Polity, Society, Economy, Science & Tech and Current Affairs. */
+    @Test fun subjectMaps() {
+        val m = repo.mapData!!
+        listOf("Polity", "Society", "Economy", "Science & Tech", "Current Affairs").forEach { g -> assertTrue(g, m.groups.contains(g)) }
+        listOf("s_highcourts", "s_tribes", "s_irrigation", "s_isro", "s_nuclear", "s_ca_india", "s_ca_world").forEach { id ->
+            val l = m.layers.first { it.id == id }
+            assertTrue("$id items", l.items.size >= 5)
+            assertTrue("$id linked to MCQs", l.items.count { it.pyqs.isNotEmpty() } >= 3)
+        }
+    }
+
+    @Test fun subjectMapIsro() = shot("33_isro_centres") { atlas("Science & Tech", "ISRO centres and launch sites") }
+
+    @Test fun subjectMapOutline() = shot("34_outline_high_courts") {
+        atlas("Polity", "High Courts – seats and benches")
+        rule.waitForIdle()
+        rule.onNodeWithText("Outline map practice – name the numbers").performScrollTo().performClick()
+    }
+
+    @Test fun subjectMapNews() = shot("35_places_in_news_world") { atlas("Current Affairs", "Places in the news – world") }
+
     /** Outline practice: the passes of India with numbers only, then a number answered. */
     @Test fun outlinePractice() = shot("30_outline_passes") {
         atlas("By feature · India", "Mountain passes")
