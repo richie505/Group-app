@@ -112,7 +112,7 @@ class Group2Test {
                 qs.forEach { q -> assertTrue(q.answer in -1 until q.options.size && q.options.size >= 2) }
             }
         }
-        assertEquals(98926, mcqs)
+        assertEquals(45175, mcqs)
         assertEquals(mcqs, repo.planIds.size)
     }
 
@@ -552,7 +552,7 @@ class Group2Test {
         val big = ups.first { it.label == "15 Nov - 4 Dec 2026" }
         assertTrue(big.pages.size >= 50)
         val qs = repo.caUpdateMcqs(big)
-        assertTrue("${qs.size}", qs.size >= 250 && qs.all { it.id.startsWith("nd") })
+        assertTrue("${qs.size}", qs.size >= 40 && qs.all { it.id.startsWith("nd") })
         // a downloaded round comes first, and its own MCQs are its set
         val pack = """{"rounds":[{"to":"2027-01-01","label":"1 Jan 2027","adds":[{"row":48,"sub":"Chess","b":[{"k":"h","x":[["Update: 31 Dec 2026 - 1 Jan 2027",0]]},{"k":"b","x":[["A new fact.",0]]}],
             "mcqs":[{"id":"ndtest0000002","s":"Q?","o":["a","b","c","d"],"a":0,"x":"x."}]}]}]}"""
@@ -571,8 +571,8 @@ class Group2Test {
 
     /** Practice: a right answer's explanation box has the listen button beside "Correct!". */
     @Test fun explanationListenButton() {
-        val q = runBlocking { repo.mcq(3).subQuestions(17, 8) }.first { it.scored && it.answer in it.options.indices }
-        shot("14_explanation_listen_pre") { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("sub", 3, 17, 8), "all", "Subsection MCQs", nav) }
+        val q = runBlocking { repo.mcq(3).subQuestions(46, 0) }.first { it.scored && it.answer in it.options.indices }
+        shot("14_explanation_listen_pre") { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("sub", 3, 46, 0), "all", "Subsection MCQs", nav) }
         rule.onNodeWithText(q.options[q.answer], substring = true).performClick()
         rule.waitForIdle()
         rule.onNode(androidx.compose.ui.test.hasScrollToNodeAction()).performScrollToNode(hasText("Correct!"))
@@ -626,12 +626,12 @@ class Group2Test {
         assertTrue(withWords.id, marks.values.any { it == M.RIGHT || it == M.WRONG })
         assertEquals("t1" to a, M.decode(M.encode("t1", a)))
 
-        val q = runBlocking { repo.mcq(3).subQuestions(17, 8) }.first {
+        val q = runBlocking { repo.mcq(3).subQuestions(46, 0) }.first {
             it.scored && it.answer in it.options.indices && it.table.isEmpty() && it.stem.first().isLetter() &&
                 com.appsc.prep.data.MatchLayout.parse(it.stem, it.options) == null && com.appsc.prep.data.PairsLayout.parse(it.stem) == null
         }
         fun saved() = ProgressStore(PrefsStorage(ctx)).mcqMarks[q.id].orEmpty()
-        shot("16_mcq_marker_pre") { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("sub", 3, 17, 8), "all", "Subsection MCQs", nav) }
+        shot("16_mcq_marker_pre") { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("sub", 3, 46, 0), "all", "Subsection MCQs", nav) }
         // marking by hand from the selection menu: the selected words, wherever they are in the MCQ
         val parts = listOf("s" to t2.stem) + t2.options.mapIndexed { i, o -> "o$i" to o }
         val sel = M.markSelection(parts, "Rudramadevi ruled", 3, emptyMap())
@@ -650,7 +650,7 @@ class Group2Test {
         assertTrue(saved().isEmpty())
     }
 
-    private fun markerMcq() = runBlocking { repo.mcq(3).subQuestions(17, 8) }.first {
+    private fun markerMcq() = runBlocking { repo.mcq(3).subQuestions(46, 0) }.first {
         it.scored && it.answer in it.options.indices && it.table.isEmpty() && it.stem.first().isLetter() &&
             com.appsc.prep.data.MatchLayout.parse(it.stem, it.options) == null && com.appsc.prep.data.PairsLayout.parse(it.stem) == null
     }
@@ -662,7 +662,7 @@ class Group2Test {
     @Test fun markerSelectionMenuShot() {
         shot("17_marker_select_menu_pre") {
             androidx.compose.foundation.layout.Box {
-                com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("sub", 3, 17, 8), "all", "Subsection MCQs", nav)
+                com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("sub", 3, 46, 0), "all", "Subsection MCQs", nav)
                 androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.padding(start = 16.dp, top = 250.dp)) {
                     com.appsc.prep.ui.components.MenuRow(canMark = true, canSelectAll = true, onMeaning = {}, onPen = {}, onCopy = {}, onSelectAll = {})
                 }
@@ -678,7 +678,7 @@ class Group2Test {
         val q = markerMcq()
         val store = ProgressStore(PrefsStorage(ctx))
         store.setMcqMarks(q.id, com.appsc.prep.data.McqMarks.auto(q, repo.trapMarks[q.id], answered = true) + mapOf("s:0" to 3))
-        shot("18_marker_marked_pre", AppState(repo, store, AndroidPlatform(ctx))) { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("sub", 3, 17, 8), "all", "Subsection MCQs", nav) }
+        shot("18_marker_marked_pre", AppState(repo, store, AndroidPlatform(ctx))) { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("sub", 3, 46, 0), "all", "Subsection MCQs", nav) }
         rule.onNodeWithText(q.options[q.answer], substring = true).performClick()
         rule.waitForIdle()
         rule.onRoot().captureRoboImage("screenshots/group2/18_marker_marked.png")
@@ -758,9 +758,9 @@ class Group2Test {
         runBlocking { repo.book(3); repo.mcq(3) }
         val store = ProgressStore(PrefsStorage(ctx))
         val app = AppState(repo, store, AndroidPlatform(ctx))
-        val q = runBlocking { repo.mcq(3).subQuestions(17, 8) }.first()
+        val q = runBlocking { repo.mcq(3).subQuestions(46, 0) }.first()
         store.setMcqMarks(q.id, emptyMap())
-        rule.setContent { PrepTheme { CompositionLocalProvider(LocalApp provides app) { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("sub", 3, 17, 8), "review", "Section MCQs", nav) } } }
+        rule.setContent { PrepTheme { CompositionLocalProvider(LocalApp provides app) { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("sub", 3, 46, 0), "review", "Section MCQs", nav) } } }
         rule.waitUntil(20_000) { rule.onAllNodes(hasText("Auto-mark")).fetchSemanticsNodes().isNotEmpty() }
         rule.onAllNodes(hasText("Auto-mark")).onFirst().performClick()
         rule.waitForIdle()
@@ -889,10 +889,10 @@ class Group2Test {
         }
         assertTrue("only $cut long tables cut", cut > 50)
         assertTrue("a page with $most parts", most < 1000)
-        // the dams page: its long table in several parts
+        // a page whose long table runs to several parts
         val b = runBlocking { repo.book(4) }
         val (r, s) = b.rows.indices.asSequence().flatMap { r -> b.rows[r].secs.indices.asSequence().map { r to it } }
-            .first { (r, s) -> b.rows[r].secs[s].blocks.any { it is com.appsc.prep.data.TableBlock && P.text(it).contains("Bhakra") && P.text(it).contains("Tilpara") } }
+            .first { (r, s) -> P.split(P.view(b.rows[r].secs[s].blocks).map { it.second }).size >= 4 }
         assertTrue(P.split(P.view(b.rows[r].secs[s].blocks).map { it.second }).size >= 4)
         shot("35_long_table_parts") { com.appsc.prep.ui.screens.ReaderScreen(4, r, s, nav) }
         rule.waitUntil(20_000) { rule.onAllNodes(hasText("PART 1 OF", substring = true)).fetchSemanticsNodes().isNotEmpty() }
@@ -905,7 +905,7 @@ class Group2Test {
         runBlocking { repo.mcq(4) }
         val P = com.appsc.prep.data.NoteParts
         val (r, s) = b.rows.indices.asSequence().flatMap { r -> b.rows[r].secs.indices.asSequence().map { r to it } }
-            .first { (r, s) -> b.rows[r].secs[s].blocks.any { it is com.appsc.prep.data.TableBlock && P.text(it).contains("Bhakra") && P.text(it).contains("Tilpara") } }
+            .first { (r, s) -> P.split(P.view(b.rows[r].secs[s].blocks).map { it.second }).size >= 4 }
         val app = AppState(repo, ProgressStore(PrefsStorage(ctx)), AndroidPlatform(ctx))
         var show by androidx.compose.runtime.mutableStateOf(true)
         rule.setContent {
@@ -937,7 +937,7 @@ class Group2Test {
             runBlocking { repo.mcq(4) }
             val P = com.appsc.prep.data.NoteParts
             val (r, s) = b.rows.indices.asSequence().flatMap { r -> b.rows[r].secs.indices.asSequence().map { r to it } }
-                .first { (r, s) -> b.rows[r].secs[s].blocks.any { it is com.appsc.prep.data.TableBlock && P.text(it).contains("Bhakra") && P.text(it).contains("Tilpara") } }
+                .first { (r, s) -> P.split(P.view(b.rows[r].secs[s].blocks).map { it.second }).size >= 4 }
             shot("38_dark_reader", AppState(repo, store, AndroidPlatform(ctx))) { com.appsc.prep.ui.screens.ReaderScreen(4, r, s, nav) }
             rule.waitUntil(20_000) { rule.onAllNodes(hasText("PART 1 OF", substring = true)).fetchSemanticsNodes().isNotEmpty() }
             rule.onRoot().captureRoboImage("screenshots/group2/38_dark_reader.png")
@@ -1092,11 +1092,11 @@ class Group2Test {
         }
         runBlocking { repo.book(3); repo.mcq(3) }
         val app = AppState(repo, ProgressStore(PrefsStorage(ctx)), platform)
-        rule.setContent { PrepTheme { CompositionLocalProvider(LocalApp provides app) { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("sub", 3, 17, 8), "review", "Section MCQs", nav) } } }
+        rule.setContent { PrepTheme { CompositionLocalProvider(LocalApp provides app) { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("sub", 3, 46, 0), "review", "Section MCQs", nav) } } }
         rule.waitUntil(20_000) { rule.onAllNodes(hasText("Listen from question", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Listen from question", substring = true).performClick()
         rule.waitUntil(20_000) { fake.page != null }
-        val q = runBlocking { repo.mcq(3).subQuestions(17, 8) }.first()
+        val q = runBlocking { repo.mcq(3).subQuestions(46, 0) }.first()
         val marks = com.appsc.prep.data.McqSpeech.marked(q, 1, 5, withOptions = false)
         val k = marks.indexOfFirst { it.first.startsWith("x") }
         java.io.File("build/pointer_marks.txt").writeText(marks.joinToString("\n") { it.first + " | " + it.second.take(80) } + "\nfake parts: " + fake.page!!.parts.size + " at " + k)
@@ -1106,8 +1106,10 @@ class Group2Test {
         rule.onRoot().captureRoboImage("screenshots/group2/16_review_pointer.png")
         // a tap on a later line reads from it: the voice jumps to that line's first sentence
         val want = marks.indexOfFirst { it.first == "x2.0" }
-        rule.onNode(androidx.compose.ui.test.hasScrollToNodeAction()).performScrollToNode(hasText("correct. Eligible", substring = true))
-        rule.onNodeWithText("correct. Eligible", substring = true).performClick()
+        assertTrue("the explanation has a third line", want >= 0)
+        val tap = Regex("""[A-Za-z]{2,}(?: [A-Za-z]{2,}){2}""").findAll(marks[want].second).last().value
+        rule.onNode(androidx.compose.ui.test.hasScrollToNodeAction()).performScrollToNode(hasText(tap, substring = true))
+        rule.onAllNodesWithText(tap, substring = true)[0].performClick()
         rule.waitForIdle()
         assertEquals(want, fake.state.value.part)
     }
@@ -1139,7 +1141,7 @@ class Group2Test {
     @Test fun reviewListenShot() {
         runBlocking { repo.book(3); repo.mcq(3) }
         val app0 = AppState(repo, ProgressStore(PrefsStorage(ctx)), AndroidPlatform(ctx))
-        shot("10_review_listen", app0) { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("sub", 3, 17, 8), "review", "Section MCQs", nav) }
+        shot("10_review_listen", app0) { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("sub", 3, 46, 0), "review", "Section MCQs", nav) }
     }
 
     @Test fun progressShowsMcqsLeft() {
@@ -1415,7 +1417,7 @@ class Group2Test {
             }
         }
         println("matching MCQs: $n, not drawn as a table: ${miss.size} ${miss.take(20)}")
-        assertTrue("found $n matching MCQs", n > 3000)
+        assertTrue("found $n matching MCQs", n > 1000)
         assertTrue("${miss.size} matching MCQs without the table: ${miss.take(20)}", miss.size * 200 < n)
     }
 

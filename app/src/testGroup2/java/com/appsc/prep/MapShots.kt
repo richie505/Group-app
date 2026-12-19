@@ -182,8 +182,8 @@ class MapShots {
         val fromPlaces = m.layers.filter { it.view != "D" }.flatMap { l -> l.items.flatMap { it.pyqs } }.toSet()
         val fromAreas = a.areaMcqs.values.flatMap { it.values.flatten() }.toSet()
         val all = fromPlaces + fromAreas
-        assertTrue("reachable ${all.size}", all.size >= 25_000)
-        assertTrue("app MCQs too", all.count { !it.startsWith("y") } >= 10_000)
+        assertTrue("reachable ${all.size}", all.size >= 12_000)
+        assertTrue("app MCQs too", all.count { !it.startsWith("y") } >= 4_000)
         assertTrue("Kerala", (a.areaMcqs['s']!!["Kerala"]?.size ?: 0) >= 100)
         assertTrue("Prakasam", (a.areaMcqs['d']!!["Prakasam"]?.size ?: 0) >= 20)
         assertTrue(m.layers.any { it.id == "mcq_history" && it.items.any { i -> i.name == "Red Fort" } })

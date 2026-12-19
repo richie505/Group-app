@@ -309,9 +309,13 @@ def apply():
                         continue
                 kept.append((bi, bl, tk))
             if not any(bl.get("k") != "h" for _, bl, _ in kept):
-                for bi, bl, tk in kept:
-                    mp[f"{si}:{bi}"] = None
-                continue
+                # a section would be left empty: it stays as it was (section numbers must not shift - the visual
+                # notes, the parts and saved places point at them)
+                kept = [(bi, bl, ([ti for ti, _ in enumerate(bl.get("r", []))] if bl.get("k") == "t" else None))
+                        for bi, bl in enumerate(sec["b"])]
+                kept_drop = True
+            else:
+                kept_drop = False
             ns = len(new_secs)
             for nbi, (bi, bl, tk) in enumerate(kept):
                 mp[f"{si}:{bi}"] = f"{ns}:{nbi}"
@@ -352,7 +356,12 @@ def apply():
         m = J(f"{A}/mcq{b}.json")
         for r in list(m["rows"]):
             before = len(m["rows"][r])
-            m["rows"][r] = [q for q in m["rows"][r] if q["id"] not in mcq_drop]
+            keep = [i for i, q in enumerate(m["rows"][r]) if q["id"] not in mcq_drop]
+            if r in m.get("subs", {}):  # each MCQ's subsection, a list parallel to the row's MCQs
+                sub = m["subs"][r]
+                assert len(sub) == before, (b, r, len(sub), before)
+                m["subs"][r] = [sub[i] for i in keep]
+            m["rows"][r] = [m["rows"][r][i] for i in keep]
             removed[b] += before - len(m["rows"][r])
             info = ix["books"][b - 1]["rows"][int(r)]
             info["q"] = len(m["rows"][r])
@@ -379,6 +388,17 @@ def apply():
     for p in sorted(glob.glob(f"{A}/solved/*.json")):
         s = J(p)
         W(p, {k: v for k, v in s.items() if k not in mcq_drop})
+    # the lists of MCQ ids elsewhere: each built-in Current Affairs update's MCQs, each paper's questions
+    ed = J(f"{A}/edition.json")
+    for u in ed.get("caUpdates", []):
+        if "ids" in u:
+            u["ids"] = [x for x in u["ids"] if x not in mcq_drop]
+    W(f"{A}/edition.json", ed)
+    sy = J(f"{A}/syllabus.json")
+    for pp in sy.get("papers", []):
+        if "ids" in pp:
+            pp["ids"] = [x for x in pp["ids"] if x not in mcq_drop]
+    W(f"{A}/syllabus.json", sy)
     if os.path.exists(f"{A}/qmaps.json"):
         qm = J(f"{A}/qmaps.json")
         if isinstance(qm, dict):
