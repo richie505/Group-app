@@ -21,7 +21,7 @@ A job's answer, data/g2clean/out/<job>.jsonl, one JSON object per line:
 """
 import collections, glob, json, os, re, sys
 
-A = "app/src/group2/assets"
+A = os.environ.get("G2CLEAN_ASSETS", "app/src/group2/assets")
 D = "data/g2clean"
 J = lambda p: json.load(open(p, encoding="utf8"))
 W = lambda p, o: open(p, "w", encoding="utf8").write(json.dumps(o, ensure_ascii=False, separators=(",", ":")))
