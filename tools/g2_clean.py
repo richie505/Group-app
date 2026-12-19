@@ -194,7 +194,7 @@ def job_ids(job):
             sect = "n"
         elif l.startswith("## "):
             sect = None
-        if sect == "m" and re.match(r"^[A-Za-z0-9_]+ \[", l):
+        if sect == "m" and re.match(r"^[A-Za-z0-9_-]+ \[", l):
             ids.add(l.split(" ", 1)[0])
         elif sect == "n" and re.match(r"^\d+:\d+(\.\d+)? ", l):
             ref = l.split(" ", 1)[0]
