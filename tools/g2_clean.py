@@ -321,18 +321,12 @@ def apply():
             new_secs.append(dict(sec, b=[bl for _, bl, _ in kept]))
         row["secs"] = new_secs
         remap[(b, r)] = mp
-    # 2. the MCQs: an app MCQ whose every note line went goes too (its fact is no longer taught)
-    for qid, refs in links.items():
-        if qid in mcq_drop:
-            continue
-        hit = []
-        for ref in refs:
-            p = ref.split(":")
-            key = (int(p[0]), int(p[1]))
-            if key in remap:
-                hit.append(remap[key].get(":".join(p[2:]), ":".join(p[2:])) is None)
-        if hit and all(hit) and not (qid.startswith("y")):
-            mcq_drop[qid] = "line-cut"
+    # 2. (no automatic drop of MCQs whose lines went: many note links are stale - they point at blocks that no
+    #    longer exist or at headings - so a link is no evidence of what an MCQ rests on)
+    valid = {}
+    for b in range(1, 7):
+        for ri, row in enumerate(rows_of(J(f"{A}/book{b}.json"))):
+            valid[(b, ri)] = {ref for ref, *_ in line_refs(row)}
     # 3. remap note links
     nl = {}
     for qid, refs in links.items():
@@ -343,6 +337,8 @@ def apply():
             p = ref.split(":")
             key = (int(p[0]), int(p[1]))
             loc = ":".join(p[2:])
+            if loc not in valid.get(key, ()):
+                continue  # a stale link (no such line): dropped
             if key in remap:
                 loc = remap[key].get(loc, loc)
                 if loc is None:
