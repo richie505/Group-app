@@ -112,7 +112,7 @@ class Group2Test {
                 qs.forEach { q -> assertTrue(q.answer in -1 until q.options.size && q.options.size >= 2) }
             }
         }
-        assertEquals(48713, mcqs)
+        assertEquals(44624, mcqs)
         assertEquals(mcqs, repo.planIds.size)
     }
 
@@ -1256,7 +1256,7 @@ class Group2Test {
         // worked solutions come from small shards read on demand, never the whole 17 MB at once
         assertTrue(runBlocking { repo.solvedFor("yQ6fb468a220") }!!.steps.isNotEmpty())
         assertEquals(null, runBlocking { repo.solvedFor("no-such-id") })
-        val q = "yQ1636012260"
+        val q = "ye24cad4ce8a"
         val mq = runBlocking { repo.mcq(3).rows.values.flatten().first { it.id == q } }
         val answer = mq.answer
         // the subsection also holds notes MCQs: answer them first so "new" opens on the worked PYQ
