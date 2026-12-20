@@ -309,22 +309,20 @@ class Group2Test {
     /** "Review all" read aloud: question, answer, explanation; a match is read as its solved pairs, not as codes. */
     @Test fun reviewIsReadAloud() = runBlocking {
         val S = com.appsc.prep.data.McqSpeech
-        var gaddis = false
         var n = 0
         for (b in 1..6) for (q in repo.parseMcqTree(b).rows.values.flatten()) {
             n++
-            val special = "Gaddis" in q.stem && "Jarawas" in q.stem && q.stem.startsWith("Match")
-            if (!special && n % 40 != 0) continue
+            if (n % 40 != 0) continue
             val parts = S.parts(q, 1, 228, withOptions = true)
             assertTrue(q.id, parts.size >= 2 && parts[0].startsWith("Question 1 of 228"))
-            if (special) {
-                gaddis = true
-                val read = S.parts(q, 1, 228, withOptions = false).joinToString(" ")
-                assertTrue(read, "Gaddis: Himachal Pradesh" in read && "Jarawas: Andaman and Nicobar Islands" in read)
-                assertTrue(read, "(a)" !in read && "(IV)" !in read)
-            }
         }
-        assertTrue("the Gaddis match PYQ", gaddis)
+        // a match question (the app's own were split into one-liners; downloads can still bring one) is read as its pairs
+        val gq = com.appsc.prep.data.Question("g1", "Match the following:\nList I (Scheduled Tribe)\na. Gaddis\nb. Jarawas\nc. Santhals\nd. Bhutias\nList II (State/Union Territory)\nI. Sikkim\nII. Jharkhand\nIII. Andaman and Nicobar Islands\nIV. Himachal Pradesh", emptyList(),
+            listOf("a-I, b-II, c-III, d-IV", "a-II, b-I, c-IV, d-III", "a-IV, b-III, c-II, d-I", "a-III, b-IV, c-I, d-II"), 2, "", false, "Gaddis live in Himachal Pradesh.", emptyList())
+        assertTrue(S.parts(gq, 1, 228, withOptions = true)[0].startsWith("Question 1 of 228"))
+        val read = S.parts(gq, 1, 228, withOptions = false).joinToString(" ")
+        assertTrue(read, "Gaddis: Himachal Pradesh" in read && "Jarawas: Andaman and Nicobar Islands" in read)
+        assertTrue(read, "(a)" !in read && "(IV)" !in read)
         // every part read aloud says what it is on screen, for the pointer
         val pq = repo.parseMcqTree(1).rows.values.flatten().first { it.solution.size >= 2 && it.extra.isNotEmpty() }
         val marks = S.marked(pq, 1, 1, withOptions = true, notes = listOf("A line from the notes about something else entirely.")).map { it.first }
@@ -1336,14 +1334,16 @@ class Group2Test {
         repo.mcqNotes = true
         // a subsection whose first MCQ is a List I / List II matching question
         val (bk, ri, sub) = runBlocking {
-            (1..6).firstNotNullOf { b ->
+            (1..6).firstNotNullOfOrNull { b ->
                 repo.book(b)
                 val m = repo.mcq(b)
                 m.rows.keys.sorted().flatMap { r -> (0 until 40).map { r to it } }.firstOrNull { (r, s) ->
                     m.subQuestions(r, s).firstOrNull()?.let { com.appsc.prep.data.MatchLayout.parse(it.stem)?.left?.size == 4 } == true
                 }?.let { Triple(b, it.first, it.second) }
-            }
+            } ?: Triple(0, 0, 0)
         }
+        // the app's own match MCQs were split into one-liners: nothing to draw unless one is left
+        org.junit.Assume.assumeTrue("no List I / List II question left", bk != 0)
         shot("8_matching_table") { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("sub", bk, ri, sub), "all", "Section MCQs", nav) }
         // the two list headings (with their titles), side by side
         assertEquals(2, rule.onAllNodesWithText("List I", substring = true).fetchSemanticsNodes().count { it.config.toString().contains("List I") })
