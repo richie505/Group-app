@@ -5,7 +5,7 @@
     then G2CLEAN_DATA=data/g2dup python3 tools/g2_clean.py apply; place_and_sort.py --sort-only; build_plan_mcq.py
 
 Same MCQ = same correct answer and (a) the same stem once case and punctuation are ignored, or (b) TF-IDF cosine
-of "stem || answer" >= 0.8 (automatic), or (c) 0.5-0.8 and a reviewer said "same" in data/g2dup/out/p<k>.jsonl
+of "stem || answer" >= 0.8 (automatic), or (c) 0.5-0.8 and a reviewer said "same" in data/g2dup/answers/p<k>.jsonl
 ({"pair": n, "same": true|false}). Within a group one MCQ is kept: a full real paper's MCQ first (never dropped),
 then a Group 2 PYQ, another APPSC PYQ, another PYQ, then the app's own; ties go to the longer explanation. A dropped
 PYQ's source is added to the keeper's explanation ("Also asked: ...").
@@ -98,7 +98,7 @@ def build():
         union(a, b)
     rv = J(f"{D}/review.json")
     said = {}
-    for p in sorted(glob.glob(f"{D}/out/p*.jsonl")):
+    for p in sorted(glob.glob(f"{D}/answers/p*.jsonl")):
         for l in open(p, encoding="utf8"):
             if l.strip():
                 o = json.loads(l); said[o["pair"]] = o["same"]

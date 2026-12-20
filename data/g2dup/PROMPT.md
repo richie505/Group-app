@@ -20,7 +20,7 @@ Say **not same** when they test different facts that happen to share an answer. 
 
 When in doubt, say not same.
 
-Write `data/g2dup/out/p<k>.jsonl`, one line per pair, for every pair in your file:
+Write `data/g2dup/answers/p<k>.jsonl`, one line per pair, for every pair in your file:
 
     {"pair": <n>, "same": true}
     {"pair": <n>, "same": false}
