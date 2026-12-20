@@ -25,7 +25,7 @@ A = os.environ.get("G2CLEAN_ASSETS", "app/src/group2/assets")
 D = os.environ.get("G2CLEAN_DATA", "data/g2clean")
 J = lambda p: json.load(open(p, encoding="utf8"))
 W = lambda p, o: open(p, "w", encoding="utf8").write(json.dumps(o, ensure_ascii=False, separators=(",", ":")))
-MCQ_WHY = {"state", "deep", "offsyl", "repeat", "stale", "old", "static"}
+MCQ_WHY = {"state", "deep", "offsyl", "repeat", "stale", "old", "static", "fix"}
 LINE_WHY = {"deep", "offsyl", "repeat", "state", "old", "static", "fix"}  # fix: rewritten, not dropped (data/g2old)
 PER_JOB = 260
 CA_BOOK = 6
@@ -133,8 +133,15 @@ def export():
             qs = [q for q in mq.get(str(ri), []) if q["id"] not in quick_ids]
             protected = [q for q in qs if src_kind(q) == "appsc"]
             review = [q for q in qs if (src_kind(q) != "appsc" or b == CA_BOOK) and q["id"] not in paper_ids]
+            mre = os.environ.get("G2CLEAN_MCQ_RE_B1" if b == 1 else "G2CLEAN_MCQ_RE")
             if os.environ.get("G2CLEAN_NOTES_ONLY"):  # data/g2old: a notes-only pass over candidate lines
                 review = []
+            mre = os.environ.get("G2CLEAN_MCQ_RE_B1" if b == 1 else "G2CLEAN_MCQ_RE")
+            if mre:  # data/g2oldq: an MCQ-only pass over candidate MCQs (APPSC PYQs too)
+                rx = re.compile(mre, re.I)
+                review = [q for q in qs if rx.search(q["s"] + " " + " ".join(q.get("o", [])))]
+                if not review:
+                    continue
             # the lines an APPSC PYQ links to are protected (kept whatever)
             plines = set()
             for q in protected:
@@ -143,7 +150,7 @@ def export():
                     if int(p[0]) == b and int(p[1]) == ri:
                         plines.add(":".join(p[2:]))
             leaf_txt = [f"- {c}: {leaves.get(c, '')}" for c in sorted({q.get('lf') for q in qs if q.get('lf')})][:20]
-            notes = line_refs(row)
+            notes = line_refs(row) if not mre else []
             lre = os.environ.get("G2CLEAN_LINE_RE_B1" if b == 1 else "G2CLEAN_LINE_RE")
             if lre:
                 rx = re.compile(lre, re.I)
@@ -161,7 +168,9 @@ def export():
             for k, part in enumerate(chunks):
                 job = f"{b}-{ri:03d}-{k}"
                 body = list(head) + ref
-                if k == 0:
+                if mre:
+                    pass
+                elif k == 0:
                     body += ["## Notes (one line per reference; [PYQ] = an APPSC PYQ rests on it: never drop it)", ""]
                     cur = None
                     for refid, kind, text, thead in notes:
@@ -185,7 +194,9 @@ def export():
                     ans = "ABCD"[q["a"]] if isinstance(q.get("a"), int) and 0 <= q["a"] < 4 else "?"
                     src = (q.get("src") or "app")[:40]
                     ln = ",".join(":".join(x.split(":")[2:]) for x in links.get(q["id"], []))
-                    body.append(f"{q['id']} [{src}] {flat(q['s'])} || {opts} || ans {ans}" + (f" || lines {ln}" if ln else ""))
+                    tag = " [PAPER]" if q["id"] in paper_ids else ""
+                    xp = f" || why: {flat(q.get('x', ''))[:300]}" if mre and q.get("x") else ""
+                    body.append(f"{q['id']} [{src}]{tag} {flat(q['s'])} || {opts} || ans {ans}" + (f" || lines {ln}" if ln and not mre else "") + xp)
                 open(f"{D}/jobs/{job}.md", "w", encoding="utf8").write("\n".join(body) + "\n")
                 queue.append((job, len(part), len(notes) if k == 0 else 0))
     W(f"{D}/state.json", {b: md5(f"{A}/book{b}.json") for b in range(1, 7)})
@@ -220,6 +231,7 @@ def check(job, quiet=False):
     if not os.path.exists(p):
         return False, "no answer file"
     ids, lines, kinds = job_ids(job)
+    papers = {l.split(" ", 1)[0] for l in open(f"{D}/jobs/{job}.md", encoding="utf8") if "] [PAPER] " in l}
     errs, done, n = [], False, 0
     for i, l in enumerate(open(p, encoding="utf8")):
         if not l.strip():
@@ -233,6 +245,9 @@ def check(job, quiet=False):
         if "mcq" in o:
             if o["mcq"] not in ids: errs.append(f"line {i + 1}: {o['mcq']} is not an MCQ of this job")
             if o.get("why") not in MCQ_WHY: errs.append(f"line {i + 1}: why must be one of {sorted(MCQ_WHY)}")
+            if o.get("why") == "fix" and not any(isinstance(o.get(k), str) and o[k].strip() for k in ("s", "note")):
+                errs.append(f"line {i + 1}: an MCQ fix needs a new stem in \"s\" and/or a \"note\"")
+            if o.get("why") != "fix" and o["mcq"] in papers: errs.append(f"line {i + 1}: {o['mcq']} is [PAPER]: fix it, do not drop it")
         elif "line" in o:
             if o["line"] not in lines: errs.append(f"line {i + 1}: {o['line']} is not a notes line of this job")
             elif kinds[o["line"]] == "h": errs.append(f"line {i + 1}: {o['line']} is a heading (headings go by themselves)")
@@ -264,7 +279,8 @@ def all_drops():
         for l in open(p, encoding="utf8"):
             if not l.strip(): continue
             o = json.loads(l)
-            if "mcq" in o: mcq[o["mcq"]] = o["why"]
+            if "mcq" in o:
+                if o["why"] != "fix": mcq[o["mcq"]] = o["why"]
             elif "line" in o and o["why"] != "fix": lines[(b, r)][o["line"]] = o["why"]
     return mcq, lines
 
