@@ -6,6 +6,9 @@ package com.appsc.prep.data
  * page the MCQ happens to be filed under.
  */
 object NotesFinder {
+    /** Book id -> its hidden topics ([Repository.index] sets it). */
+    @Volatile var hiddenRows: Map<Int, Set<Int>> = emptyMap()
+
     data class Place(val row: Int, val sec: Int, val score: Double)
 
     /** "[September 2025 · page title]" at the end of a current-affairs MCQ's note: the page it was written from. */
@@ -59,7 +62,8 @@ object NotesFinder {
     }
 
     private fun build(book: Book): Index = run {
-        val pages = book.rows.flatMapIndexed { ri, r -> r.secs.mapIndexed { si, s -> Triple(ri, si, words(s.title + " " + text(s.blocks))) } }
+        // hidden topics (left out of Group 2) are never a place to show
+        val pages = book.rows.flatMapIndexed { ri, r -> if (ri in hiddenRows[book.id].orEmpty()) emptyList() else r.secs.mapIndexed { si, s -> Triple(ri, si, words(s.title + " " + text(s.blocks))) } }
         val df = HashMap<String, Int>()
         for ((_, _, w) in pages) for (x in w) df[x] = (df[x] ?: 0) + 1
         val byTitle = HashMap<String, MutableList<Pair<Int, Int>>>()

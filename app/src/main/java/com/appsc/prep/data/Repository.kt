@@ -124,7 +124,12 @@ class Repository(private val caPackText: () -> String? = { null }, private val o
     }
 
     val plan: Plan by lazy { parsePlan(readJson("plan.json")) }
-    val index: List<BookInfo> by lazy { withCa(parseIndex(readJson("index.json"))) }
+    val index: List<BookInfo> by lazy {
+        withCa(parseIndex(readJson("index.json"))).also { books ->
+            // the notes finder never shows a hidden topic (left out of Group 2)
+            NotesFinder.hiddenRows = books.associate { b -> b.id to b.rows.filter { it.hidden }.map { it.index }.toSet() }
+        }
+    }
 
     /** Key terms of each notes page ("book:row:sec" -> terms), from tools/build_key_terms.py. */
     val keyTerms: Map<String, List<String>> by lazy {

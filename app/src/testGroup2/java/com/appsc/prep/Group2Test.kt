@@ -150,6 +150,21 @@ class Group2Test {
         assertTrue(syl.leaves.all { it.rows.isNotEmpty() })
     }
 
+    /** "Show in notes" never opens a hidden topic (left out of Group 2); the Next/Previous buttons skip them too. */
+    @Test fun notesFinderSkipsHiddenTopics() = runBlocking {
+        var n = 0
+        for (b in 1..6) {
+            val hidden = repo.index[b - 1].rows.filter { it.hidden }.map { it.index }.toSet()
+            if (hidden.isEmpty()) continue
+            val book = repo.book(b)
+            for (q in repo.mcq(b).rows.values.flatten().take(150)) {
+                val at = com.appsc.prep.data.NotesFinder.best(q, book, -1) ?: continue
+                assertTrue("${q.id} shown in hidden topic $b:${at.row}", at.row !in hidden); n++
+            }
+        }
+        assertTrue(n > 100)
+    }
+
     /** Prelims (Screening) part to 21 Feb, then the Mains part; every section read once in a first pass. */
     @Test fun thePlanRunsPrelimsThenMains() {
         val p = repo.plan

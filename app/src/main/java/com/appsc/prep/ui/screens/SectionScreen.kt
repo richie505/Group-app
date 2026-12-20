@@ -386,8 +386,17 @@ fun SectionScreen(bookId: Int, rowIndex: Int, nav: Nav, day: Int = 0) {
                     }
                     if (day > 0 && at >= 0) step(seq.getOrNull(at - 1), "Previous") to step(seq.getOrNull(at + 1), "Next")
                     else {
-                        fun near(r: Int) = book.rows.getOrNull(r)?.let { NavStep(bookId, r, 0, "", it.title) }
-                        near(rowIndex - 1)?.copy(label = "Previous section") to near(rowIndex + 1)?.copy(label = "Next section")
+                        // the nearest listed topic that way: hidden topics (left out of Group 2) are skipped
+                        fun near(from: Int, d: Int): NavStep? {
+                            var r = from
+                            while (r in book.rows.indices) {
+                                val x = book.rows[r]
+                                if (app.repo.rowInfo(bookId, r)?.hidden != true) return NavStep(bookId, r, 0, "", x.title)
+                                r += d
+                            }
+                            return null
+                        }
+                        near(rowIndex - 1, -1)?.copy(label = "Previous section") to near(rowIndex + 1, 1)?.copy(label = "Next section")
                     }
                 }
                 val go = { s: NavStep -> if (s.day > 0) nav.dayRow(s.book, s.row, s.day) else nav.row(s.book, s.row) }
