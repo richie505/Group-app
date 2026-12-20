@@ -22,11 +22,11 @@ A job's answer, data/g2clean/out/<job>.jsonl, one JSON object per line:
 import collections, glob, json, os, re, sys
 
 A = os.environ.get("G2CLEAN_ASSETS", "app/src/group2/assets")
-D = "data/g2clean"
+D = os.environ.get("G2CLEAN_DATA", "data/g2clean")
 J = lambda p: json.load(open(p, encoding="utf8"))
 W = lambda p, o: open(p, "w", encoding="utf8").write(json.dumps(o, ensure_ascii=False, separators=(",", ":")))
-MCQ_WHY = {"state", "deep", "offsyl", "repeat", "stale", "old"}
-LINE_WHY = {"deep", "offsyl", "repeat", "state", "old"}
+MCQ_WHY = {"state", "deep", "offsyl", "repeat", "stale", "old", "static"}
+LINE_WHY = {"deep", "offsyl", "repeat", "state", "old", "static"}
 PER_JOB = 260
 CA_BOOK = 6
 
@@ -120,7 +120,11 @@ def export():
     quick_ids = {json.loads(l)["mcq"] for l in open(f"{D}/drop-quick.jsonl")}
     bks = books()
     queue = []
+    only = os.environ.get("G2CLEAN_ONLY_BOOK")  # a second pass over one book (data/castatic: Current Affairs)
+    paper_ids = {i for p in J(f"{A}/syllabus.json").get("papers", []) for i in p["ids"]}
     for b in range(1, 7):
+        if only and b != int(only):
+            continue
         mq = J(f"{A}/mcq{b}.json")["rows"]
         for ri, row in enumerate(rows_of(bks[b])):
             info = ix["books"][b - 1]["rows"][ri]
@@ -128,7 +132,7 @@ def export():
                 continue
             qs = [q for q in mq.get(str(ri), []) if q["id"] not in quick_ids]
             protected = [q for q in qs if src_kind(q) == "appsc"]
-            review = [q for q in qs if src_kind(q) != "appsc" or b == CA_BOOK]
+            review = [q for q in qs if (src_kind(q) != "appsc" or b == CA_BOOK) and q["id"] not in paper_ids]
             # the lines an APPSC PYQ links to are protected (kept whatever)
             plines = set()
             for q in protected:
