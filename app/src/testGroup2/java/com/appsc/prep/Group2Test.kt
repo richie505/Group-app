@@ -112,7 +112,7 @@ class Group2Test {
                 qs.forEach { q -> assertTrue(q.answer in -1 until q.options.size && q.options.size >= 2) }
             }
         }
-        assertEquals(45326, mcqs)
+        assertEquals(51174, mcqs)
         assertEquals(mcqs, repo.planIds.size)
     }
 
@@ -1417,8 +1417,8 @@ class Group2Test {
             }
         }
         println("matching MCQs: $n, not drawn as a table: ${miss.size} ${miss.take(20)}")
-        assertTrue("found $n matching MCQs", n > 1000)
-        assertTrue("${miss.size} matching MCQs without the table: ${miss.take(20)}", miss.size * 200 < n)
+        assertTrue("found $n matching MCQs left (they were split into one-liners)", n < 20)
+        assertTrue("${miss.size} matching MCQs without the table: ${miss.take(20)}", miss.size <= 2)
     }
 
     @Test fun pairsLayoutParses() {
