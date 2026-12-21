@@ -1,0 +1,11 @@
+// For one command: fetch Maven Central files from Google's mirror (Maven Central answers this machine with 429)
+def MIRROR = 'https://maven-central.storage-download.googleapis.com/maven2/'
+settingsEvaluated { s ->
+    [s.pluginManagement.repositories, s.dependencyResolutionManagement.repositories].each { r ->
+        def m = r.maven { url MIRROR; name 'centralMirror' }
+        r.remove(m); r.add(0, m)
+    }
+}
+allprojects {
+    tasks.withType(Test).configureEach { systemProperty 'robolectric.dependency.repo.url', MIRROR }
+}

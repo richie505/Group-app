@@ -13,8 +13,10 @@ The notes cover news up to `covered_to` in `data/catopup/state.json`. A round ad
    `place-helper.md`; each ends with `ca_topup.py check <round> <job>` printing ok.
 5. `python3 tools/ca_topup.py apply <round>`; `python3 tools/place_and_sort.py --sort-only`;
    `python3 tools/build_plan_mcq.py app/src/group2/assets`; set the MCQ total it printed in
-   `app/src/testGroup2/java/com/appsc/prep/Group2Test.kt`; bump versionCode / versionName in
-   `app/build.gradle.kts`; run the Group 2 tests; commit and push. `apply` also adds the round to
+   `app/src/testGroup2/java/com/appsc/prep/Group2Test.kt` (do NOT bump the app version for a round); run the Group 2
+   tests with `./gradlew -q --init-script tools/mirror.gradle testGroup2DebugUnitTest -Proborazzi.test.record=true`
+   (the init script fetches Maven Central through Google's mirror, because Maven Central answers cloud machines with
+   429), then `git checkout -- app/screenshots; git clean -fdq app/screenshots`; commit and push. `apply` also adds the round to
    `data/catopup/ca_update.json`: installed apps (4.20 and later) download that file from the repository's default
    branch by themselves and show the new items from their next start, so a new APK is not needed for every round.
    Never build or send an APK for a round: the owner does not want app files (4 Dec 2026); the app gets the news
