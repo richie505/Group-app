@@ -119,22 +119,36 @@ def book_rows():
     return bk, [r for u in bk["units"] for r in u["rows"]]
 
 
+CHUNK = 45  # items per placement job; a bigger group is split into pa, pa2, pa3 ...
+
+
+def jobs_of(rnd):
+    f = f"{D}/{rnd}/jobs.json"
+    return J(f) if os.path.exists(f) else list(GROUPS)
+
+
 def placejobs(rnd):
     its = items(rnd)
     _, rows = book_rows()
+    names = []
     for j, rs in GROUPS.items():
         mine = [o for o in its if int(o["row"]) in rs]
-        out = [f"# News placement job {j}: sections {rs}", "", "## Verified news items", ""]
-        for n, o in enumerate(mine):
-            out.append(f"[{n}] section {o['row']} | {o.get('date', '')} | {o.get('topic', '')} | {o['title']}")
-            out += [f"    - {x}" for x in o["facts"]]
-        for r in rs:
-            out += ["", f"## Section {r}: current pages", ""]
-            for s in rows[r]["secs"]:
-                out += [f"### {s['t']}", md(s["b"]), ""]
-        open(f"{D}/{rnd}/{j}_in.md", "w").write("\n".join(out) + "\n")
-        json.dump(len(mine), open(f"{D}/{rnd}/{j}.n.json", "w"))
-        print(j, len(mine), "items")
+        parts = [mine[i:i + CHUNK] for i in range(0, len(mine), CHUNK)] or [[]]
+        for k, part in enumerate(parts):
+            name = j if k == 0 else f"{j}{k + 1}"
+            out = [f"# News placement job {name}: sections {rs}", "", "## Verified news items", ""]
+            for n, o in enumerate(part):
+                out.append(f"[{n}] section {o['row']} | {o.get('date', '')} | {o.get('topic', '')} | {o['title']}")
+                out += [f"    - {x}" for x in o["facts"]]
+            for r in rs:
+                out += ["", f"## Section {r}: current pages", ""]
+                for s in rows[r]["secs"]:
+                    out += [f"### {s['t']}", md(s["b"]), ""]
+            open(f"{D}/{rnd}/{name}_in.md", "w").write("\n".join(out) + "\n")
+            json.dump(len(part), open(f"{D}/{rnd}/{name}.n.json", "w"))
+            names.append(name)
+            print(name, len(part), "items")
+    json.dump(names, open(f"{D}/{rnd}/jobs.json", "w"))
 
 
 def read(rnd, j):
@@ -158,7 +172,7 @@ def read(rnd, j):
             if not o.get("why"):
                 errs.append(f"line {ln}: skip without why")
             continue
-        if int(o.get("row", -1)) not in GROUPS[j]:
+        if int(o.get("row", -1)) not in GROUPS[j[:2]]:
             errs.append(f"line {ln}: row {o.get('row')} not in job"); continue
         if not o.get("sub") or len(o["sub"]) > 60:
             errs.append(f"line {ln}: sub title missing or > 60 chars")
@@ -203,7 +217,7 @@ def apply(rnd):
     if rnd in st.get("rounds", []) or rnd in st.get("backfill", []):
         raise SystemExit(f"{rnd} is already applied")
     todo = []
-    for j in GROUPS:
+    for j in jobs_of(rnd):
         lines, errs = read(rnd, j)
         if errs:
             raise SystemExit(f"{j} does not pass")
