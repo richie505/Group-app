@@ -43,7 +43,12 @@ Indian sport, national reports). **Andhra Pradesh** = rows 96-115 and any AP ang
   Do not use your memory for the facts; every item needs a source you actually found. If you cannot confirm an
   item's key fact (name, place, date, number) from a source, leave it out. Do not guess, and do not write
   "likely" or "reported" - only confirmed facts.
-- About 3-4 items per day of the period for your head (fewer when little happened), the most askable first. Each item one event.
+- Cover your job **thoroughly**: every askable item of the period, typically **5-15 items per day** for your job
+  (more on a busy day), the most askable first. Each item one event. Use two or three daily current-affairs
+  round-ups / daily quizzes of each date as a checklist so nothing big is missed (PIB daily releases, AIR news,
+  The Hindu, and coaching sites' daily current affairs), then take each fact from a news or official source.
+  If your job is a category job (jobs.md in this folder), cover only its categories and write
+  `news_<job>.jsonl`; the head is the part of the job name before `_a` / `_b`.
 
 ## Output
 

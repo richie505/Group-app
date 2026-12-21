@@ -55,7 +55,8 @@ def start():
         t = open(f"docs/catopup-{name}-helper.md").read()
         t = t.replace("{FROM}", nice(a)).replace("{TO}", nice(b)).replace("{SPAN}", label).replace("{ROUND}", rnd)
         open(f"{D}/{rnd}/{name}-helper.md", "w").write(t)
-    print(f"round {rnd} ({label}): briefs in {D}/{rnd}/")
+    open(f"{D}/{rnd}/jobs.md", "w").write(DAILY_JOBS.replace("{SPAN}", label))
+    print(f"round {rnd} ({label}): briefs in {D}/{rnd}/ (6 research jobs in jobs.md)")
     print("next: 3 research helpers (international, national, ap) -> 3 verify helpers -> placejobs -> 7 place helpers -> apply")
 
 
@@ -91,6 +92,11 @@ Jobs (file = `news_<file>.jsonl` in this folder; the `row` numbers are in news-h
 - **ap_b**: Andhra Pradesh projects, investments, MoUs, industry and infrastructure, awards to AP, GI tags,
   cultural events, AP sport and persons in news (rows 109, 115).
 """
+
+
+DAILY_JOBS = BACKFILL_JOBS.split("Jobs (file", 1)[0].replace(
+    "This is a **backfill** round: the app's Current Affairs for {SPAN} were thin. Follow news-helper.md, with these\nchanges. Instead of a head, you have one category job below; cover it **thoroughly for the whole period**: aim\nfor 40+ searches, use monthly current-affairs round-ups of the month(s) as a checklist, then confirm each item\nfrom a news or official source. Aim for every askable item of your categories in the period (typically 25-60),\nmost askable first.",
+    "Daily round. Follow news-helper.md, with one category job below instead of a head; cover it **thoroughly**:\naim for 30+ searches, use daily current-affairs round-ups of each date as a checklist, then confirm each item\nfrom a news or official source. Aim for every askable item of your categories (typically 5-15 a day), most\naskable first.").replace("# Backfill research", "# Daily research") + "Jobs (file" + BACKFILL_JOBS.split("Jobs (file", 1)[1]
 
 
 def backfill():

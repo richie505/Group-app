@@ -38,7 +38,8 @@ Every item number must appear exactly once, in an `items` list or a `skip` list.
 - headline level, short lines, exact names, dates and numbers copied from the item. No `#` or `###` lines.
   Do not add facts from memory, and do not restate what the page already says.
 
-`mcqs`: for each placed item 1-3 one-fact questions in APPSC Group 2 style (which city hosted, who won, who
+`mcqs`: for each placed item **2-3** one-fact questions, each on a different fact of the item (who, where, which edition,
+the theme, the number, the first), in APPSC Group 2 style (which city hosted, who won, who
 was appointed, which State, which edition, what is the theme, the first / largest). Rules:
 - answerable from the `md` you wrote alone; the stem names the event and the year;
 - 4 distinct plausible options of the same kind (four cities, four persons ...), no "All/None of the above";

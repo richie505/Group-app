@@ -4,11 +4,12 @@ The notes cover news up to `covered_to` in `data/catopup/state.json`. A round ad
 
 1. `python3 tools/ca_topup.py start` (or `start YYYY-MM-DD`) - makes `data/catopup/<round>/` with the three briefs
    for the round's dates. If it says there is nothing to add, stop.
-2. Research: 3 helpers (web search), one per head - "Read data/catopup/<round>/news-helper.md and follow it. Your
-   head is International | National | Andhra Pradesh; write news_international.jsonl | news_national.jsonl |
-   news_ap.jsonl in that folder."
-3. Verify: 3 helpers - "Read data/catopup/<round>/verify-helper.md ... your job is news_<head>" (split a file
-   of more than 45 items into _a / _b first). Andhra Pradesh items get the same second-source check.
+2. Research: 6 helpers (web search), one per category job in `jobs.md` (international_a, international_b,
+   national_a, national_b, ap_a, ap_b) - "Read data/catopup/<round>/news-helper.md and jobs.md and follow them for
+   job <job>; write news_<job>.jsonl in that folder." Each covers its categories thoroughly (typically 5-15 items
+   a day), so a day yields roughly 30-60 items before checking, not a handful.
+3. Verify: one helper per research file - "Read data/catopup/<round>/verify-helper.md ... your job is news_<job>"
+   (split a file of more than 45 items into _a / _b first). Andhra Pradesh items get the same second-source check.
 4. `python3 tools/ca_topup.py placejobs <round>` then one helper per job that has items (pa..pg) with
    `place-helper.md`; each ends with `ca_topup.py check <round> <job>` printing ok.
 5. `python3 tools/ca_topup.py apply <round>`; `python3 tools/place_and_sort.py --sort-only`;
