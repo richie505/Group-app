@@ -14,3 +14,4 @@
 - Aug pb3: Ladakh wildlife safari may duplicate "Snow Leopard Safari, 7 Oct 2026".
 - Oct: 57th GST Council (page "scheduled 12 Sep" vs item "held 8 Oct" — may have been postponed; update page if held); UPI MDR framework (deferred 13 Oct vs introduced 15 Oct); NSAP renaming date (14 vs 21 Oct); ADB Kakinada green ammonia (LEAP 2 vs ACCEL); Suncatcher date; IIT Kanpur drone hub launch; GHI publisher; NITI "National Care Council" vs "National Caregiving Council".
 - Aug: PMJDY launch date on page is right (28 Aug 2014); Agni-4 is IRBM (page right).
+- Nov: Pralay test date (page 5 Nov, Kalam Island); Achyutadevaraya inscription wall differs between items.
