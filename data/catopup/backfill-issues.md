@@ -7,3 +7,4 @@
 - AP SCPCR chair name: "Vetukuri AVSN Raju" vs "V.A.V.S. Suryanarayana Raju" - section 96.
 - Arlekar as TN Governor: material says March 2026; page ties it to 12 Oct 2026 orders - section 60.
 - Agray (ASW-SWC) delivery: 30 Mar 2026 (Mar material, placed) vs 21 Jun 2026 (existing page) - section 24.
+- Amul: 'first FMCG with Rs 1 lakh crore turnover' vs GCMMF revenue Rs 73,450 crore in the same item (Apr, section 73).
