@@ -1207,6 +1207,20 @@ class Group2Test {
         rule.onNodeWithText("OFFICIAL APPSC SYLLABUS", substring = true).assertExists()
     }
 
+    /** A section opened from the Group 2 Geography list steps through that list, even when it lives in another book. */
+    @Test fun nextFollowsTheSubjectList() {
+        val ctx = com.appsc.prep.data.ListCtx.code(0, 1)
+        assertEquals(0 to 1, com.appsc.prep.data.ListCtx.of(ctx))
+        val list = repo.listRows(0 to 1)
+        val at = list.indexOf(5 to 73) // Land Degradation ... (Science & Tech book), listed under Geography soils
+        assertTrue(at > 0)
+        assertEquals(4 to 41, list[at + 1])
+        runBlocking { repo.book(5); repo.mcq(5) }
+        shot("40_next_in_subject_list") { com.appsc.prep.ui.screens.SectionScreen(5, 73, nav, ctx) }
+        rule.onNode(androidx.compose.ui.test.hasScrollToNodeAction()).performScrollToNode(hasText("Next section", substring = true))
+        rule.onNodeWithText("Natural Vegetation of India", substring = true).assertExists()
+    }
+
     @Test fun todayTab() {
         runBlocking { repo.plan.days.take(2).forEach { d -> d.rows.forEach { repo.mcq(it.book) } } }
         shot("2_today", AppState(caRepo, ProgressStore(PrefsStorage(ctx)), AndroidPlatform(ctx))) { com.appsc.prep.ui.screens.TodayScreen(nav) }

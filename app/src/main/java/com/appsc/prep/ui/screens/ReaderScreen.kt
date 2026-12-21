@@ -192,8 +192,16 @@ fun ReaderScreen(bookId: Int, rowIndex: Int, secIndex: Int, nav: Nav, day: Int =
     fun bookStep(p: Pos?) = p?.let { Step(bookId, it.row, it.sec, dayI, book.rows[it.row].secs[it.sec].title, it.row != rowI) }
     val bookNext = book.next(pos)
     val bookPrev = book.prev(pos)
-    val next = if (at >= 0 && bookNext?.row != rowI) planStep(seq.getOrNull(at + 1), false) else bookStep(bookNext)
-    val prev = if (at >= 0 && bookPrev?.row != rowI) planStep(seq.getOrNull(at - 1), true) else bookStep(bookPrev)
+    // opened from a Group 2 subject list: at the topic's end, on to the list's next section (it may live in another book)
+    val list = remember(dayI) { com.appsc.prep.data.ListCtx.of(dayI)?.let { app.repo.listRows(it) } }
+    val li = list?.indexOf(bookId to rowI) ?: -1
+    fun listStep(p: Pair<Int, Int>?, last: Boolean) = p?.let { (b, r) ->
+        Step(b, r, if (b == bookId) edge(r, last) else if (last) -2 else -1, dayI, app.repo.rowInfo(b, r)?.title ?: "", true)
+    }
+    val next = if (at >= 0 && bookNext?.row != rowI) planStep(seq.getOrNull(at + 1), false)
+        else if (li >= 0 && bookNext?.row != rowI) listStep(list!!.getOrNull(li + 1), false) else bookStep(bookNext)
+    val prev = if (at >= 0 && bookPrev?.row != rowI) planStep(seq.getOrNull(at - 1), true)
+        else if (li >= 0 && bookPrev?.row != rowI) listStep(list!!.getOrNull(li - 1), true) else bookStep(bookPrev)
     val scale = store.textScale
 
     // a new page opens at its top; back from a part's MCQs (or any screen) the page stays where it was

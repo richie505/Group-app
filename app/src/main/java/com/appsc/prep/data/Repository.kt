@@ -460,6 +460,11 @@ class Repository(private val caPackText: () -> String? = { null }, private val o
     val appName: String get() = (edition?.get("name") as? JsonPrimitive)?.content ?: "APPSC Prep"
 
     /** APPSC Complete: the Notes tab's Group 1 / Group 2 blocks (tools/build_exams.py); empty in the other apps. */
+    /** The sections of an exam subject's list in their order, each once, hidden topics left out (Next / Previous). */
+    fun listRows(ctx: Pair<Int, Int>): List<Pair<Int, Int>> =
+        exams.getOrNull(ctx.first)?.subjects?.getOrNull(ctx.second)?.groups.orEmpty()
+            .flatMap { it.rows }.distinct().filter { (b, r) -> rowInfo(b, r)?.hidden != true }
+
     val exams: List<Exam> by lazy {
         runCatching {
             readJson("exams.json").jsonArray.map { e ->

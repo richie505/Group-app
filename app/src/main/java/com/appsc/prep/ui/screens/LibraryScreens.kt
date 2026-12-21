@@ -248,7 +248,7 @@ fun ExamSubjectScreen(exam: Int, subject: Int, nav: Nav) {
                                     priority = app.repo.planRowByRef[b to ri]?.priority ?: "",
                                     done = app.store.shownDone(b, ri, r.subsectionCount),
                                     total = app.store.shownCount(b, ri, r.subsectionCount),
-                                    onClick = { nav.row(b, ri) },
+                                    onClick = { nav.dayRow(b, ri, com.appsc.prep.data.ListCtx.code(exam, subject)) },
                                     onPractice = if (r.questionCount > 0) ({ nav.quiz("row", b, ri) }) else null,
                                 )
                             }

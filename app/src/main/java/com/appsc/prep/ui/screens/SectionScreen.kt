@@ -199,7 +199,7 @@ fun SectionScreen(bookId: Int, rowIndex: Int, nav: Nav, day: Int = 0) {
                     }
                     if (!shortMode) Spacer(Modifier.height(14.dp))
                     if (!shortMode) Button(
-                        onClick = { (if (day > 0) nav.dayRead(bookId, rowIndex, firstUnread, day) else nav.read(bookId, rowIndex, firstUnread)) },
+                        onClick = { (if (day != 0) nav.dayRead(bookId, rowIndex, firstUnread, day) else nav.read(bookId, rowIndex, firstUnread)) },
                         modifier = Modifier.fillMaxWidth().height(48.dp),
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = C.AccentFill),
@@ -280,7 +280,7 @@ fun SectionScreen(bookId: Int, rowIndex: Int, nav: Nav, day: Int = 0) {
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .clickable { (if (day > 0) nav.dayRead(bookId, rowIndex, i, day) else nav.read(bookId, rowIndex, i)) }
+                            .clickable { (if (day != 0) nav.dayRead(bookId, rowIndex, i, day) else nav.read(bookId, rowIndex, i)) }
                             .padding(horizontal = 20.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -384,7 +384,12 @@ fun SectionScreen(bookId: Int, rowIndex: Int, nav: Nav, day: Int = 0) {
                     fun step(t: Triple<Int, Int, Int>?, word: String): NavStep? = t?.let { (d, b, r) ->
                         NavStep(b, r, d, if (d == day) "$word topic" else "$word: Day $d", app.repo.rowInfo(b, r)?.title ?: "")
                     }
+                    val list = com.appsc.prep.data.ListCtx.of(day)?.let { app.repo.listRows(it) }
+                    val li = list?.indexOf(bookId to rowIndex) ?: -1
+                    fun listStep(p: Pair<Int, Int>?, word: String) = p?.let { (b, r) -> NavStep(b, r, day, "$word section", app.repo.rowInfo(b, r)?.title ?: "") }
                     if (day > 0 && at >= 0) step(seq.getOrNull(at - 1), "Previous") to step(seq.getOrNull(at + 1), "Next")
+                    // opened from a Group 2 subject list: through that list, whichever book each section lives in
+                    else if (list != null && li >= 0) listStep(list.getOrNull(li - 1), "Previous") to listStep(list.getOrNull(li + 1), "Next")
                     else {
                         // the nearest listed topic that way: hidden topics (left out of Group 2) are skipped
                         fun near(from: Int, d: Int): NavStep? {
@@ -399,7 +404,7 @@ fun SectionScreen(bookId: Int, rowIndex: Int, nav: Nav, day: Int = 0) {
                         near(rowIndex - 1, -1)?.copy(label = "Previous section") to near(rowIndex + 1, 1)?.copy(label = "Next section")
                     }
                 }
-                val go = { s: NavStep -> if (s.day > 0) nav.dayRow(s.book, s.row, s.day) else nav.row(s.book, s.row) }
+                val go = { s: NavStep -> if (s.day != 0) nav.dayRow(s.book, s.row, s.day) else nav.row(s.book, s.row) }
                 if (prev != null || next != null) {
                     Spacer(Modifier.height(20.dp))
                     Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {

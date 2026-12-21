@@ -276,6 +276,15 @@ data class ExamSubject(val title: String, val sub: String, val groups: List<Exam
 /** A topic (Group 1) or a syllabus item (Group 2) and its sections, as (book, row). */
 /** A syllabus line (or topic) of an exam's subject: its sections, each listed once; [see] = sections listed under
  *  another line that also cover this one (shown as "Covered in"). */
+/**
+ * A topic opened from a Group 1 / Group 2 subject list carries that list in the "day" slot of its route as a negative
+ * code, so its Next / Previous (and the reader's, at a topic's end) follow the list, not the book the topic lives in.
+ */
+object ListCtx {
+    fun code(exam: Int, subject: Int) = -(1000 + exam * 100 + subject)
+    fun of(d: Int): Pair<Int, Int>? = if (d <= -1000) ((-d - 1000) / 100) to ((-d - 1000) % 100) else null
+}
+
 data class ExamGroup(val title: String, val code: String, val rows: List<Pair<Int, Int>>, val see: List<Pair<Int, Int>> = emptyList())
 
 
