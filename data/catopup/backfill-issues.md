@@ -8,3 +8,5 @@
 - Arlekar as TN Governor: material says March 2026; page ties it to 12 Oct 2026 orders - section 60.
 - Agray (ASW-SWC) delivery: 30 Mar 2026 (Mar material, placed) vs 21 Jun 2026 (existing page) - section 24.
 - Amul: 'first FMCG with Rs 1 lakh crore turnover' vs GCMMF revenue Rs 73,450 crore in the same item (Apr, section 73).
+- Project 17A: page "Navy and Coast Guard Ships" says Vindhyagiri is the 7th and last; Mahendragiri is the 7th/last (Vindhyagiri 6th). Fix the page; Jul pb2 item 14 was skipped for this.
+- Jul pa2: World Heritage Committee 48th session dates (19–29 vs 20–29 Jul 2026); India–UK CETA signing date (24 vs 25 Jul 2025 — 24 July is correct; check page).
