@@ -557,28 +557,29 @@ class Group2Test {
         shot("12_game_progress", AppState(repo, store, AndroidPlatform(ctx))) { com.appsc.prep.ui.screens.ProgressScreen(nav) }
     }
 
-    /** "New current affairs": the updates read from the pages' "Update" headings, newest first, with their MCQs. */
+    /** A downloaded round after this build's notes (4.71 built every earlier round into the topic pages). */
+    private val caPack = """{"rounds":[{"to":"2027-01-01","label":"1 Jan 2027","adds":[{"row":48,"sub":"Chess","b":[{"k":"h","x":[["Update: 31 Dec 2026 - 1 Jan 2027",0]]},{"k":"b","x":[["A new fact.",0]]}],
+            "mcqs":[{"id":"ndtest0000002","s":"Q?","o":["a","b","c","d"],"a":0,"x":"x."},{"id":"ndtest0000003","s":"Q2?","o":["a","b","c","d"],"a":1,"x":"x."}]}]}]}"""
+    private val caRepo by lazy { Repository({ caPack }) { ctx.assets.open(it) } }
+
+    /** "New current affairs": the built-in dated updates are folded into the pages, so the list starts with the downloaded rounds. */
     @Test fun newCurrentAffairs() = runBlocking {
-        val ups = repo.caUpdates()
-        assertTrue(ups.isNotEmpty())
-        // the daily rounds come first; the big built-in round is still listed
-        val big = ups.first { it.label == "15 Nov - 4 Dec 2026" }
-        assertTrue(big.pages.size >= 50)
-        val qs = repo.caUpdateMcqs(big)
-        assertTrue("${qs.size}", qs.size >= 40 && qs.all { it.id.startsWith("nd") })
-        // a downloaded round comes first, and its own MCQs are its set
-        val pack = """{"rounds":[{"to":"2027-01-01","label":"1 Jan 2027","adds":[{"row":48,"sub":"Chess","b":[{"k":"h","x":[["Update: 31 Dec 2026 - 1 Jan 2027",0]]},{"k":"b","x":[["A new fact.",0]]}],
-            "mcqs":[{"id":"ndtest0000002","s":"Q?","o":["a","b","c","d"],"a":0,"x":"x."}]}]}]}"""
-        val top = Repository({ pack }) { ctx.assets.open(it) }
-        val u2 = top.caUpdates()
+        assertTrue(repo.caUpdates().isEmpty())
+        // no page keeps a dated "Update:" heading
+        val b6 = repo.book(6)
+        assertTrue(b6.rows.all { r -> r.secs.all { s -> s.blocks.none { it is com.appsc.prep.data.TextBlock && it.kind == 'h' && it.runs.joinToString("") { x -> x.text }.startsWith("Update:") } } })
+        // a downloaded round is listed, and its own MCQs are its set
+        val u2 = caRepo.caUpdates()
         assertEquals("31 Dec 2026 - 1 Jan 2027", u2[0].label)
-        assertEquals(listOf("ndtest0000002"), top.caUpdateMcqs(u2[0]).map { it.id })
-        assertEquals(ups[0].label, u2[1].label)
+        assertEquals(listOf("ndtest0000002", "ndtest0000003"), caRepo.caUpdateMcqs(u2[0]).map { it.id })
+        // an old pack (rounds this build already holds) adds nothing
+        val old = Repository({ caPack.replace("2027-01-01", "2026-12-22") }) { ctx.assets.open(it) }
+        assertTrue(old.caUpdates().isEmpty())
     }
 
     @Test fun newCurrentAffairsShot() {
-        val n = runBlocking { repo.caUpdateMcqs(repo.caUpdates()[0]).size }
-        shot("13_today_new_ca") { com.appsc.prep.ui.screens.TodayScreen(nav) }
+        val n = runBlocking { caRepo.caUpdateMcqs(caRepo.caUpdates()[0]).size }
+        shot("13_today_new_ca", AppState(caRepo, ProgressStore(PrefsStorage(ctx)), AndroidPlatform(ctx))) { com.appsc.prep.ui.screens.TodayScreen(nav) }
         rule.onNodeWithText("Review all $n").assertExists()
     }
 
@@ -1208,7 +1209,7 @@ class Group2Test {
 
     @Test fun todayTab() {
         runBlocking { repo.plan.days.take(2).forEach { d -> d.rows.forEach { repo.mcq(it.book) } } }
-        shot("2_today") { com.appsc.prep.ui.screens.TodayScreen(nav) }
+        shot("2_today", AppState(caRepo, ProgressStore(PrefsStorage(ctx)), AndroidPlatform(ctx))) { com.appsc.prep.ui.screens.TodayScreen(nav) }
         // the latest current affairs first, then (no plan) the countdown, the next page to read and today's practice
         rule.onNodeWithText("NEW CURRENT AFFAIRS").assertExists()
         fun scrollTo(t: String) = rule.onNode(androidx.compose.ui.test.hasScrollToNodeAction()).performScrollToNode(hasText(t, substring = true))
