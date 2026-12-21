@@ -1207,6 +1207,15 @@ class Group2Test {
         rule.onNodeWithText("OFFICIAL APPSC SYLLABUS", substring = true).assertExists()
     }
 
+    /** Current Affairs sections are listed only under Current Affairs, not inside Geography, Polity, Economy ... */
+    @Test fun currentAffairsOnlyInItsOwnSubject() {
+        val g2 = repo.exams[0]
+        for (s in g2.subjects) {
+            val ca = s.groups.flatMap { it.rows + it.see }.count { it.first == 6 }
+            if (s.title == "Current Affairs") assertTrue(ca >= 18) else assertEquals(s.title, 0, ca)
+        }
+    }
+
     /** A section opened from the Group 2 Geography list steps through that list, even when it lives in another book. */
     @Test fun nextFollowsTheSubjectList() {
         val ctx = com.appsc.prep.data.ListCtx.code(0, 1)
