@@ -10,3 +10,5 @@
 - Amul: 'first FMCG with Rs 1 lakh crore turnover' vs GCMMF revenue Rs 73,450 crore in the same item (Apr, section 73).
 - Project 17A: page "Navy and Coast Guard Ships" says Vindhyagiri is the 7th and last; Mahendragiri is the 7th/last (Vindhyagiri 6th). Fix the page; Jul pb2 item 14 was skipped for this.
 - Jul pa2: World Heritage Committee 48th session dates (19–29 vs 20–29 Jul 2026); India–UK CETA signing date (24 vs 25 Jul 2025 — 24 July is correct; check page).
+- Sep pd: World Patient Safety Day 2026 theme ("Safe care for life!" vs page "Safe care for noncommunicable diseases"); International Day of Democracy 2026 theme differs; Bhandari predecessor (Rahul Singh vs Prashant Sitaram Lokhande). Sep pa2: Yudh Abhyas 2026 dates/venue (9–28 Sep Bikaner+Auli vs 15–28 Sep Auli+Mahajan); G20 Innovation Ministers venue (Miami vs Chapel Hill). Sep pe2: GOBARdhan date (1 Sep vs 1 Oct).
+- Aug pb3: Ladakh wildlife safari may duplicate "Snow Leopard Safari, 7 Oct 2026".
