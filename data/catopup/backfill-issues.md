@@ -3,3 +3,6 @@
 - Data Privacy Day 2026 theme: "Take Control of Your Data" (Feb material) vs "Privacy by Design" (existing page) - section 54.
 - Pages of other States / Telangana placed in AP sections (Jan pf, pg): move firsts to section 67, drop routine Telangana news.
 - Ginger species name: Parakaempferia alba vs Paracamptotheca alba (Jan, section 28).
+- AP TFR: 1.5 (Mar material) vs 1.4 (SRS 2024 on the Super Six page) - section 96.
+- AP SCPCR chair name: "Vetukuri AVSN Raju" vs "V.A.V.S. Suryanarayana Raju" - section 96.
+- Arlekar as TN Governor: material says March 2026; page ties it to 12 Oct 2026 orders - section 60.
