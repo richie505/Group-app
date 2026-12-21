@@ -224,8 +224,8 @@ fun ExamSubjectScreen(exam: Int, subject: Int, nav: Nav) {
                                 Spacer(Modifier.height(3.dp))
                                 Text(if (g.code.isNotBlank() && g.title.startsWith(g.code + ":")) g.title.substringAfter(": ") else g.title, style = TextStyle(fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, color = C.Ink))
                                 Text(
-                                    if (g.rows.isEmpty() && g.see.isNotEmpty()) "Covered in " + g.see.mapNotNull { (b, r) -> app.repo.rowInfo(b, r)?.title?.substringBefore(" –")?.substringBefore(";") }.joinToString(" · ")
-                                    else "${g.rows.size} sections · $done/$total ${app.doneWord}",
+                                    if (g.rows.isEmpty() && g.see.isNotEmpty()) "Covered in " + g.see.mapNotNull { (b, r) -> app.repo.rowInfo(b, r)?.title?.substringBefore(" –")?.substringBefore(";")?.let { t -> if (g.see.all { it.first == b } && sj.groups.any { gg -> gg.rows.any { it.first == b } }) t else "${app.repo.index[b - 1].short} › $t" } }.joinToString(" · ")
+                                    else "${g.rows.size} sections · $done/$total ${app.doneWord}" + if (g.see.isNotEmpty()) " · more in " + g.see.mapNotNull { (b, _) -> app.repo.index.getOrNull(b - 1)?.short }.distinct().joinToString(" · ") else "",
                                     style = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, color = C.Muted),
                                     modifier = Modifier.padding(top = 3.dp),
                                 )
@@ -233,8 +233,7 @@ fun ExamSubjectScreen(exam: Int, subject: Int, nav: Nav) {
                             Icon(if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null, tint = C.Muted)
                         }
                         if (open) {
-                            // a line whose sections are all listed under another line: those sections, once more, as "covered in"
-                            (g.rows.ifEmpty { g.see }).forEachIndexed { i, (b, ri) ->
+                            g.rows.forEachIndexed { i, (b, ri) ->
                                 val r = app.repo.rowInfo(b, ri) ?: return@forEachIndexed
                                 HorizontalDivider(color = C.Line, modifier = Modifier.padding(start = 16.dp))
                                 SectionItem(
@@ -251,6 +250,22 @@ fun ExamSubjectScreen(exam: Int, subject: Int, nav: Nav) {
                                     onClick = { nav.dayRow(b, ri, com.appsc.prep.data.ListCtx.code(exam, subject)) },
                                     onPractice = if (r.questionCount > 0) ({ nav.quiz("row", b, ri) }) else null,
                                 )
+                            }
+                            // sections of this line that belong to another subject (read and counted there): a link each
+                            g.see.forEach { (b, ri) ->
+                                val r = app.repo.rowInfo(b, ri) ?: return@forEach
+                                HorizontalDivider(color = C.Line, modifier = Modifier.padding(start = 16.dp))
+                                Row(
+                                    Modifier.fillMaxWidth().clickable { nav.row(b, ri) }.padding(horizontal = 20.dp, vertical = 12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        "Covered in ${app.repo.index[b - 1].short} › ${r.title}",
+                                        style = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, color = C.Accent),
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = C.Muted)
+                                }
                             }
                         }
                         HorizontalDivider(color = C.Line)

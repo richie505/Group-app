@@ -1216,18 +1216,35 @@ class Group2Test {
         }
     }
 
+    /** A section that belongs to another subject is listed there only; here its syllabus line links to it ("Covered in"). */
+    @Test fun otherSubjectsSectionsAreLinksNotCopies() {
+        val subs = repo.exams[0].subjects
+        val home = mapOf("Geography" to 4, "Indian and AP Economy" to 3, "Science and Technology" to 5)
+        val listedIn = subs.flatMap { s -> s.groups.flatMap { it.rows }.distinct().map { it to s.title } }.groupBy({ it.first }, { it.second })
+        for ((title, book) in home) {
+            val s = subs.first { it.title == title }
+            // no section of another book that its own subject also lists
+            val copies = s.groups.flatMap { it.rows }.filter { it.first != book && listedIn[it]!!.size > 1 }
+            assertTrue("$title: $copies", copies.isEmpty())
+        }
+        val geo = subs.indexOfFirst { it.title == "Geography" }
+        shot("41_geography_covered_in") { com.appsc.prep.ui.screens.ExamSubjectScreen(0, geo, nav) }
+    }
+
     /** A section opened from the Group 2 Geography list steps through that list, even when it lives in another book. */
     @Test fun nextFollowsTheSubjectList() {
         val ctx = com.appsc.prep.data.ListCtx.code(0, 1)
         assertEquals(0 to 1, com.appsc.prep.data.ListCtx.of(ctx))
         val list = repo.listRows(0 to 1)
-        val at = list.indexOf(5 to 73) // Land Degradation ... (Science & Tech book), listed under Geography soils
+        val at = list.indexOf(5 to 0) // a Science & Tech book section listed only under Geography
         assertTrue(at > 0)
-        assertEquals(4 to 41, list[at + 1])
+        val (nb, nr) = list[at + 1]
+        assertTrue(nb != 5 || nr != 1) // not simply the next section of the Science & Tech book
+        val nextTitle = repo.rowInfo(nb, nr)!!.title
         runBlocking { repo.book(5); repo.mcq(5) }
-        shot("40_next_in_subject_list") { com.appsc.prep.ui.screens.SectionScreen(5, 73, nav, ctx) }
+        shot("40_next_in_subject_list") { com.appsc.prep.ui.screens.SectionScreen(5, 0, nav, ctx) }
         rule.onNode(androidx.compose.ui.test.hasScrollToNodeAction()).performScrollToNode(hasText("Next section", substring = true))
-        rule.onNodeWithText("Natural Vegetation of India", substring = true).assertExists()
+        rule.onNodeWithText(nextTitle, substring = true).assertExists()
     }
 
     @Test fun todayTab() {
