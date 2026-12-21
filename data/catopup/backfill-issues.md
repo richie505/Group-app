@@ -6,3 +6,4 @@
 - AP TFR: 1.5 (Mar material) vs 1.4 (SRS 2024 on the Super Six page) - section 96.
 - AP SCPCR chair name: "Vetukuri AVSN Raju" vs "V.A.V.S. Suryanarayana Raju" - section 96.
 - Arlekar as TN Governor: material says March 2026; page ties it to 12 Oct 2026 orders - section 60.
+- Agray (ASW-SWC) delivery: 30 Mar 2026 (Mar material, placed) vs 21 Jun 2026 (existing page) - section 24.
