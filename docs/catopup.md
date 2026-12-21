@@ -26,3 +26,7 @@ The notes cover news up to `covered_to` in `data/catopup/state.json`. A round ad
 
 Rules: Group 2 exam level only (one-fact headline items); nothing goes in on one source; pages are named by
 topic, never by date; helpers never use the Anthropic API and never run git.
+
+Catch-up (re-cover days already in the app, thinly): `python3 tools/ca_topup.py catchup FROM TO` makes round
+`cu_FROM_TO` with the same briefs and 6 research jobs; then steps 2-5 as above. `apply` publishes it in the pack with
+the next free date (phones take only a round dated later than everything they have) and leaves `covered_to` as it is.

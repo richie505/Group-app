@@ -36,7 +36,7 @@ def nice(d):
 
 
 def span(rnd):
-    a, b = (datetime.date.fromisoformat(x) for x in rnd.removeprefix("bf_").split("_"))
+    a, b = (datetime.date.fromisoformat(x) for x in rnd.removeprefix("bf_").removeprefix("cu_").split("_"))
     if a == b:
         return a, b, nice(b)
     return a, b, (f"{a.day} {a.strftime('%b')} - {nice(b)}" if a.year == b.year else f"{nice(a)} - {nice(b)}")
@@ -97,6 +97,21 @@ Jobs (file = `news_<file>.jsonl` in this folder; the `row` numbers are in news-h
 DAILY_JOBS = BACKFILL_JOBS.split("Jobs (file", 1)[0].replace(
     "This is a **backfill** round: the app's Current Affairs for {SPAN} were thin. Follow news-helper.md, with these\nchanges. Instead of a head, you have one category job below; cover it **thoroughly for the whole period**: aim\nfor 40+ searches, use monthly current-affairs round-ups of the month(s) as a checklist, then confirm each item\nfrom a news or official source. Aim for every askable item of your categories in the period (typically 25-60),\nmost askable first.",
     "Daily round. Follow news-helper.md, with one category job below instead of a head; cover it **thoroughly**:\naim for 30+ searches, use daily current-affairs round-ups of each date as a checklist, then confirm each item\nfrom a news or official source. Aim for every askable item of your categories (typically 5-15 a day), most\naskable first.").replace("# Backfill research", "# Daily research") + "Jobs (file" + BACKFILL_JOBS.split("Jobs (file", 1)[1]
+
+
+def catchup():
+    """Re-cover days already covered (thinly): round cu_FROM_TO, 6 category jobs; published in the pack like a daily round."""
+    a, b = (datetime.date.fromisoformat(x) for x in sys.argv[2:4])
+    rnd = f"cu_{a}_{b}"
+    os.makedirs(f"{D}/{rnd}", exist_ok=True)
+    _, _, label = span(rnd)
+    for name in ("news", "verify", "place"):
+        t = open(f"docs/catopup-{name}-helper.md").read()
+        t = t.replace("{FROM}", nice(a)).replace("{TO}", nice(b)).replace("{SPAN}", label).replace("{ROUND}", rnd)
+        open(f"{D}/{rnd}/{name}-helper.md", "w").write(t)
+    open(f"{D}/{rnd}/jobs.md", "w").write(DAILY_JOBS.replace("{SPAN}", label) +
+        "\nCatch-up: these days are already in the app, thinly. Skip what the pages already have; find the rest.\n")
+    print(f"catch-up round {rnd} ({label}): briefs in {D}/{rnd}/ (6 research jobs in jobs.md)")
 
 
 def backfill():
@@ -220,7 +235,7 @@ def check(rnd, j):
 
 def apply(rnd):
     st = J(STATE)
-    if rnd in st.get("rounds", []) or rnd in st.get("backfill", []):
+    if rnd in st.get("rounds", []) or rnd in st.get("backfill", []) or rnd in st.get("catchup", []):
         raise SystemExit(f"{rnd} is already applied")
     todo = []
     for j in jobs_of(rnd):
@@ -282,16 +297,25 @@ def apply(rnd):
         total = sum(len(v) for bb in range(1, 7) for v in J(f"{G}/mcq{bb}.json")["rows"].values())
         print(f"backfill {rnd}: news added to {pages} pages ({newp} new), {mcqs} MCQs; MCQs in the app: {total}")
         return
-    st["covered_to"] = str(b); st.setdefault("rounds", []).append(rnd)
+    # the pack date: phones take only a round dated later than everything they have, so it must keep rising,
+    # also after a catch-up round (which re-covers earlier days and gets the next free date)
+    pack = J(PACK) if os.path.exists(PACK) else {"rounds": []}
+    last = max((r["to"] for r in pack["rounds"]), default="")
+    to = str(b) if str(b) > last else str(datetime.date.fromisoformat(last) + datetime.timedelta(days=1))
+    if rnd.startswith("cu_"):
+        st.setdefault("catchup", []).append(rnd)
+    else:
+        st["covered_to"] = str(b); st.setdefault("rounds", []).append(rnd)
     json.dump(st, open(STATE, "w"), indent=1)
-    ed = J(f"{G}/edition.json"); ed["caUpTo"] = nice(b); ed["caIso"] = str(b)
+    ed = J(f"{G}/edition.json"); ed["caIso"] = to
+    if not rnd.startswith("cu_"):
+        ed["caUpTo"] = nice(b)
     # the Today tab's "New current affairs" list: this round's pages and MCQs
     ed.setdefault("caUpdates", []).append({"label": span(rnd)[2], "pages": [[a["row"], a["k"], ix["books"][5]["rows"][a["row"]]["title"].split(" - ")[0].strip() + " › " + a["sub"]] for a in adds],
                                            "ids": [q["id"] for a in adds for q in a["mcqs"]]})
     W(f"{G}/edition.json", ed)
     # the pack installed apps download (app/.../platform/CaUpdater.kt): every round so far; an app takes the ones newer than itself
-    pack = J(PACK) if os.path.exists(PACK) else {"rounds": []}
-    pack["rounds"].append({"to": str(b), "label": span(rnd)[2], "adds": adds})
+    pack["rounds"].append({"to": to, "label": span(rnd)[2], "adds": adds})
     W(PACK, pack)
     total = sum(len(v) for bb in range(1, 7) for v in J(f"{G}/mcq{bb}.json")["rows"].values())
     print(f"round {rnd}: news added to {pages} pages ({newp} new), {mcqs} MCQs; notes now cover up to {nice(b)}; MCQs in the app: {total}")
@@ -305,3 +329,4 @@ if __name__ == "__main__":
     elif c == "check": sys.exit(0 if check(sys.argv[2], sys.argv[3]) else 1)
     elif c == "apply": apply(sys.argv[2])
     elif c == "backfill": backfill()
+    elif c == "catchup": catchup()
