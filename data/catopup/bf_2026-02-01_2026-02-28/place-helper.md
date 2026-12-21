@@ -55,3 +55,10 @@ Final report: one line (items placed / skipped, pages touched, MCQs).
 Write only that output file; scratch files only under
 /tmp/claude-0/-home-user/4666e051-48dd-5910-831c-f2c172f98923/scratchpad/<job>/. Never use the Anthropic API.
 Do not commit, push or run git.
+
+## Other States (not Andhra Pradesh)
+
+The Andhra Pradesh sections (96, 103, 109, 115) hold Andhra Pradesh news only. Another State's "first" or
+landmark law (e.g. "Haryana law: 75% private jobs for locals", "Kerala first State to ...") goes to section 67,
+page "State laws and firsts - UCC, Kerala, Bihar, others" (it may be in another job: then skip it as
+"other State - section 67"). Routine news of another State (Telangana included) is not Group 2 level: skip it.
