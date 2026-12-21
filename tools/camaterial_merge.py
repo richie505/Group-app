@@ -109,7 +109,8 @@ def main():
     for a, b in MONTHS:
         its = [o for o in new if a <= o["date"] <= b]
         per[a[:7]] = len(its)
-        if "--dry" in sys.argv or not its: continue
+        only = [x.split("=", 1)[1] for x in sys.argv if x.startswith("--from=")]
+        if "--dry" in sys.argv or not its or (only and a[:7] < only[0]): continue
         rnd = f"bf_{a}_{b}"
         os.makedirs(f"data/catopup/{rnd}", exist_ok=True)
         for h in ("international", "national", "ap"):
