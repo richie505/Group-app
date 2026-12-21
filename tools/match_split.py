@@ -19,7 +19,7 @@ import collections, glob, json, os, re, sys
 
 A = "app/src/group2/assets"
 R = "app/src/rocketoneliner/assets"
-D = "data/matchsplit"
+D = os.environ.get("MATCHSPLIT_DATA", "data/matchsplit")
 J = lambda p: json.load(open(p, encoding="utf8"))
 W = lambda p, o: open(p, "w", encoding="utf8").write(json.dumps(o, ensure_ascii=False, separators=(",", ":")))
 MATCH = re.compile(r"\bmatch(?!es\b)", re.I)
