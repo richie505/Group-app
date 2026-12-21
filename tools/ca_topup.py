@@ -7,6 +7,12 @@ Runbook: docs/catopup.md.
     python3 tools/ca_topup.py placejobs <round>     after research + verification: pa..pg_in.md (verified items + current pages)
     python3 tools/ca_topup.py check <round> <job>   validates new_<job>.out.jsonl
     python3 tools/ca_topup.py apply <round>         adds the news and MCQs to book6 / mcq6 / index / notelinks, moves `covered_to`
+    python3 tools/ca_topup.py backfill FROM TO     a backfill round for an older period (owner, 21 Dec 2026: the months
+                                                    before the daily rounds were thin): data/catopup/bf_FROM_TO/ with the
+                                                    briefs plus six category jobs (backfill.md); `apply bf_...` builds it
+                                                    into the app's notes only - not the download pack (installed apps
+                                                    take only rounds newer than their own notes) - and leaves
+                                                    `covered_to`, the app's CA date and the Today list as they are
 
 State: data/catopup/state.json {"covered_to": "2026-12-04", "rounds": [...]}.
 """
@@ -30,7 +36,7 @@ def nice(d):
 
 
 def span(rnd):
-    a, b = (datetime.date.fromisoformat(x) for x in rnd.split("_"))
+    a, b = (datetime.date.fromisoformat(x) for x in rnd.removeprefix("bf_").split("_"))
     if a == b:
         return a, b, nice(b)
     return a, b, (f"{a.day} {a.strftime('%b')} - {nice(b)}" if a.year == b.year else f"{nice(a)} - {nice(b)}")
@@ -51,6 +57,53 @@ def start():
         open(f"{D}/{rnd}/{name}-helper.md", "w").write(t)
     print(f"round {rnd} ({label}): briefs in {D}/{rnd}/")
     print("next: 3 research helpers (international, national, ap) -> 3 verify helpers -> placejobs -> 7 place helpers -> apply")
+
+
+BACKFILL_JOBS = """# Backfill research: your category job ({SPAN})
+
+This is a **backfill** round: the app's Current Affairs for {SPAN} were thin. Follow news-helper.md, with these
+changes. Instead of a head, you have one category job below; cover it **thoroughly for the whole period**: aim
+for 40+ searches, use monthly current-affairs round-ups of the month(s) as a checklist, then confirm each item
+from a news or official source. Aim for every askable item of your categories in the period (typically 25-60),
+most askable first. The APPSC Group 2 2024 paper asked exactly such items: Padma Shri winners, Arjuna Awards,
+Asian Winter Games, International Day of Education theme, MILAN naval exercise, new BRICS members, newly elected
+presidents abroad, WHO malaria-free certification, Global Biofuel Alliance, PM Vishwakarma, India Skills Report,
+India's first steel-slag road, other States' firsts, AP investments and AP railway-station awards.
+No static background (founding years, HQs, member lists) unless it is part of the news itself.
+
+Jobs (file = `news_<file>.jsonl` in this folder; the `row` numbers are in news-helper.md):
+- **international_a**: summits and their outcomes, treaties and agreements, international organisations (new
+  members, heads, decisions), bilateral visits and defence deals, elections and new heads of state/government
+  abroad (rows 6, 12, 18).
+- **international_b**: global reports and indices (agency, India's rank), international prizes (Nobel, Booker,
+  Pulitzer, Oscars, Grammys, Templeton...), international sport (tournaments, winners, records, hosts), other
+  countries' space and science, global environment and climate (COP, species, reports), UN/international days
+  and themes (rows 24, 28, 35, 42, 48, 54, 60).
+- **national_a**: bills and acts, ordinances, landmark judgments, Union Budget, Economic Survey, RBI policy,
+  GST Council, trade and economy data, new central schemes and missions (launch, ministry, features),
+  committees and commissions, other States' firsts ("first State to...") (rows 67, 73, 79, 86).
+- **national_b**: Indian awards (Padma, Bharat Ratna, National Sports Awards, Sahitya Akademi, Jnanpith,
+  Dadasaheb Phalke, gallantry), Indian sport, ISRO/DRDO/defence tests, military exercises (name, partner,
+  edition, venue), appointments, resignations, obituaries, national reports, books and authors, national days
+  and themes (rows 24, 28, 35, 42, 48, 54, 60).
+- **ap_a**: Andhra Pradesh government - cabinet decisions, new schemes and their features, policies, budget and
+  Socio-Economic Survey, appointments (rows 96, 103).
+- **ap_b**: Andhra Pradesh projects, investments, MoUs, industry and infrastructure, awards to AP, GI tags,
+  cultural events, AP sport and persons in news (rows 109, 115).
+"""
+
+
+def backfill():
+    a, b = (datetime.date.fromisoformat(x) for x in sys.argv[2:4])
+    rnd = f"bf_{a}_{b}"
+    os.makedirs(f"{D}/{rnd}", exist_ok=True)
+    _, _, label = span(rnd)
+    for name in ("news", "verify", "place"):
+        t = open(f"docs/catopup-{name}-helper.md").read()
+        t = t.replace("{FROM}", nice(a)).replace("{TO}", nice(b)).replace("{SPAN}", label).replace("{ROUND}", rnd)
+        open(f"{D}/{rnd}/{name}-helper.md", "w").write(t)
+    open(f"{D}/{rnd}/backfill.md", "w").write(BACKFILL_JOBS.replace("{SPAN}", label))
+    print(f"backfill round {rnd} ({label}): briefs in {D}/{rnd}/ (6 category jobs in backfill.md)")
 
 
 def items(rnd):
@@ -147,7 +200,7 @@ def check(rnd, j):
 
 def apply(rnd):
     st = J(STATE)
-    if rnd in st.get("rounds", []):
+    if rnd in st.get("rounds", []) or rnd in st.get("backfill", []):
         raise SystemExit(f"{rnd} is already applied")
     todo = []
     for j in GROUPS:
@@ -203,6 +256,12 @@ def apply(rnd):
         ir["n"], ir["q"] = len(secs), len(m["rows"][str(row)])
     W(f"{G}/book6.json", bk); W(f"{G}/mcq6.json", m); W(f"{G}/index.json", ix); W(f"{G}/notelinks.json", nl)
     b = span(rnd)[1]
+    if rnd.startswith("bf_"):  # built into the app's notes only; the daily rounds' date and pack stay as they are
+        st.setdefault("backfill", []).append(rnd)
+        json.dump(st, open(STATE, "w"), indent=1)
+        total = sum(len(v) for bb in range(1, 7) for v in J(f"{G}/mcq{bb}.json")["rows"].values())
+        print(f"backfill {rnd}: news added to {pages} pages ({newp} new), {mcqs} MCQs; MCQs in the app: {total}")
+        return
     st["covered_to"] = str(b); st.setdefault("rounds", []).append(rnd)
     json.dump(st, open(STATE, "w"), indent=1)
     ed = J(f"{G}/edition.json"); ed["caUpTo"] = nice(b); ed["caIso"] = str(b)
@@ -225,3 +284,4 @@ if __name__ == "__main__":
     elif c == "placejobs": placejobs(sys.argv[2])
     elif c == "check": sys.exit(0 if check(sys.argv[2], sys.argv[3]) else 1)
     elif c == "apply": apply(sys.argv[2])
+    elif c == "backfill": backfill()
