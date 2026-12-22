@@ -60,7 +60,31 @@ class MainActivity : ComponentActivity() {
         super.onDestroy()
     }
 
+    private var startedAt = 0L
+    private var reloadPending = false
+
+    /** A newer pack: rebuilt with it now if the app has just opened, else the next time it comes to the front. */
+    private fun checkCa(fresh: Boolean) {
+        com.appsc.prep.platform.CaUpdater.check(applicationContext, force = false) { r ->
+            if (r != "new") return@check
+            val justOpened = android.os.SystemClock.elapsedRealtime() - startedAt < 20_000
+            if (justOpened && lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) recreate() else reloadPending = true
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (reloadPending) {
+            reloadPending = false
+            recreate()
+            return
+        }
+        // back in the app after a while: look again (the check itself waits 10 minutes between looks)
+        if (android.os.SystemClock.elapsedRealtime() - startedAt > 20_000) { startedAt = android.os.SystemClock.elapsedRealtime(); checkCa(fresh = false) }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        startedAt = android.os.SystemClock.elapsedRealtime()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         com.appsc.prep.platform.AndroidPlatform.setOrientation = { requestedOrientation = it }
@@ -77,8 +101,10 @@ class MainActivity : ComponentActivity() {
             ProgressStore(PrefsStorage(applicationContext)),
             AndroidPlatform(applicationContext),
         )
-        // current affairs top-up: a quiet check for newer news (at most every 6 hours); it shows from the next start
-        if (app.repo.caUpTo != null) com.appsc.prep.platform.CaUpdater.check(applicationContext, force = false)
+        // current affairs top-up: a quiet check for newer news on every open (at most every 10 minutes); a new
+        // round is loaded at once, so it shows without closing the app
+        com.appsc.prep.platform.CaUpdater.onNew = { runOnUiThread { recreate() } }
+        if (app.repo.caUpTo != null) checkCa(fresh = true)
         app.repo.mcqNotes = app.store.mcqNotes // APPSC Complete: the MCQ notes, or the full notes
         lifecycleScope.launch {
             val mcq = app.store.mcqNotes

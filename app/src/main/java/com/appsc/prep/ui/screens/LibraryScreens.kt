@@ -306,7 +306,7 @@ fun BookScreen(id: Int, nav: Nav) {
                                         check(true) { r ->
                                             busy = false
                                             note = when (r) {
-                                                "new" -> "New current affairs downloaded. Close the app and open it again to see them."
+                                                "new" -> "New current affairs downloaded. Loading them…".also { com.appsc.prep.platform.CaUpdater.onNew?.invoke() }
                                                 "same" -> "You already have the latest current affairs."
                                                 else -> "Could not check. Turn on the internet and try again."
                                             }

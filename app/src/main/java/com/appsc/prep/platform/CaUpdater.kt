@@ -16,7 +16,10 @@ object CaUpdater {
     const val URL_PACK = "https://raw.githubusercontent.com/richie505/Group-app/claude/prep-app-android-321u0c/data/catopup/ca_update.json"
     private const val FILE = "ca_update.json"
     private const val PREFS = "ca_update"
-    private const val EVERY_MS = 6 * 60 * 60 * 1000L
+    private const val EVERY_MS = 10 * 60 * 1000L
+
+    /** Set by the open screen: loads a newly downloaded pack straight away (the app is rebuilt with it). */
+    @Volatile var onNew: (() -> Unit)? = null
 
     fun file(context: Context) = File(context.filesDir, FILE)
 
