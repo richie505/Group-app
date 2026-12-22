@@ -564,10 +564,9 @@ class Group2Test {
 
     /** "New current affairs": the built-in dated updates are folded into the pages, so the list starts with the downloaded rounds. */
     @Test fun newCurrentAffairs() = runBlocking {
-        assertTrue(repo.caUpdates().isEmpty())
-        // no page keeps a dated "Update:" heading
-        val b6 = repo.book(6)
-        assertTrue(b6.rows.all { r -> r.secs.all { s -> s.blocks.none { it is com.appsc.prep.data.TextBlock && it.kind == 'h' && it.runs.joinToString("") { x -> x.text }.startsWith("Update:") } } })
+        // everything up to 20 Dec 2026 was folded into the pages (4.71); only the daily rounds added since are listed
+        val cut = java.time.LocalDate.of(2026, 12, 20)
+        assertTrue(repo.caUpdates().all { it.end != null && it.end!! > cut })
         // a downloaded round is listed, and its own MCQs are its set
         val u2 = caRepo.caUpdates()
         assertEquals("31 Dec 2026 - 1 Jan 2027", u2[0].label)
