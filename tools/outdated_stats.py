@@ -11,7 +11,7 @@ linked to (notelinks.json) gets the same update where the helper gives the old a
 import glob, json, re, sys
 
 A = "app/src/group2/assets"
-D = "data/outdated"
+D = __import__("os").environ.get("OUTDATED_DIR", "data/outdated")
 J = lambda p: json.load(open(p, encoding="utf8"))
 W = lambda p, o: open(p, "w", encoding="utf8").write(json.dumps(o, ensure_ascii=False, separators=(",", ":")))
 YEAR = re.compile(r"\b(19[89]\d|20[01]\d|202[0-3])(-\d{2,4})?\b")
@@ -82,7 +82,7 @@ def apply():
                 if not o:
                     continue
                 if PYQ(q):
-                    if o.get("latest") and "Latest (" not in q.get("x", ""):
+                    if o.get("latest") and "Latest:" not in q.get("x", ""):
                         q["x"] = q.get("x", "").rstrip() + f"\n\nLatest: {o['latest']}"; ch = True; nq += 1
                 else:
                     if not (isinstance(o.get("o"), list) and len(o["o"]) == len(q["o"]) and o.get("a") in range(len(o["o"])) and o.get("s") and o.get("x")):
@@ -127,5 +127,29 @@ def apply():
     print(f"{len(res)} reviewed, {len(upd)} to update: {nq} MCQs changed, {nn} notes lines updated")
 
 
+def cands_from(path):
+    """Candidates picked elsewhere (a JSON list of {id, book, row, pyq, s, o, a, x}): add the linked notes line and split."""
+    import os
+    nl = J(f"{A}/notelinks.json")
+    out = J(path)
+    books = {}
+    for o in out:
+        bk = books.setdefault(o["book"], J(f"{A}/book{o['book']}.json"))
+        o["note"] = next((text_of(bk, ref) for ref in nl.get(o["id"], []) if ref.startswith(f"{o['book']}:")), "")
+    os.makedirs(D, exist_ok=True)
+    jobs = []
+    for k in range(0, len(out), 45):
+        n = f"{k // 45:02d}"
+        with open(f"{D}/cands_{n}.jsonl", "w") as f:
+            for o in out[k:k + 45]:
+                f.write(json.dumps(o, ensure_ascii=False) + "\n")
+        jobs.append(n)
+    json.dump(jobs, open(f"{D}/jobs.json", "w"))
+    print(len(out), "candidates in", len(jobs), "files")
+
+
 if __name__ == "__main__":
-    {"cands": cands, "apply": apply}[sys.argv[1]]()
+    if sys.argv[1] == "cands-from":
+        cands_from(sys.argv[2])
+    else:
+        {"cands": cands, "apply": apply}[sys.argv[1]]()
