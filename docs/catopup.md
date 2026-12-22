@@ -14,7 +14,7 @@ The notes cover news up to `covered_to` in `data/catopup/state.json`. A round ad
    `place-helper.md`; each ends with `ca_topup.py check <round> <job>` printing ok.
 5. `python3 tools/ca_topup.py apply <round>`; `python3 tools/place_and_sort.py --sort-only`;
    `python3 tools/build_plan_mcq.py app/src/group2/assets`; set the MCQ total it printed in
-   `app/src/testGroup2/java/com/appsc/prep/Group2Test.kt` (do NOT bump the app version for a round); run `bash tools/setup_android_sdk.sh` (a fresh cloud
+   `app/src/testGroup2/java/com/appsc/prep/Group2Test.kt` (do NOT bump the app version for a round); run `pip install -q scikit-learn` if `place_and_sort.py` says it is missing, and `bash tools/setup_android_sdk.sh` (a fresh cloud
    session may have no Android SDK), then the Group 2 tests with `./gradlew -q --init-script tools/mirror.gradle testGroup2DebugUnitTest -Proborazzi.test.record=true`
    (the init script fetches Maven Central through Google's mirror, because Maven Central answers cloud machines with
    429), then `git checkout -- app/screenshots; git clean -fdq app/screenshots`; commit and push. `apply` also adds the round to
