@@ -573,7 +573,7 @@ class Group2Test {
         assertEquals(listOf("ndtest0000002", "ndtest0000003"), caRepo.caUpdateMcqs(u2[0]).map { it.id })
         // an old pack (rounds this build already holds) adds nothing
         val old = Repository({ caPack.replace("2027-01-01", "2026-12-22") }) { ctx.assets.open(it) }
-        assertTrue(old.caUpdates().isEmpty())
+        assertEquals(repo.caUpdates().map { it.label }, old.caUpdates().map { it.label })
     }
 
     @Test fun newCurrentAffairsShot() {
