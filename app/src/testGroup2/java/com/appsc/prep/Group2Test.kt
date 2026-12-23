@@ -713,51 +713,39 @@ class Group2Test {
         rule.onRoot().captureRoboImage("screenshots/group2/$name.png")
     }
 
-    /** Two chances: a first wrong tap is marked red ("one more chance"), nothing counted, Next off; right at the second try counts as right. */
-    @Test fun wrongTapOneMoreChance() {
+    /** No wrong answers: wrong taps are marked red ("try another option"), nothing counted, Next off; the right one counts as answered. */
+    @Test fun wrongTapsNotCounted() {
         val q = wrongTapQuestion()
         val store = ProgressStore(PrefsStorage(ctx))
         shot("30_wrong_tap_pre", AppState(repo, store, AndroidPlatform(ctx))) {
             androidx.compose.foundation.layout.Box { com.appsc.prep.ui.screens.QuizRound("wrong-tap", listOf(q), listOf(q), onNext = {}, onDone = {}); GameFeedback() }
         }
-        val wrong = (q.answer + 1) % 4
-        rule.onNodeWithText(q.options[wrong]).performClick()
+        rule.onNodeWithText(q.options[(q.answer + 1) % 4]).performClick()
         rule.waitForIdle()
         rule.mainClock.advanceTimeBy(800)
-        rule.onNodeWithText("Not true – one more chance").assertExists()
+        rule.onNodeWithText("Not true – try another option").assertExists()
         rule.onNodeWithText("See results").assertIsNotEnabled()
         assertEquals(null, store.answers[q.id])
         rule.onRoot().captureRoboImage("screenshots/group2/30_wrong_tap.png")
-        // the same wrong option again does nothing; the right one counts as right
-        rule.onNodeWithText(q.options[wrong]).performClick()
+        // more wrong taps: still nothing counted, the question stays open
+        rule.onNodeWithText(q.options[(q.answer + 2) % 4]).performClick()
+        rule.onNodeWithText(q.options[(q.answer + 3) % 4]).performClick()
+        rule.waitForIdle()
+        rule.mainClock.advanceTimeBy(800)
+        rule.onNodeWithText("Not this one either – keep going").assertExists()
+        rule.onNodeWithText("See results").assertIsNotEnabled()
         assertEquals(null, store.answers[q.id])
+        assertTrue(q.id !in store.missed)
+        rule.onRoot().captureRoboImage("screenshots/group2/32_three_wrong.png")
+        // the right one: answered, never counted wrong
         rule.onNodeWithText(q.options[q.answer]).performClick()
         rule.waitForIdle()
         rule.onNodeWithText("See results").assertIsEnabled()
         assertEquals(true, store.answers[q.id])
+        assertTrue(q.id !in store.missed)
         assertEquals(1, store.comebacks)
         rule.mainClock.advanceTimeBy(300)
         rule.onRoot().captureRoboImage("screenshots/group2/31_wrong_tap_found.png")
-    }
-
-    /** Two wrong taps: the MCQ counts as wrong (it goes to "Answered wrong") and its answer is shown. */
-    @Test fun twoWrongTapsCountAsWrong() {
-        val q = wrongTapQuestion()
-        val store = ProgressStore(PrefsStorage(ctx))
-        shot("32_two_wrong_pre", AppState(repo, store, AndroidPlatform(ctx))) {
-            androidx.compose.foundation.layout.Box { com.appsc.prep.ui.screens.QuizRound("two-wrong", listOf(q), listOf(q), onNext = {}, onDone = {}); GameFeedback() }
-        }
-        rule.onNodeWithText(q.options[(q.answer + 1) % 4]).performClick()
-        rule.waitForIdle()
-        assertEquals(null, store.answers[q.id])
-        rule.onNodeWithText(q.options[(q.answer + 2) % 4]).performClick()
-        rule.waitForIdle()
-        rule.mainClock.advanceTimeBy(800)
-        assertEquals(false, store.answers[q.id])
-        assertTrue(q.id in store.missed)
-        rule.onNodeWithText("Not true – one more chance").assertDoesNotExist()
-        rule.onNodeWithText("See results").assertIsEnabled()
-        rule.onRoot().captureRoboImage("screenshots/group2/32_two_wrong.png")
     }
 
     private fun wrongTapQuestion() = runBlocking { repo.mcq(4) }.rows.values.flatten().first { q ->
