@@ -140,7 +140,7 @@ fun McqEditor(current: Question, edited: Boolean, onDismiss: () -> Unit, onSave:
                     enabled = ok,
                     modifier = Modifier.weight(1.4f).height(50.dp),
                     shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = C.AccentFill),
+                    colors = ButtonDefaults.buttonColors(containerColor = C.AccentFill, disabledContainerColor = C.AccentSoft, disabledContentColor = C.Accent.copy(alpha = 0.75f)),
                 ) { Text("Save", style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold)) }
             }
         }

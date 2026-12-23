@@ -577,7 +577,11 @@ internal fun QuizRound(
                 enabled = answered,
                 modifier = Modifier.weight(1.4f).height(50.dp),
                 shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = C.AccentFill),
+                // before an answer it stays readable (in dark mode too): soft accent, not grey on grey
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = C.AccentFill, contentColor = Color.White,
+                    disabledContainerColor = C.AccentSoft, disabledContentColor = C.Accent.copy(alpha = 0.75f),
+                ),
             ) {
                 Text(
                     if (index == set.size - 1) "See results" else "Next",
@@ -1473,7 +1477,7 @@ private fun ReviewList(
                             onClick = { onNext("new") },
                             modifier = Modifier.weight(1f).height(44.dp),
                             shape = RoundedCornerShape(10.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = C.AccentFill),
+                            colors = ButtonDefaults.buttonColors(containerColor = C.AccentFill, disabledContainerColor = C.AccentSoft, disabledContentColor = C.Accent.copy(alpha = 0.75f)),
                             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp),
                         ) { Text("Practise $left left", style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold), maxLines = 1) }
                     }
@@ -1668,7 +1672,7 @@ private fun ReviewList(
                 enabled = at < shownSet.size - 1,
                 modifier = Modifier.weight(1f).height(50.dp),
                 shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = C.AccentFill),
+                colors = ButtonDefaults.buttonColors(containerColor = C.AccentFill, disabledContainerColor = C.AccentSoft, disabledContentColor = C.Accent.copy(alpha = 0.75f)),
             ) { Text("Next", style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold)) }
         }
     }
@@ -1747,7 +1751,7 @@ private fun Results(
                         onClick = { onNext("new") },
                         modifier = Modifier.fillMaxWidth().height(50.dp),
                         shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = C.AccentFill),
+                        colors = ButtonDefaults.buttonColors(containerColor = C.AccentFill, disabledContainerColor = C.AccentSoft, disabledContentColor = C.Accent.copy(alpha = 0.75f)),
                     ) { Text("Practise the $remaining unattempted", style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold)) }
                     Spacer(Modifier.height(10.dp))
                 }

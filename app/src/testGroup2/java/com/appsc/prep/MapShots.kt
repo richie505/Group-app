@@ -140,7 +140,7 @@ class MapShots {
     @Test fun subjectMapOutline() = shot("34_outline_high_courts") {
         atlas("Polity", "High Courts – seats and benches")
         rule.waitForIdle()
-        rule.onNodeWithText("Outline map practice – name the numbers").performScrollTo().performClick()
+        rule.onNodeWithText("Map practice – name the places").performScrollTo().performClick()
     }
 
     @Test fun subjectMapNews() = shot("35_places_in_news_world") { atlas("Current Affairs", "Places in the news – world") }
@@ -149,15 +149,47 @@ class MapShots {
     @Test fun outlinePractice() = shot("30_outline_passes") {
         atlas("By feature · India", "Mountain passes")
         rule.waitForIdle()
-        rule.onNodeWithText("Outline map practice – name the numbers").performScrollTo().performClick()
+        rule.onNodeWithText("Map practice – name the places").performScrollTo().performClick()
         rule.waitForIdle()
-        assertTrue(rule.onAllNodesWithText("What is number", substring = true).fetchSemanticsNodes().isNotEmpty())
+        // asked by what it is, not by its number
+        assertTrue(rule.onAllNodesWithText("What is number", substring = true).fetchSemanticsNodes().isEmpty())
+        assertTrue(rule.onAllNodesWithText("Which pass in ", substring = true).fetchSemanticsNodes().isNotEmpty())
+        assertTrue(rule.onAllNodesWithText("Skip").fetchSemanticsNodes().isNotEmpty())
+    }
+
+    /** Outline practice on the political map asks "What is the capital of <State>?", with Previous / Skip / Next. */
+    @Test fun outlineCapitals() = shot("36_outline_capitals") {
+        atlas("Atlas · India")
+        rule.waitForIdle()
+        rule.onNodeWithText("Map practice – name the places").performScrollTo().performClick()
+        rule.waitForIdle()
+        // asked by what the place is (a capital by its State), never by its number
+        assertTrue(rule.onAllNodesWithText("What is number", substring = true).fetchSemanticsNodes().isEmpty())
+        assertTrue((rule.onAllNodesWithText("What is the capital of", substring = true).fetchSemanticsNodes() +
+            rule.onAllNodesWithText("Which ", substring = true).fetchSemanticsNodes()).isNotEmpty())
+        rule.onNodeWithText("Skip").performScrollTo().performClick()
+        rule.waitForIdle()
+        assertTrue(rule.onAllNodesWithText("Previous").fetchSemanticsNodes().isNotEmpty())
+    }
+
+    /** Dark mode: the map practice on the political atlas, with readable boxes on the map and a dark card. */
+    @Test fun darkMapPractice() {
+        com.appsc.prep.ui.theme.C.dark = true
+        try {
+            shot("37_dark_map_practice") {
+                atlas("Atlas · India")
+                rule.waitForIdle()
+                rule.onNodeWithText("Map practice – name the places").performScrollTo().performClick()
+            }
+        } finally {
+            com.appsc.prep.ui.theme.C.dark = false
+        }
     }
 
     @Test fun outlineRivers() = shot("31_outline_rivers") {
         atlas("By feature · India", "Rivers")
         rule.waitForIdle()
-        rule.onNodeWithText("Outline map practice – name the numbers").performScrollTo().performClick()
+        rule.onNodeWithText("Map practice – name the places").performScrollTo().performClick()
     }
 
     @Test fun outlineDiagram() = shot("32_outline_diagram") {

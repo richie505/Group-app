@@ -217,7 +217,7 @@ fun McqSearchSheet(
                         androidx.compose.material3.Button(
                             onClick = { viaBing = false; holder?.retry() },
                             modifier = Modifier.fillMaxWidth(),
-                            colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = C.AccentFill),
+                            colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = C.AccentFill, disabledContainerColor = C.AccentSoft, disabledContentColor = C.Accent.copy(alpha = 0.75f)),
                         ) { Text("Try again") }
                         androidx.compose.material3.OutlinedButton(onClick = { platform.openInBrowser(google) }, modifier = Modifier.fillMaxWidth()) {
                             Text("Open in Chrome")

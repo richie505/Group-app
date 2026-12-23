@@ -847,7 +847,7 @@ private fun PracticeTodayCard(nav: Nav) {
                 onClick = { nav.quiz("session", 0, next, "all") },
                 modifier = Modifier.fillMaxWidth().height(52.dp),
                 shape = RoundedCornerShape(12.dp),
-                colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = C.AccentFill),
+                colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = C.AccentFill, disabledContainerColor = C.AccentSoft, disabledContentColor = C.Accent.copy(alpha = 0.75f)),
             ) {
                 Text(
                     if (next <= t.sessions) "Start session $next of ${t.sessions} · ${t.session} MCQs" else "Optional stretch session · ${t.session} MCQs",

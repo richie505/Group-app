@@ -916,7 +916,7 @@ private fun EditsCard() {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 androidx.compose.material3.Button(
                     onClick = { app.platform.share("MCQ corrections", store.editsExport()) },
-                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = C.AccentFill),
+                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = C.AccentFill, disabledContainerColor = C.AccentSoft, disabledContentColor = C.Accent.copy(alpha = 0.75f)),
                     modifier = Modifier.weight(1f),
                 ) { Text("Share") }
                 if (save != null) {
