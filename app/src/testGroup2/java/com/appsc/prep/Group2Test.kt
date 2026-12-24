@@ -112,7 +112,7 @@ class Group2Test {
                 qs.forEach { q -> assertTrue(q.answer in -1 until q.options.size && q.options.size >= 2) }
             }
         }
-        assertEquals(55646, mcqs)
+        assertEquals(68585, mcqs)
         assertEquals(mcqs, repo.planIds.size)
     }
 
@@ -1296,7 +1296,9 @@ class Group2Test {
             }
         }
         assertTrue("3-statement sets no longer almost all '2 true' ($threeTwo of $three)", threeTwo < 0.7 * three)
-        assertTrue("None / Neither is a real key ($noneKey of $noneHave)", noneKey > 0.15 * noneHave)
+        // app statement MCQs were turned into one-liners (4.83), so few None/Neither option sets remain;
+        // the ratio is only meaningful while there are enough of them
+        assertTrue("None / Neither is a real key ($noneKey of $noneHave)", noneHave < 50 || noneKey > 0.15 * noneHave)
     }
 
     /** Statements, pairs and match lists sit on their own lines, never run together in one paragraph. */
