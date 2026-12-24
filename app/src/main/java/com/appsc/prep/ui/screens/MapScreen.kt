@@ -137,6 +137,7 @@ fun MapScreen(nav: Nav) {
                 onArea = { if (outline == null) { itemIx = -1; area = it } },
                 quizMode = quiz != null && quiz!!.result == null, focus = focus, outline = outline != null,
                 only = outline?.kind?.let { OutlineQuiz.numbered(layer, it).toSet() },
+                follow = outline?.target ?: -1,
                 onPoint = { lon, lat ->
                     val q = quiz ?: return@MapCanvas
                     val t = layer.items[q.target].at!!
@@ -381,6 +382,8 @@ private fun MapCanvas(
     outline: Boolean = false,
     /** Practice of one kind of feature: only these items are drawn and tappable; null = all. */
     only: Set<Int>? = null,
+    /** Map practice: the asked item, which the map moves to and zooms in on (-1: none). */
+    follow: Int = -1,
 ) {
     var size by remember { mutableStateOf(IntSize.Zero) }
     // one kind practised alone is numbered 1, 2, 3 ... among itself
@@ -411,6 +414,23 @@ private fun MapCanvas(
         val z = if (layer.view == "W") 4f else 3f
         zoom = z
         pan = Offset(size.width / 2f - p.x(at.first) * z, size.height / 2f - p.y(at.second) * z)
+    }
+    // map practice: each question brings its place into view (the middle of a river's longest stretch)
+    androidx.compose.runtime.LaunchedEffect(follow, proj) {
+        val p = proj ?: return@LaunchedEffect
+        val it = layer.items.getOrNull(follow) ?: return@LaunchedEffect
+        val at = it.at ?: it.lines.maxByOrNull { l -> l.size }?.let { l -> val k = l.size / 4 * 2; l[k] to l[k + 1] } ?: return@LaunchedEffect
+        val z = maxOf(zoom, when (layer.view) { "W" -> 3f; "AP" -> 1.8f; "D" -> 1f; else -> 2.2f })
+        val target = Offset(size.width / 2f - p.x(at.first) * z, size.height / 2f - p.y(at.second) * z)
+        val from = pan; val z0 = zoom
+        // a short glide rather than a jump
+        val steps = 12
+        for (s in 1..steps) {
+            val f = s / steps.toFloat()
+            zoom = z0 + (z - z0) * f
+            pan = Offset(from.x + (target.x - from.x) * f, from.y + (target.y - from.y) * f)
+            kotlinx.coroutines.delay(16)
+        }
     }
     val statePaths = remember(proj) { proj?.let { p -> data.states.map { it.name to p.path(it.rings, true) } } }
     val countryPaths = remember(proj) { proj?.let { p -> data.countries.map { p.path(it.rings, true) } } }
