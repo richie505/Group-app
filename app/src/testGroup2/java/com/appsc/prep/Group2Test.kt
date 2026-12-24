@@ -112,7 +112,7 @@ class Group2Test {
                 qs.forEach { q -> assertTrue(q.answer in -1 until q.options.size && q.options.size >= 2) }
             }
         }
-        assertEquals(68580, mcqs)
+        assertEquals(68580, mcqs) // switch off (tests' default): every MCQ
         assertEquals(mcqs, repo.planIds.size)
     }
 
@@ -301,7 +301,7 @@ class Group2Test {
     @Test fun mcqStreamMatchesTheTreeParser() {
         for (b in 1..6) {
             val a = runBlocking { repo.mcq(b) }
-            val t = repo.parseMcqTree(b)
+            val t = repo.without(repo.parseMcqTree(b), repo.skipped) // the stream leaves out what this way skips
             assertEquals("book $b rows", t.rows, a.rows)
             assertEquals("book $b units", t.units, a.units)
             assertEquals("book $b subs", t.subs, a.subs)
@@ -1231,15 +1231,44 @@ class Group2Test {
         assertEquals(a0, store.answers.size)
     }
 
-    /** "One-liners only" (on by default) hides the long PYQs that have one-liners; off shows them again. */
-    @Test fun oneLinersOnlyHidesLongPyqs() {
-        assertTrue("${repo.longPyqs.size}", repo.longPyqs.size >= 6000)
-        assertTrue("yd031c18ba19" in repo.longPyqs)
+    /** "One-liners only": on leaves out the long PYQs that have one-liners (their one-liners stay); off shows every
+     *  MCQ. Every count matches what practice shows, either way. */
+    @Test fun oneLinersOnlyHidesLongPyqs() = runBlocking {
         val store = ProgressStore(PrefsStorage(ctx))
-        assertTrue(store.oneLinersOnly)
+        assertTrue(store.oneLinersOnly) // on by default
         store.changeOneLinersOnly(false)
         assertTrue(!ProgressStore(PrefsStorage(ctx)).oneLinersOnly)
         store.changeOneLinersOnly(true)
+        val on = Repository({ null }, true) { ctx.assets.open(it) }
+        val off = Repository({ null }, false) { ctx.assets.open(it) }
+        assertTrue("yd031c18ba19" in on.longPyqs) // a long statement PYQ
+        assertTrue("yd031c18ba19~o1" in on.madeOneLiners)
+        for ((r, hide, show) in listOf(Triple(on, on.longPyqs, on.madeOneLiners), Triple(off, emptySet<String>(), off.longPyqs + off.madeOneLiners))) {
+            var n = 0; var shown = 0
+            for (b in 1..6) {
+                val m = r.mcq(b)
+                m.rows.forEach { (ri, qs) ->
+                    assertEquals("$b:$ri", r.index[b - 1].rows[ri].questionCount, qs.size)
+                    assertEquals("$b:$ri subs", qs.size, m.subs[ri]?.size ?: qs.size)
+                    assertTrue(qs.none { it.id in hide })
+                    n += qs.size; shown += qs.count { it.id in show }
+                }
+            }
+            assertEquals(show.size, shown)
+            assertEquals(n, r.planIds.size)
+            assertTrue(r.planIds.none { it in hide })
+            assertTrue(r.mapData!!.layers.all { l -> l.items.all { i -> i.pyqs.none { it in hide } } })
+            assertTrue(r.notesOrder.none { it.first in hide })
+            // a syllabus line's count is what its practice shows
+            for (leaf in r.syllabus!!.leaves.filter { l -> on.syllabus!!.leaves.first { it.code == l.code }.q != off.syllabus!!.leaves.first { it.code == l.code }.q }.take(3)) {
+                assertEquals(leaf.code, (1..6).sumOf { b -> r.mcqWhere(b) { it.leaf == leaf.code }.size }, leaf.q)
+            }
+        }
+        assertEquals(68580 - on.longPyqs.size, on.planIds.size)
+        // a full official paper keeps every question
+        val paper = on.syllabus!!.papers.first { p -> p.ids.any { it in on.longPyqs } }
+        val inApp = (1..6).flatMap { b -> off.mcq(b).rows.values.flatten().map { it.id } }.toHashSet()
+        assertEquals(paper.ids.count { it in inApp }, on.paperQuestions(paper.ids).size)
     }
 
     /** A section opened from the Group 2 Geography list steps through that list, even when it lives in another book. */
