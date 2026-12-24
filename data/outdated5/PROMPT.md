@@ -52,6 +52,10 @@ Output `data/outdated5/out_<NN>.jsonl`, one line per input line, same order:
   The 106th Amendment (women's reservation) is in force from 16 April 2026. AP's revised estimates of 10 December
   2026 use the 2022-23 base: 2025-26 per capita income Rs 2,70,508; GVA shares services 39.06%, agriculture
   34.10%, industry 26.83% (older-base figures such as Rs 2,94,507 / services ~43% are superseded).
+  Kerala is officially "Keralam" from 25 August 2026 (Kerala (Alteration of Name) Act, 2026); do not rewrite a
+  question just for the name unless it asks about the State's name or renaming.
+  RBI repo rate is 6.00% (MPC, 4 December 2026: +50 bps). Agriculture Census 2021-22 figures released in December
+  2026 are a draft - do not use them.
 - Group 2 level only; no Mental Ability content.
 
 Keep scratch files under /tmp/claude-0/outdated5_<NN>/. Never use the Anthropic API. Do not commit, push or run git.
