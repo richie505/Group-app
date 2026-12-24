@@ -82,7 +82,7 @@ def write_jobs(names):
                 ref = next((x for x in nl.get(q["id"], []) if x.startswith(f"{b}:")), None)
                 if ref:
                     if b not in books:
-                        books[b] = J(f"{C}/book{b}.json")
+                        books[b] = base(f"book{b}.json")
                     bk = books[b]
                     o["note"] = od.text_of(bk, ref)
                 got[q["id"]] = o
@@ -231,14 +231,13 @@ def apply():
 
 
 def apply_notes(notes, links):
-    """The notes line an updated MCQ is linked to (as outdated_stats.apply does); safe to run again."""
-    n, books = 0, {}
+    """The notes line an updated MCQ is linked to (as outdated_stats.apply does). The notes are rebuilt from BASE each
+    time, so a corrected answer file replaces the line written before."""
+    n, books = 0, {b: base(f"book{b}.json") for b in range(1, 7)}
     for b, qid, old, new in notes:
         for ref in links.get(qid, []):
             if not ref.startswith(f"{b}:"):
                 continue
-            if b not in books:
-                books[b] = J(f"{C}/book{b}.json")
             bk = books[b]
             rows = [x for u in bk["units"] for x in u["rows"]]
             _, r, k, pth = ref.split(":")

@@ -19,3 +19,7 @@
 - cpab5347b66e55 (j0031): no Sabarimala verdict found as of 24 Dec 2026; cp75019d727235 one source seen only as a search summary.
 - cp64f8471c8999 (j0014): ~838 Mt national total may be dated; cpdc1ee36e75d5 (j0016): newer solar figure rests on one weak source (kept).
 - ne549ffa6401, ca3308dfc8fba1 (j0015/16): substantially rewritten app MCQs.
+- cp7c011da4c7b7 (j0035): keyed "All of the above" though its explanation says statement 2 is wrong.
+- cpe4d7511803c9 (j0036): kept at September CPI while cz6f54e2188e96 moved to November.
+- cpcb7a3bdb7658 (j0037): statement 3 (Rs 40 lakh threshold) seems wrongly credited to GST 2.0.
+- Many source pages across jobs refused direct fetching (403); those facts were confirmed from search-result text.
