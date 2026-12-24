@@ -7,7 +7,7 @@ of them each section and syllabus line holds, so every count in the app matches 
 """
 import collections, glob, json, os, re, subprocess, sys
 
-A = "app/src/group2/assets"
+A = sys.argv[1] if len(sys.argv) > 1 else "app/src/group2/assets"
 J = lambda p: json.load(open(f"{A}/{p}", encoding="utf8"))
 def W(p, o): json.dump(o, open(f"{A}/{p}", "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
 PYQ = lambda q: (q.get("src") or "") not in ("app", "rocket", "ca", "?", "")

@@ -55,9 +55,25 @@ class AppscTest {
             m.rows.forEach { (ri, qs) -> assertEquals("$b:$ri", repo.index[b - 1].rows[ri].questionCount, qs.size); n += qs.size }
             assertTrue(repo.book(b).rows.isNotEmpty())
         }
-        assertEquals(84178, n)
+        assertEquals(100064, n) // APPSC's 84,178, Group 2's one-liners (14,106) and PYQs / current affairs it lacked
         assertTrue(repo.plan.days.isNotEmpty())
         assertEquals(n, repo.planIds.size)
+    }
+
+    /** What APPSC takes from Group 2 (tools/appsc_from_g2.py): one-liners and the switch, updated MCQs, the map. */
+    @Test fun followsGroup2() = runBlocking {
+        val on = Repository({ null }, true) { ctx.assets.open(it) }
+        assertTrue(on.longPyqs.size > 8000 && on.madeOneLiners.size > 14000)
+        for (b in 1..6) on.mcq(b).rows.forEach { (ri, qs) ->
+            assertEquals("$b:$ri", on.index[b - 1].rows[ri].questionCount, qs.size)
+            assertTrue(qs.none { it.id in on.longPyqs })
+        }
+        assertEquals(on.planIds.size, 100064 - on.longPyqs.size)
+        val map = repo.mapData!!
+        assertTrue(map.layers.size > 100)
+        val ids = (1..6).flatMap { b -> repo.mcq(b).rows.values.flatten().map { it.id } }.toHashSet()
+        assertTrue(map.layers.all { l -> l.items.all { i -> i.pyqs.all { it in ids } } })
+        assertTrue(map.layers.all { l -> l.items.all { i -> i.page == null || repo.index[i.page!!.first - 1].rows.size > i.page!!.second } })
     }
 
     @Test fun mainScreensOpen() {

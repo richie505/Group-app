@@ -88,7 +88,7 @@ fun McqsScreen(nav: Nav) {
                 }
             }
             // one-liners only (the default): the long statement / match PYQs that have one-liners stay out of practice
-            item {
+            if (app.repo.longPyqs.isNotEmpty()) item {
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
