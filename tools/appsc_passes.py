@@ -81,7 +81,9 @@ def write_jobs(names):
                     o["xs"] = q["xs"][:6]
                 ref = next((x for x in nl.get(q["id"], []) if x.startswith(f"{b}:")), None)
                 if ref:
-                    bk = books.setdefault(b, J(f"{C}/book{b}.json"))
+                    if b not in books:
+                        books[b] = J(f"{C}/book{b}.json")
+                    bk = books[b]
                     o["note"] = od.text_of(bk, ref)
                 got[q["id"]] = o
     os.makedirs(f"{D}/jobs", exist_ok=True)
@@ -235,7 +237,9 @@ def apply_notes(notes, links):
         for ref in links.get(qid, []):
             if not ref.startswith(f"{b}:"):
                 continue
-            bk = books.setdefault(b, J(f"{C}/book{b}.json"))
+            if b not in books:
+                books[b] = J(f"{C}/book{b}.json")
+            bk = books[b]
             rows = [x for u in bk["units"] for x in u["rows"]]
             _, r, k, pth = ref.split(":")
             bi, *ri = pth.split(".")
