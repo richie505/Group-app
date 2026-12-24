@@ -153,7 +153,7 @@ class MapShots {
         rule.waitForIdle()
         // asked by what it is, not by its number
         assertTrue(rule.onAllNodesWithText("What is number", substring = true).fetchSemanticsNodes().isEmpty())
-        assertTrue(rule.onAllNodesWithText("Which pass in ", substring = true).fetchSemanticsNodes().isNotEmpty())
+        assertTrue(rule.onAllNodesWithText("Which pass", substring = true).fetchSemanticsNodes().isNotEmpty())
         assertTrue(rule.onAllNodesWithText("Skip").fetchSemanticsNodes().isNotEmpty())
     }
 
@@ -184,6 +184,17 @@ class MapShots {
         } finally {
             com.appsc.prep.ui.theme.C.dark = false
         }
+    }
+
+    /** The physical atlas can be practised one kind at a time (rivers, ranges, plateaus ...), like the by-feature maps. */
+    @Test fun practiceByFeature() = shot("38_practice_rivers_only") {
+        atlas("Atlas · India", "India – physical (relief, ranges, rivers, passes)")
+        rule.waitForIdle()
+        rule.onNodeWithText("Or practise one kind at a time:").performScrollTo()
+        rule.onNodeWithText("Rivers", substring = true).performScrollTo().performClick()
+        rule.waitForIdle()
+        assertTrue(rule.onAllNodesWithText("MAP PRACTICE · RIVERS", substring = true).fetchSemanticsNodes().isNotEmpty())
+        assertTrue(rule.onAllNodesWithText("Which river", substring = true).fetchSemanticsNodes().isNotEmpty())
     }
 
     @Test fun outlineRivers() = shot("31_outline_rivers") {
