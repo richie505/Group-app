@@ -17,9 +17,12 @@ For EVERY line decide:
   major newspaper. No facts from memory. Also apply the owner's theme rule: an MCQ on an old or minor scheme,
   portal or programme matters through the most recent development on the SAME theme - give that.
 
+
+**How to work (required):** judge every line on its own and give it its own short `why` (e.g. "Act of 1919, fixed", "checked: still 11 classical languages (PIB, The Hindu)"). Never stamp a batch of lines with one verdict by script. Web-search every line whose fact can change - recent events, awards (Padma, Nobel, sports), GI tags, UNESCO listings, office-holders, counts, ranks, districts, schemes, laws, anything dated 2015 or later - before keeping it.
+
 Output `data/outdated5/out_<NN>.jsonl`, one line per input line, same order:
 ```
-{"id": "...", "action": "keep", "why": "fixed fact"}
+{"id": "...", "action": "keep", "why": "Regulating Act 1773 - fixed history"}
 {"id": "...", "action": "update", "year": "2026", "sources": ["https://...", "https://..."],
  "s": "...", "o": ["...","...","...","..."], "a": 1, "x": "...",        <- app MCQs only (pyq false)
  "latest": "...",                                                       <- PYQs only (pyq true)
@@ -37,7 +40,15 @@ Output `data/outdated5/out_<NN>.jsonl`, one line per input line, same order:
   EPS 2026 replaced EPS 1995; AP Budget 2026-27 presented 14 Feb 2026 by Payyavula Keshav; India's 2025 GDP rank
   is 6th (IMF); HDI 2025 is 0.700, rank 127 (HDR 2026); DAY-NRLM renamed March 2016; Red Sanders is Endangered
   (IUCN 2021); Yogeshwar Dutt's 2012 medal stayed bronze; AP's Universal Health Policy is approved (Sep 2025),
-  not confirmed as rolled out.
+  not confirmed as rolled out; the Supreme Court's sanctioned strength is 38 including the CJI (Supreme Court
+  (Number of Judges) Amendment Act, 2026, in force from 16 May 2026); the Constitution (107th Amendment) Act, 2026
+  (in force 12 December 2026, with the Delimitation Act, 2026) raised the Lok Sabha ceiling to 850 (815 States + 35
+  UTs) and the Assembly ceiling to 650 (minimum 60), froze inter-State seat allocation till 2051 and tied women's
+  reservation to the next delimitation; the Rs 1 lakh crore Economic Stabilisation Fund came through the 2025-26
+  Supplementary Demands (March 2026), not the 2026-27 Budget; the PMO moved to Seva Teerth on 13 February 2026.
+  AP has 28 districts from 31 December 2025 / 1 January 2026: Markapuram (from Prakasam's Markapuram and Kanigiri
+  divisions) and Polavaram (from Alluri Sitharama Raju's Rampachodavaram and Chinturu divisions) were added;
+  Madanapalle was proposed but not formed.
 - Group 2 level only; no Mental Ability content.
 
 Keep scratch files under /tmp/claude-0/outdated5_<NN>/. Never use the Anthropic API. Do not commit, push or run git.
