@@ -65,3 +65,8 @@ data/g2dupn/jobs/
 data/gapfill/jobs/
 data/factfill/jobs/
 data/matchsplit2/jobs/
+# APPSC passes: the helpers' answers are committed, their input files are regenerated
+!data/appsc/oneliners/out/
+!data/appsc/latest/out/
+data/appsc/jobs/
+data/appsc/oneliners/jobs/

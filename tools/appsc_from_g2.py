@@ -12,9 +12,11 @@ Starts from APPSC Complete as it was (commit BASE, the 9 Dec content) and takes 
   added: they ask what APPSC's notes MCQs already ask;
 - the Map tab (map.json, atlas.json): each notes page and section it points to mapped the same way, its MCQ lists
   kept to the MCQs this app has.
+Last step: APPSC's own one-liners and latest-fact updates for the MCQs Group 2 never had (tools/appsc_passes.py,
+data/appsc/).
 Group 2's notes edits are not carried over (the pages differ); APPSC's own MCQs that Group 2 never had stay as they are.
 """
-import collections, json, re, subprocess
+import collections, json, re, subprocess, sys
 
 C, G = "app/src/complete/assets", "app/src/group2/assets"
 BASE = "aa90637e9"
@@ -120,3 +122,4 @@ for kind in at.get("aq", {}).values():
     for k in list(kind): kind[k] = [i for i in kind[k] if i in have]
 W(f"{C}/atlas.json", at)
 print(dict(n), "| sections mapped:", len(rowmap), "| total MCQs:", len(have))
+subprocess.run([sys.executable, "tools/appsc_passes.py", "apply"], check=True)
