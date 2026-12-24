@@ -96,9 +96,11 @@ class MainActivity : ComponentActivity() {
                 checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
             ) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         }
+        val store = ProgressStore(PrefsStorage(applicationContext))
         val app = AppState(
-            Repository({ com.appsc.prep.platform.CaUpdater.read(applicationContext) }) { applicationContext.assets.open(it) },
-            ProgressStore(PrefsStorage(applicationContext)),
+            // "One-liners only" is applied as the notes and MCQs are read, so every count matches what practice shows
+            Repository({ com.appsc.prep.platform.CaUpdater.read(applicationContext) }, store.oneLinersOnly) { applicationContext.assets.open(it) },
+            store,
             AndroidPlatform(applicationContext),
         )
         // current affairs top-up: a quiet check for newer news on every open (at most every 10 minutes); a new

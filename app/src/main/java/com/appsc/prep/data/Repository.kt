@@ -18,7 +18,15 @@ import java.io.InputStream
 import java.time.LocalDate
 
 /** Loads the bundled notes and plan from assets ([open] reads one by name). Books are loaded lazily and cached. */
-class Repository(private val caPackText: () -> String? = { null }, private val open: (String) -> InputStream) {
+class Repository(
+    private val caPackText: () -> String? = { null },
+    /** "One-liners only" (ProgressStore.oneLinersOnly). On: the one-liners, without the MCQs they were made from.
+     *  Off: the MCQs as they were, without any one-liner made from them. Applied everywhere - practice sets,
+     *  section / subsection / syllabus counts, the plan, the map - so every count matches what shows. A full
+     *  official paper always has all its questions ([paperQuestions]). Set at start; a change rebuilds the app. */
+    val oneLinersOnly: Boolean = false,
+    private val open: (String) -> InputStream,
+) {
 
     // ---- Current Affairs top-up downloaded by the app (tools/ca_topup.py publishes data/catopup/ca_update.json) ----
 
@@ -432,7 +440,8 @@ class Repository(private val caPackText: () -> String? = { null }, private val o
     /** APPSC Complete: each plan day's MCQ ids (planmcq.json, tools/build_plan_mcq.py); empty elsewhere. */
     val planMcqs: DueMcqs.PlanMcqs by lazy {
         val ids = runCatching { readJson("planmcq.json").jsonArray.map { d -> d.jsonArray.map { it.jsonPrimitive.content } } }.getOrDefault(emptyList())
-        DueMcqs.PlanMcqs(plan.days.zip(ids))
+        val skip = skipped
+        DueMcqs.PlanMcqs(plan.days.zip(if (skip.isEmpty()) ids else ids.map { d -> d.filter { it !in skip } }))
     }
 
     /**
@@ -449,13 +458,33 @@ class Repository(private val caPackText: () -> String? = { null }, private val o
                     val sb = subs?.get(r)?.jsonArray?.map { it.jsonPrimitive.int }
                     qs.jsonArray.mapIndexed { i, q -> q.jsonObject["id"]!!.jsonPrimitive.content to "${b.id}:$r:${sb?.getOrNull(i) ?: -1}" }
                 }
-            }
+            }.let { all -> val skip = skipped; if (skip.isEmpty()) all else all.filter { it.first !in skip } }
         }.getOrDefault(emptyList())
     }
 
     /** APPSC Complete: every MCQ id in this app (all of them are on a plan day); empty elsewhere. */
     /** PYQs kept as asked that have one-liners made from them (ids "<id>~o1" ...): hidden with "One-liners only". */
-    val longPyqs: Set<String> by lazy { planIds.filter { it.endsWith("~o1") }.map { it.removeSuffix("~o1") }.toHashSet() }
+    val longPyqs: Set<String> by lazy { ol.orig }
+
+    /** The one-liners made from MCQs (ids "<id>~oN"). */
+    val madeOneLiners: Set<String> by lazy { ol.made }
+
+    /** oneliners.json (tools/build_oneliners.py): what each way leaves out, and how many per section / syllabus line. */
+    private class OneLiners(val orig: Set<String>, val made: Set<String>, val c: Map<String, Map<String, Int>>) {
+        fun n(k: String, key: String) = c[k]?.get(key) ?: 0
+    }
+    private val ol: OneLiners by lazy {
+        runCatching {
+            val o = readJson("oneliners.json").jsonObject
+            fun ids(k: String) = o[k]!!.jsonArray.map { it.jsonPrimitive.content }.toHashSet()
+            OneLiners(ids("orig"), ids("made"), listOf("rowsO", "rowsM", "leavesO", "leavesOP", "leavesM").associateWith { k ->
+                o[k]?.jsonObject?.mapValues { it.value.jsonPrimitive.int }.orEmpty()
+            })
+        }.getOrDefault(OneLiners(emptySet(), emptySet(), emptyMap()))
+    }
+
+    /** What this way of practising leaves out: the originals (one-liners on) or the one-liners (off). */
+    val skipped: Set<String> get() = if (oneLinersOnly) ol.orig else ol.made
 
     val planIds: Set<String> by lazy { planMcqs.days.flatMap { it.second }.toHashSet() }
 
@@ -499,7 +528,8 @@ class Repository(private val caPackText: () -> String? = { null }, private val o
                                     SylLeaf(
                                         l.str("code"), l.str("text"), p.str("text"),
                                         l.jsonObject["rows"]!!.jsonArray.map { x -> x.jsonArray[0].jsonPrimitive.int to x.jsonArray[1].jsonPrimitive.int },
-                                        l.intOr("q"), l.intOr("pyq"), l.intOr("g2"),
+                                        l.intOr("q") - ol.n(if (oneLinersOnly) "leavesO" else "leavesM", l.str("code")),
+                                        l.intOr("pyq") - (if (oneLinersOnly) ol.n("leavesOP", l.str("code")) else 0), l.intOr("g2"),
                                         l.jsonObject["years"]?.jsonArray?.map { it.jsonPrimitive.int } ?: emptyList(), l.str("pri"),
                                     )
                                 })
@@ -586,7 +616,30 @@ class Repository(private val caPackText: () -> String? = { null }, private val o
      * Reads mcq<id>.json as a stream, question by question: the file (up to 20 MB) is never held as one string or
      * as a JSON tree, so opening a book's MCQs needs only the memory of the questions themselves.
      */
-    private fun readMcq(id: Int): BookMcq = withCa(McqStream.read(open("mcq$id.json"), id), id)
+    private fun readMcq(id: Int): BookMcq = withCa(McqStream.read(open("mcq$id.json"), id), id).let { val s = skipped; if (s.isEmpty()) it else without(it, s) }
+
+    /** A book's MCQs without [skip] (rows, their subsections in step, units). */
+    internal fun without(b: BookMcq, skip: Set<String>): BookMcq {
+        val rows = HashMap<Int, List<Question>>(); val subs = HashMap<Int, List<Int>>()
+        b.rows.forEach { (r, qs) ->
+            val s = b.subs[r]
+            val keep = qs.indices.filter { qs[it].id !in skip }
+            rows[r] = keep.map { qs[it] }
+            if (s != null) subs[r] = keep.map { s.getOrElse(it) { -1 } }
+        }
+        return BookMcq(rows, b.units.mapValues { (_, qs) -> qs.filter { it.id !in skip } }, subs)
+    }
+
+    /** A full official paper's questions in its order, every one of them (also with "One-liners only"). */
+    suspend fun paperQuestions(ids: List<String>): List<Question> {
+        val want = ids.toHashSet()
+        val got = HashMap<String, Question>()
+        for (b in index) {
+            withContext(Dispatchers.IO) { withCa(McqStream.read(open("mcq${b.id}.json"), b.id), b.id) }.rows.values.flatten()
+                .forEach { if (it.id in want) got[it.id] = it }
+        }
+        return ids.mapNotNull { got[it] }
+    }
 
     /**
      * A book's section MCQs that pass [keep]. A book not loaded yet is read and dropped again, not kept, so going
@@ -636,7 +689,8 @@ class Repository(private val caPackText: () -> String? = { null }, private val o
     /** Group 2: the Map tab's data (map.json, tools/map_build.py); null in the other apps. */
     /** maps drawn under map-based questions (qmaps.json), by question id */
     val questionMaps: Map<String, QuestionMap> by lazy { runCatching { QuestionMap.parse(readJson("qmaps.json")) }.getOrNull().orEmpty() }
-    val mapData: MapData? by lazy { runCatching { MapData.parse(readJson("map.json"), runCatching { readJson("atlas.json") }.getOrNull()) }.getOrNull() }
+    val mapData: MapData? by lazy { runCatching { MapData.parse(readJson("map.json"), runCatching { readJson("atlas.json") }.getOrNull(), skipped) }.getOrNull() }
+
 
     /** Whether this app has a Map tab (checked without reading the map). */
     val hasMap: Boolean by lazy { runCatching { open("map.json").close(); true }.getOrDefault(false) }
@@ -797,7 +851,7 @@ class Repository(private val caPackText: () -> String? = { null }, private val o
                         book = id, index = i, unitIndex = r.intOr("u"), codes = r.strList("codes"),
                         title = r.str("title"), tag = r.str("tag"), pyq = r.str("pyq"),
                         p1 = r.intOr("p1"), p2 = r.intOr("p2"), subsectionCount = r.intOr("n"),
-                        questionCount = r.intOr("q"),
+                        questionCount = r.intOr("q") - ol.n(if (oneLinersOnly) "rowsO" else "rowsM", "$id:$i"),
                         hidden = (r.jsonObject["hide"] as? JsonPrimitive)?.booleanOrNull == true,
                     )
                 },

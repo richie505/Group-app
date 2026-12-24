@@ -33,7 +33,7 @@ class MapData(
         /** A quiz index for an item ("map" quiz kind): layer * 1000 + item; item 999 = every PYQ of the layer. */
         fun quizIndex(layer: Int, item: Int) = layer * 1000 + item
 
-        fun parse(e: JsonElement, atlasJson: JsonElement? = null): MapData {
+        fun parse(e: JsonElement, atlasJson: JsonElement? = null, skip: Set<String> = emptySet()): MapData {
             val o = e.jsonObject
             fun areas(k: String) = o[k]?.jsonArray?.map { a ->
                 MapArea(a.jsonObject.str("n"), a.jsonObject["p"]!!.jsonArray.map { ring -> pairs(ring.jsonArray) })
@@ -42,7 +42,7 @@ class MapData(
                 o.str("src"), areas("states"), areas("districts"),
                 countries = areas("countries"),
                 plates = o["plates"]?.jsonArray?.map { pairs(it.jsonArray) }.orEmpty(),
-                atlas = atlasJson?.let { runCatching { Atlas.parse(it.jsonObject) }.getOrNull() },
+                atlas = atlasJson?.let { runCatching { Atlas.parse(it.jsonObject, skip) }.getOrNull() },
                 layers =
                 o["layers"]!!.jsonArray.map { l ->
                     val lo = l.jsonObject
@@ -73,7 +73,7 @@ class MapData(
                                     MapFact(a[0].jsonPrimitive.content, a[1].jsonPrimitive.int, a[2].jsonPrimitive.int, a[3].jsonPrimitive.int)
                                 }.orEmpty(),
                                 page = (io["l"] as? JsonArray)?.let { Triple(it[0].jsonPrimitive.int, it[1].jsonPrimitive.int, it[2].jsonPrimitive.int) },
-                                pyqs = io["q"]?.jsonArray?.map { it.jsonPrimitive.content }.orEmpty(),
+                                pyqs = io["q"]?.jsonArray?.map { it.jsonPrimitive.content }.orEmpty().filter { it !in skip },
                                 color = io.str("c").removePrefix("#").toLongOrNull(16)?.let { it or 0xFF000000 },
                                 arrow = io.int("ar") == 1,
                                 regionLabel = io.int("lab") == 1,
@@ -155,7 +155,7 @@ class Atlas(
     val areaMcqs: Map<Char, Map<String, List<String>>> = emptyMap(),
 ) {
     companion object {
-        fun parse(o: JsonObject): Atlas {
+        fun parse(o: JsonObject, skip: Set<String> = emptySet()): Atlas {
             fun rings(a: JsonElement?) = a?.jsonArray?.map { MapData.flat(it.jsonArray) }.orEmpty()
             fun bands(a: JsonElement?) = a?.jsonArray?.map { b -> AtlasBand(b.jsonObject["e"]!!.jsonPrimitive.int, rings(b.jsonObject["r"])) }.orEmpty()
             val views = o["relief"]!!.jsonObject.mapValues { (_, v) ->
@@ -166,7 +166,7 @@ class Atlas(
             val labels = o["lab"]!!.jsonObject.entries.associate { (k, v) ->
                 k[0] to v.jsonObject.mapValues { val a = it.value.jsonArray; a[0].jsonPrimitive.float to a[1].jsonPrimitive.float }
             }
-            val aq = o["aq"]?.jsonObject?.entries?.associate { (k, v) -> k[0] to v.jsonObject.mapValues { e -> e.value.jsonArray.map { it.jsonPrimitive.content } } }.orEmpty()
+            val aq = o["aq"]?.jsonObject?.entries?.associate { (k, v) -> k[0] to v.jsonObject.mapValues { e -> e.value.jsonArray.map { it.jsonPrimitive.content }.filter { it !in skip } } }.orEmpty()
             return Atlas(views, colors, labels, aq)
         }
     }
