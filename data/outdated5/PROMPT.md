@@ -56,6 +56,9 @@ Output `data/outdated5/out_<NN>.jsonl`, one line per input line, same order:
   question just for the name unless it asks about the State's name or renaming.
   RBI repo rate is 6.00% (MPC, 4 December 2026: +50 bps). Agriculture Census 2021-22 figures released in December
   2026 are a draft - do not use them.
+  DRDO Chairman is Dr Jagannath Nayak from 2 December 2026; the post is now separate from Secretary, DDR&D
+  (Defence Secretary Rajesh Kumar Singh holds additional charge).
+  The India-EU FTA was concluded on 27 January 2026 and signed in Brussels on 16 December 2026 (not yet in force).
 - Group 2 level only; no Mental Ability content.
 
 Keep scratch files under /tmp/claude-0/outdated5_<NN>/. Never use the Anthropic API. Do not commit, push or run git.
