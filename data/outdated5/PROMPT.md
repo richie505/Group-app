@@ -59,6 +59,9 @@ Output `data/outdated5/out_<NN>.jsonl`, one line per input line, same order:
   DRDO Chairman is Dr Jagannath Nayak from 2 December 2026; the post is now separate from Secretary, DDR&D
   (Defence Secretary Rajesh Kumar Singh holds additional charge).
   The India-EU FTA was concluded on 27 January 2026 and signed in Brussels on 16 December 2026 (not yet in force).
+  IOA President is Gagan Narang (elected 5 December 2026, succeeding P.T. Usha); Hockey India President is R.P. Singh
+  (elected 5 December 2026, succeeding Dilip Tirkey).
+  AIFF President is Praful Patel (elected unopposed 20 December 2026, Kalyan Chaubey now a vice-president).
 - Group 2 level only; no Mental Ability content.
 
 Keep scratch files under /tmp/claude-0/outdated5_<NN>/. Never use the Anthropic API. Do not commit, push or run git.
