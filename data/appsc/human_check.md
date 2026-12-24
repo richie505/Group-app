@@ -23,3 +23,41 @@
 - cpe4d7511803c9 (j0036): kept at September CPI while cz6f54e2188e96 moved to November.
 - cpcb7a3bdb7658 (j0037): statement 3 (Rs 40 lakh threshold) seems wrongly credited to GST 2.0.
 - Many source pages across jobs refused direct fetching (403); those facts were confirmed from search-result text.
+- cp26424349e494 (j0011): 2025-26 Anaemia Mukt Bharat rank rests on a minister's statement; cp249e7feae3e9: DSC-2026 since notified (kept on Mega DSC 2025).
+- cp73bdd691ff39 (j0012): AP MMR 39 (SRS 2022-24) not checked against the bulletin itself.
+- cp404607549e8b (j0057): RoDTEP extension to 31 December 2026 from non-official pages; expires within days.
+- ybd7f5bb93d4 (j0048): PYQ key counts VVP-I as a Central Sector Scheme; it was Centrally Sponsored (empty explanation; latest line added).
+- yQf5f6582137/yeb0c82fa893 (j0063): SCO English agreed at Bishkek; Charter amendment not found in force.
+- y2db1275c15d (j0063): printed figures unverified (no crime head named); yQ38043ad283: key Bhubaneswar, exercise held at Puri.
+- y00d4aee7240 (j0070): key 3-2-4-1 looks wrong (BRICS 2021 hosting precedes the Jan 2022 Central Asia Summit: 2-3-4-1); empty explanation.
+- cp4c9132363203 (j0053): 42-43% job-ready figure may have newer publisher figures.
+- cac1a93e7c99cc (j0053): 10% minimum balance approved but not yet notified.
+- cp88c76fda7648 (j0039): "about 8% rural broadband" may be outdated; y03f177e99a7 Lakshadweep productivity claim unverified; ca71eb3dd3521d (j0040): 15% gold duty, a cut reported under review.
+- cp8b2244221050 (j0050): 8.78 GW nuclear figure not confirmed officially; caf10159e03443 (j0051): 31 States/UTs kept, undated.
+- cpbb570490c6fd (j0052): key counts "launched 2010 as NRLM" correct; the linked note says June 2011.
+- cz66bdac02eb65 (j0065): 109 MoUs / Rs 9.02 lakh crore kept; higher final count on one weak source.
+- y2b4e5488b9b (j0072): key "B only" looks wrong; A lists the four EFTA members correctly (likely "Both").
+- cp217fecb0101f (j0073): BIMSTEC Grid MoU was signed 31 Aug 2018, not 2017; correct answer "1 only"; linked note also says 2017.
+- cpc29956075c91 (j0073): IMF 16th quota review consent deadline (15 Nov 2026) passed; no extension found (kept).
+- j0041-43: cpbc1c237e466d (ICRA swapped for S&P), fa4611931f46f, cpd01be54060d4, cpec73510a27fb (2- vs 3-year soil card cycle), cp585cc1295526 (route count), cp3afb15f6f5fd (key changed: brownfield airport FDI 100% automatic).
+- j0044-46: ca98df441b7b45 (1,050 e-buses), cp40cf8415f626 (AP inflation 4.9% and GST figures unverified), y877b9bce27e (correct order not among options if D is the 1997-98 Budget).
+- j0059-61: y1b03f324d09 vs cac93e75f2133a disagree on USA's place (empty explanation); cpb945fbae9845 (Delhi/Mumbai airports "privatised 2003"; handover was 2006); cp2d56c3e08b0f (16th FC report tabled in Rajya Sabha marked wrong).
+- j0074-76: cped8d1e433cfc (UNESCO exit announcement date), cp78ac631c1a84 (Venezuela 2000 vs 2002), cp75ce3d007ded (71% H-1B share unconfirmed), cp34a8a711c961 (note still says OPEC+ 12+10; UAE has left).
+- cp4dde1eb79be3 (j0078): POPs total 37 from a secondary tally; cp31b7acf7a207 (j0079): WTO 8th rank not re-checked; ydc6e02e2edb (j0077/79): PYQ key "Only A and C" looks wrong (Kozhikode literature also true).
+- y7cf6af96a89, y9d42c3fc262 (j0086): match questions with no pairs in the stem (unanswerable); y6b573f39007 asks "when" but options are places.
+- j0083-85: cad4f52d1b5502 (US pharma tariff, key changed), y2f4c2305c3b (Ayni vs Farkhor base), y6da213847b9, y13de31fb4fd (Japan also true), y90573c023b2 (Typhoon only offered), y9ddb2648f88 (PYQ key may have been changed earlier).
+- j0080-82: ye967f23a0bd (PYQ, "Neither A nor B" looks right; no explanation), cp127c300a3328 (Chabahar), cp85c5d7b089fe (NZ PM caretaker).
+- j0095-100: yd0b947aecfa (Droit Administratif assertion/reason looks reversed), y42c8335efb2 (official key O.P. Bansal vs app key), ca1f6ad8aca0c3 (Sun magnetic cycle 11 vs 22 yr), n8338c1bb0f6/cpc0fd143b112a (NARL district: Tirupati).
+- j0125-130 doubtful keys (PYQ keys unchanged): y50d268da863, y65c880c18b3, y1a70ac32262 (first Uttarakhand CM was Nityanand Swami), y37b5e68e0f7, y8028334b346, cp138994fbe41f vs cae1a2c8d1e484 (25 vs 26 Jan), y0832db64e78 and yfbfe35bf7cb (Streep AFI year 2004?).
+- y77dec2d0a24 (PYQ, j0155): key says Bankim wrote "Sare Jahan Se Achha"; it was Mohammad Iqbal (key not changed).
+- cpfe68495f4b28 (j0155): original spells Vast's station "Heaven-1" (Haven-1; launch status unchecked); n5a828e62a34: "An Indian Pilgrim" publication year.
+- ca5a4875f631fa, cp59e4d3c54914 (j0119-124): Cannes 2026 film is "Fjord", text says "Ford"; yQd39dbb2c34 prize year; cpacae5df6a4c3 vs cp862a4ef3dccc Padma suspension years.
+- yf9d2b4a17a7 (PYQ "A only", B also appears true), y5c14511a53a and y0eede0d6b12 (stem incomplete), cpacdb3145750f/cpc9eda43bd261 (43 vs 42 supercomputers), cp2a3c19301489 (Chandrayaan-4 2027/28).
+- APP MCQs with wrong "All/None of the above" keys (j0131-136), need option fix: cp4465209c8c2e, cpc02cfd98e748 (should be "1, 2 and 3 only"), cpf4f626fd7662.
+- y7d0e5590734, yab1ee3780e9: PYQ keys look wrong (no explanation); ff303c8137d24 still on Swachh Survekshan 2024-25.
+- n80dbc43cd1a (j0147): answer changed to Carlsen (World Rapid 2025). y601c4507f4f: PYQ key says Yogeshwar's bronze became silver; it stayed bronze. Stale notes linked to yfd0cf44e41e and y794ed258712 (CWG 2022).
+- j0107-112: y8ffc8025d4d (PYQ key "A, B and C"; 2024 Ramsar sites were A, B, E), cpced7f644b48c (lowest TFR Sikkim vs Delhi), cpbbe0a213f55c (Koundinya elephant reserve name), cp46541ebd8928 (non-fossil share).
+- APP MCQs keyed "All of the above" with a wrong statement (no option fits): cp6c8f1c877c25, cp633f1e16df63, cpb978dfd0ab8b, cp760c5d583528, cpfa7100293073 (j0137/8). yc9f12b441db (Suzie Bates vs Charlotte Edwards).
+- ye2e506a31fe (PYQ "Blue Helmet" keyed fishermen), y8dad37e4f8d, cp4fd2baf9cb10, y929f05b2d8d (Kala Ghoda keyed Vadodara), y0746d5dae2c (more than one right), cpf02733254f9c note may name P.T. Usha.
+- j0173-178: yf870674b552 (explanation says official key option 1, app key option 3), yeb44d411f7a and y82081be0631 (more than one right), y5f6032231e2, y969d8a4f43e, y0619d3aeea3 (doubtful PYQ keys); social-protection 68% vs ILO 64.3%.
+- y2b38e0bfb57 (Kharchi Puja is Tripura, so that pair is the wrong one), ybe90ba1a278 (Kalbelia is Rajasthan; "2, 3"): PYQ keys look wrong. cpdcba3a74020f (major ports count), ca3b8e060eaa51/cp6eca2ec0330c (UNESCO split from a search-result page).

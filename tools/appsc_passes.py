@@ -172,6 +172,9 @@ def apply():
     rev = set(J(f"{D}/latest/reverted.json")) if os.path.exists(f"{D}/latest/reverted.json") else set()
     for n in names:
         a, b = check(n, quiet=True)
+        if not (a and b):  # a job goes in only when both passes are complete
+            print("job skipped (not finished or not ok):", n)
+            continue
         if a:
             for o in read_lines(f"{ol.D}/out/{n}.jsonl"):
                 if not o.get("keep"):
