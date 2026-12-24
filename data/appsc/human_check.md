@@ -90,3 +90,28 @@
 - j0341-346: yf6f3fff4c24 (PYQ key vs explanation); doubtful y035a6e24c9c, yc212a1258e7, yc2c7d059685, y99be350d561, y1783c85baa5; y27092f2a33a is a Mental Ability (race arithmetic) item already in the set.
 - j0311-316: PYQ keys vs explanation yc8ec10be59e, yfbeecd512d0; y3e518e76dd2 (ECR is at Hajipur), y98a7972fcc0, yaad9fa84e1c (placeholder options), yd764226dab0 (stem missing statements).
 - j0329-334: PYQ keys look wrong (no explanation) ydbd15f9dd47, yeae6e73066f, yc1d0c1a1221 (Bommalattam is Tamil Nadu), y4d6c7704fa0 (India and Pakistan), y26c1840c335; y4380195af34 update (CM-YUVA replacement of 2021 scheme unconfirmed).
+- j0347-352: PYQ keys look wrong (no explanation) y3e9d26a2c3a, yca58b65c731, y686c996af41, y0302c513c24, ycf764d3693f, y4e336cd1d4a, ycc704fb5d9e; y1775088b076 missing statements; y4ed0741a1bf key -1.
+- j0299-304: PYQ keys vs explanation ybf3f3fb1f8d, y88146efe1b2, y47928fc4609; keys look wrong y618a7f75e6d, yfe702fb74f5; some update sources from search results only.
+- j0323-328: PYQ key vs explanation ya230b95cb69 (UPSC official key); keys look wrong ybe4d0dcde4d, y91d413f563b, y51b6ccd558d, y65110594497; y5005462c31f missing statements.
+- j0293-298: keys vs explanation yc2bac9ac526, y155a68cb515, yb4b7f275680, ya9fc2142ce5, y9fbac8b9518, yef7bd68cc93, y7c7ac2429a3; keys look wrong ydae6d445c35, ydb9663e80b8, yadcd5621045; unsure ya43fde37e8b, n5c387ef4fe5, cp1d031c401e10, g9a25fa93bd8a, cpe8d8e442cfc1.
+- j0353-358: keys look wrong yc4a20433d90, yecd75ad23c1, ye4bb5ba21f7, y616c53b269f, yc63a4effcbc, ya29c5d40cf0, ydf2f5ccc091; J&K-in-electoral-college updates rest on the gazette copy (Bar & Bench PDF) and search-summary PIB.
+- j0365-370: yfe109cce45d (key looks wrong: joint sitting), y7ac227c09da, y8e90dc313b4, y7a4d25ac56f; y3c042fc6f9a / g2f4514c86e1c Deputy Speaker vacancy unconfirmed.
+- j0371-376: PYQ keys look wrong (no explanation) ybaf5ef6b567, y2d4fc06ded4, yf9753c913d8, y18e0de8ab25, y8c8dbded31e, yc6e594b0b92, y967d123d5e4, yd1353e837af; y95602a499f5 key -1.
+- j0359-364: yQ6b15d9af93 (key says 97th Amendment; explanation says 91st), yc122a37eedc (bad key), y17118e64504; Wikipedia second source yQ97ff93dc28, yQ0b8f396656; newspaper-only yff41ddf68d3; search-result-only y7767ea24f49, ya8ad8c77a6b, y7c8e45b86c8, cp47f51a173702.
+- j0383-388: doubtful PYQ keys y85597e179f0, y36744611735, yed7709935e3, yb77bff25a40, y6146cafc1e2 (differs from APPSC official key, explained); y06a0360b39f, y9d87e467e06, y5ae3c64f9da have no true-fact basis.
+- j0389-394: PYQ keys look wrong y0c8398c219b, y8a568140c96, ybfdacc38aac, yf4073ea0cf0, y430db5a1320; gff2443f16154 figure source (PIB 403; indiacsr.in).
+- j0305-310: doubtful ncc187b000e2, yf9bcba60c2e, y8f9e846a62e (Emigration Act is 1983), y9c7e271dd71; sources weak y862a832ecf1, cp7ad0afe7903c.
+- j0407-412: keys vs explanation y5424967d0fe, y262448b47a1, ye8125f534da; keys look wrong y93edfa9c45c, y8d24010c34c, yb96aa239ab9, y5fed2190dd1, y79324fe36eb; ga7901f74afcb/y4308cd160bc update sources from search summaries.
+- j0377-382: PYQ keys vs explanation y7c316b83f61, y263b999e20a, y784bf25bac2; doubtful y0064aa53143, y65eb3441dfc, y85d3cc1e7e0, y01cd7112923, ye03bc7baa95, ya1f5fa71908; placeholder options yf837f0d5c00, y7d42d49b7a0.
+- j0401-406: PYQ keys vs explanation ycd91a766bf9, y4e9961d716e, y3163c2b3ef4, yb796007906a, y5c381c248e2 (deleted question, placeholder options); doubtful yc42c1afb44c, yc91fe1962f0, ye6c71b8cbad, yfd91720b5b2; yaa0d4ff496e vs yQb42b705958 (same question, different keys).
+- j0413-418: yQ1ca53afa81 (key vs explanation); PYQ keys look wrong y36d585d2dff, y88fafa10486, yc83875745a8, ycb94d7fbc41, y5f20e771b02, yd65b8943234, y36687055e0d, ya61f21e70d6; cpd639ead40d91 SC/ST commission split sourced from bill-passage news.
+- j0395-400: PYQ keys look wrong y6353d549b05, ye3dfd4862f0, y5b211fb714f, y8bc177f86ed, yce1b88e2f0d; y7db8cb435d3 arguable; 107th Amendment source for cpb5928985be76 search-result only.
+- j0419-424: doubtful PYQ keys y924c8e13845, y7e7db938add, y6b06d7f95e5, yb8786ded0be; yQ644e44b996 and y5b42a35884a counts unconfirmed; yb08fb74dd9b deleted key.
+- j0437-442: PYQ keys look wrong y0b3137550cc, y24c1c086cbe, y1d55bc4b4e1 (child marriage participation is an offence, PCMA s.11); yQ70ab180cce Mizoram SC count unconfirmed.
+- j0431-436: doubtful PYQ keys ydcc37d886e4, ye2fcdf0548c, y0e88185f1be, y65ba349acc4; y9a335e68be7 key -1.
+- j0509-514: physics PYQ keys disputed by explanation y1645ab60428, y1481f4698c2, y4022fb0bc44, ycf387fee63b, y7122f103dd1.
+- j0503-508: unverified y751e524f88e; y46a906557af loosely worded.
+- j0425-430: y97ba59e4477 (key vs explanation: RTI passed May, assent June); PYQ keys look wrong yc8eabf5daa1, y381f91bb27c, y383c331dfdd; spot-check gab27768fbba5, cp52ac9a7f49eb, VB-G RAM G social audit updates.
+- j0443-448: yQ8e7156bf91, y6a6a538e801 (key vs explanation); PYQ keys look wrong y9039a713e33, yfbc3ced4c02, y0c4c752d807, y1a612938db5, ya12f55ce91c, y9ec007b6f57; press-only sources cp7bd2928b2896, cp7502fc459401, cpe9e3a43dec15.
+- j0521-526: biology PYQ keys disputed by explanation ybdaacecf79a, ycc339c84297, ye37a3040705, ya6901e0883d; look wrong yde499a73668, yadb13fb5f06.
+- j0515-520: science PYQ keys vs explanation y49e8071adc4, y430b9f6d36a, ya84d977b412, yee2946f4c0b; defects ye87248a65b1 (LSD = Lysergic acid diethylamide), yb8658431c3d, y0351d0722d8 (placeholder options), y64e67ecb335 (lens not mirror).

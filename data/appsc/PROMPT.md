@@ -52,7 +52,8 @@ Output `data/appsc/latest/out/<JOB>.jsonl`, one line per input line, same order:
   (Number of Judges) Amendment Act, 2026, in force from 16 May 2026); the Constitution (107th Amendment) Act, 2026
   (in force 12 December 2026, with the Delimitation Act, 2026) raised the Lok Sabha ceiling to 850 (815 States + 35
   UTs) and the Assembly ceiling to 650 (minimum 60), froze inter-State seat allocation till 2051 and tied women's
-  reservation to the next delimitation; the Rs 1 lakh crore Economic Stabilisation Fund came through the 2025-26
+  reservation to the next delimitation; its new Art. 54 Explanation makes Jammu and Kashmir's elected MLAs
+  electors of the President, alongside those of Delhi and Puducherry; the Rs 1 lakh crore Economic Stabilisation Fund came through the 2025-26
   Supplementary Demands (March 2026), not the 2026-27 Budget; the PMO moved to Seva Teerth on 13 February 2026.
   AP has 28 districts from 31 December 2025 / 1 January 2026: Markapuram (from Prakasam's Markapuram and Kanigiri
   divisions) and Polavaram (from Alluri Sitharama Raju's Rampachodavaram and Chinturu divisions) were added;
