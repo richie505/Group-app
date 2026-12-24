@@ -49,6 +49,9 @@ Output `data/outdated5/out_<NN>.jsonl`, one line per input line, same order:
   AP has 28 districts from 31 December 2025 / 1 January 2026: Markapuram (from Prakasam's Markapuram and Kanigiri
   divisions) and Polavaram (from Alluri Sitharama Raju's Rampachodavaram and Chinturu divisions) were added;
   Madanapalle was proposed but not formed.
+  The 106th Amendment (women's reservation) is in force from 16 April 2026. AP's revised estimates of 10 December
+  2026 use the 2022-23 base: 2025-26 per capita income Rs 2,70,508; GVA shares services 39.06%, agriculture
+  34.10%, industry 26.83% (older-base figures such as Rs 2,94,507 / services ~43% are superseded).
 - Group 2 level only; no Mental Ability content.
 
 Keep scratch files under /tmp/claude-0/outdated5_<NN>/. Never use the Anthropic API. Do not commit, push or run git.
