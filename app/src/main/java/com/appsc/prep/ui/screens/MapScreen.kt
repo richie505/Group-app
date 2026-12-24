@@ -144,6 +144,7 @@ fun MapScreen(nav: Nav) {
                     val km = distanceKm(lon, lat, t.first, t.second)
                     val ok = km <= quizRadius(layer.view, layer.items[q.target].regionLabel)
                     sfx(if (ok) com.appsc.prep.data.Sfx.RIGHT else com.appsc.prep.data.Sfx.WRONG)
+                    app.store.recordMapAnswer(ok)
                     quiz = q.copy(result = km, right = q.right + if (ok) 1 else 0, asked = q.asked + 1, tapped = lon to lat)
                     itemIx = q.target
                 },
@@ -198,6 +199,7 @@ fun MapScreen(nav: Nav) {
                     val o = outline!!
                     val ok = k == o.target
                     sfx(if (ok) com.appsc.prep.data.Sfx.RIGHT else com.appsc.prep.data.Sfx.WRONG)
+                    app.store.recordMapAnswer(ok) // counts like an MCQ: today's count, XP, quests
                     outline = o.copy(picked = k, right = o.right + if (ok) 1 else 0, asked = o.asked + 1)
                 }, onNext = { outline = OutlineQuiz.next(layer, outline) }, onPrev = { outline = outline!!.prev?.copy(right = outline!!.right, asked = outline!!.asked) ?: outline }, onStop = { outline = null; itemIx = -1 })
                 quiz != null -> QuizCard(layer, quiz!!, onNext = {

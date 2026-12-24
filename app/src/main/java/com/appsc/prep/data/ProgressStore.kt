@@ -536,6 +536,23 @@ class ProgressStore(private val prefs: Storage) {
     }
 
     /**
+     * A map practice answer (outline map or "find it on the map"): counted like an MCQ (today's MCQs, XP, combo,
+     * quests, the day's score), but kept out of the MCQ lists (answered, wrong, revision), which hold real MCQs only.
+     */
+    fun recordMapAnswer(correct: Boolean) {
+        val levelBefore = Game.levelOf(xp)
+        combo = if (correct) combo + 1 else 0
+        if (combo > bestCombo) bestCombo = combo
+        val pts = Game.points(correct, true, false, combo)
+        addXp(pts)
+        logToday { it.copy(mcqs = it.mcqs + 1, correct = it.correct + if (correct) 1 else 0) }
+        practising?.let { spendToday(it, Spent(mcqs = 1)) }
+        markActive()
+        val q = dayChange { d -> d.copy(mcqs = d.mcqs + 1, right = d.right + if (correct) 1 else 0, bestCombo = maxOf(d.bestCombo, combo)) }
+        finishReward(correct, pts, levelBefore, false, q)
+    }
+
+    /**
      * The right option found after a wrong tap on this MCQ (the wrong tap was recorded as its answer): a few points
      * for not giving up, the comeback count; the answer stays wrong and the combo stays broken.
      */

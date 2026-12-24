@@ -1218,6 +1218,19 @@ class Group2Test {
         shot("41_geography_covered_in") { com.appsc.prep.ui.screens.ExamSubjectScreen(0, geo, nav) }
     }
 
+    /** A map practice answer counts like an MCQ (today's count, XP) without going into the MCQ lists. */
+    @Test fun mapAnswersCount() {
+        val store = ProgressStore(PrefsStorage(ctx))
+        val (m0, x0, a0) = Triple(store.today().mcqs, store.xp, store.answers.size)
+        val r0 = store.today().right
+        store.recordMapAnswer(true)
+        store.recordMapAnswer(false)
+        assertEquals(m0 + 2, store.today().mcqs)
+        assertEquals(r0 + 1, store.today().right)
+        assertTrue(store.xp > x0)
+        assertEquals(a0, store.answers.size)
+    }
+
     /** A section opened from the Group 2 Geography list steps through that list, even when it lives in another book. */
     @Test fun nextFollowsTheSubjectList() {
         val ctx = com.appsc.prep.data.ListCtx.code(0, 1)
