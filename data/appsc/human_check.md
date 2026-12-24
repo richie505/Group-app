@@ -1,0 +1,21 @@
+# Items for a human check (APPSC passes)
+- fd5589495e2a8 (j0002): NTR Bharosa 2026-27 allocation: key Rs 33,485.10 crore, PRS / Telangana Today give Rs 27,719 crore (kept).
+- cp13edd22bfdc8 (j0008): EAGLE chief not confirmed by a December 2026 source (kept).
+- cp2069e9c63ff3, cpb42a3cd4b380 (j0009): MMR update; second source is an aggregator beside the SRS bulletin.
+- ca991c922f2aef (j0004): "largest cattle population per Livestock Census" framing may not hold for cattle without buffalo.
+- Key contradicts the explanation (content bug, left as is): cpb4cd011a4dde cp9d70bfb850ec cpfa58f70afab7 cp84d3fd249051 (j0026), cpa55044b0e735 (j0027), cpedb2911e0fe3 cp03fc0aaa4d9c cp3b4eee1efa36 (j0028); cp91122b54006e E.V. Chinnaiah pairing doubtful (j0028).
+- y738b8d6dae1, ye5d413d48ca (j0020/21): no explanation; one-liners rest on the key alone.
+- cp0cf01ee8df96 (j0020): Maritime Board charge rests on weak sources (kept).
+- cp939ad9fefe8d (j0022): key says "Only two", explanation shows three correct.
+- cada280a4b4794 (j0022): "current financial year" Rs 150 crore is FY 2025-26 (kept).
+- cpe11adca90ef1 (j0017): AP MBBS seats 7,465 used; some listings say 7,615.
+- yQaff1ee9c4b (j0018): Tangi shutdown date rests on a blog.
+- fe679571ba71c (j0018): explanation still says Vijayawada terminal due October 2026; no newer date found.
+- cpd9f4fe6f3109 (j0019): key changed (the "first-ever swimming medal" reason was false).
+- cpc07d52b723f4, cpaa765f137eef (j0005): 22-A land status / APSRTC MD named in explanation not confirmed; ca646a2795b42e's explanation calls the third option "fourth".
+- cp181527f2eea1 (j0007): some tables rank India, not Cambodia, second in raw cashew.
+- cp9e434f0ba30c, cpc86c99a7c41f (j0023): AP sports quota now needs an exam, resting on a university-hosted copy of the May 2026 GO plus gktoday.
+- yQ348be472ca, cp63a57c323655 (j0024), cp77314a3d362f, cp5209d8a4c799 (j0025): some cited pages were seen only as search results.
+- cpab5347b66e55 (j0031): no Sabarimala verdict found as of 24 Dec 2026; cp75019d727235 one source seen only as a search summary.
+- cp64f8471c8999 (j0014): ~838 Mt national total may be dated; cpdc1ee36e75d5 (j0016): newer solar figure rests on one weak source (kept).
+- ne549ffa6401, ca3308dfc8fba1 (j0015/16): substantially rewritten app MCQs.

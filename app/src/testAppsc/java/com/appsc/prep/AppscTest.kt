@@ -55,7 +55,7 @@ class AppscTest {
             m.rows.forEach { (ri, qs) -> assertEquals("$b:$ri", repo.index[b - 1].rows[ri].questionCount, qs.size); n += qs.size }
             assertTrue(repo.book(b).rows.isNotEmpty())
         }
-        assertEquals(100064, n) // APPSC's 84,178, Group 2's one-liners (14,106) and PYQs / current affairs it lacked
+        assertEquals(103349, n) // APPSC's 84,178, Group 2's one-liners (14,106) and PYQs / current affairs it lacked, APPSC's own one-liners
         assertTrue(repo.plan.days.isNotEmpty())
         assertEquals(n, repo.planIds.size)
     }
@@ -68,7 +68,7 @@ class AppscTest {
             assertEquals("$b:$ri", on.index[b - 1].rows[ri].questionCount, qs.size)
             assertTrue(qs.none { it.id in on.longPyqs })
         }
-        assertEquals(on.planIds.size, 100064 - on.longPyqs.size)
+        assertEquals(on.planIds.size, 103349 - on.longPyqs.size)
         val map = repo.mapData!!
         assertTrue(map.layers.size > 100)
         val ids = (1..6).flatMap { b -> repo.mcq(b).rows.values.flatten().map { it.id } }.toHashSet()
