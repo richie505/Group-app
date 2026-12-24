@@ -73,6 +73,7 @@ Output `data/appsc/latest/out/<JOB>.jsonl`, one line per input line, same order:
 
 ## Finish
 
-Run `python3 tools/appsc_passes.py check <JOB>` until both parts are ok. Keep scratch files under
+Run `python3 tools/appsc_passes.py check <JOB>` until both parts are ok. Other helpers run beside you: never put a
+file directly in /tmp/claude-0/ (names collide); keep scratch files only under
 /tmp/claude-0/appsc_<JOB>/. Never use the Anthropic API. Do not commit, push or run git. Do not edit other files.
 Final report: one line: MCQs, one-liners written, updates made, ids you are unsure of.
