@@ -1265,6 +1265,16 @@ class Group2Test {
             }
         }
         assertEquals(68580 - on.longPyqs.size, on.planIds.size)
+        // switching while the app runs: the same repository gives each way's counts and MCQs, kept for each way
+        val one = Repository({ null }, false) { ctx.assets.open(it) }
+        val all1 = one.mcq(1).rows.values.sumOf { it.size }
+        one.oneLinersOnly = true
+        assertEquals(on.mcq(1).rows.values.sumOf { it.size }, one.mcq(1).rows.values.sumOf { it.size })
+        assertEquals(on.index[0].rows.sumOf { it.questionCount }, one.index[0].rows.sumOf { it.questionCount })
+        assertEquals(on.planIds.size, one.planIds.size)
+        one.oneLinersOnly = false
+        assertEquals(all1, one.mcq(1).rows.values.sumOf { it.size })
+        assertEquals(off.planIds.size, one.planIds.size)
         // a full official paper keeps every question
         val paper = on.syllabus!!.papers.first { p -> p.ids.any { it in on.longPyqs } }
         val inApp = (1..6).flatMap { b -> off.mcq(b).rows.values.flatten().map { it.id } }.toHashSet()

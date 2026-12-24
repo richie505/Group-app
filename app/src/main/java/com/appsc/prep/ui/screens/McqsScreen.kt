@@ -104,7 +104,8 @@ fun McqsScreen(nav: Nav) {
                     androidx.compose.material3.Switch(checked = store.oneLinersOnly, onCheckedChange = {
                         store.changeOneLinersOnly(it)
                         // every count and practice set is rebuilt with the new choice
-                        com.appsc.prep.platform.CaUpdater.onNew?.invoke()
+                        app.repo.oneLinersOnly = it
+                        com.appsc.prep.platform.CaUpdater.onSwitch?.invoke()
                     })
                 }
             }

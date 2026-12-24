@@ -21,6 +21,9 @@ object CaUpdater {
     /** Set by the open screen: loads a newly downloaded pack straight away (the app is rebuilt with it). */
     @Volatile var onNew: (() -> Unit)? = null
 
+    /** Rebuilds the screens after the One-liners switch (MainActivity), keeping what is read. */
+    @Volatile var onSwitch: (() -> Unit)? = null
+
     fun file(context: Context) = File(context.filesDir, FILE)
 
     /** The pack on the phone, or null. */

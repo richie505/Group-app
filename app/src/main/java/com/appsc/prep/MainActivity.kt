@@ -60,6 +60,9 @@ class MainActivity : ComponentActivity() {
         super.onDestroy()
     }
 
+    /** The notes and MCQs read so far, kept while the app runs: the One-liners switch rebuilds the screens, not the data. */
+    private companion object { var shared: Repository? = null }
+
     private var startedAt = 0L
     private var reloadPending = false
 
@@ -68,6 +71,7 @@ class MainActivity : ComponentActivity() {
         com.appsc.prep.platform.CaUpdater.check(applicationContext, force = false) { r ->
             if (r != "new") return@check
             val justOpened = android.os.SystemClock.elapsedRealtime() - startedAt < 20_000
+            shared = null // a new current affairs pack: everything is read again with it
             if (justOpened && lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) recreate() else reloadPending = true
         }
     }
@@ -99,13 +103,16 @@ class MainActivity : ComponentActivity() {
         val store = ProgressStore(PrefsStorage(applicationContext))
         val app = AppState(
             // "One-liners only" is applied as the notes and MCQs are read, so every count matches what practice shows
-            Repository({ com.appsc.prep.platform.CaUpdater.read(applicationContext) }, store.oneLinersOnly) { applicationContext.assets.open(it) },
+            (shared ?: Repository({ com.appsc.prep.platform.CaUpdater.read(applicationContext) }) { applicationContext.assets.open(it) }
+                .also { shared = it }).also { it.oneLinersOnly = store.oneLinersOnly },
             store,
             AndroidPlatform(applicationContext),
         )
         // current affairs top-up: a quiet check for newer news on every open (at most every 10 minutes); a new
         // round is loaded at once, so it shows without closing the app
-        com.appsc.prep.platform.CaUpdater.onNew = { runOnUiThread { recreate() } }
+        com.appsc.prep.platform.CaUpdater.onNew = { runOnUiThread { shared = null; recreate() } }
+        // the One-liners switch: the same notes and MCQs, the screens rebuilt for the other way
+        com.appsc.prep.platform.CaUpdater.onSwitch = { runOnUiThread { recreate() } }
         if (app.repo.caUpTo != null) checkCa(fresh = true)
         app.repo.mcqNotes = app.store.mcqNotes // APPSC Complete: the MCQ notes, or the full notes
         lifecycleScope.launch {

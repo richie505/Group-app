@@ -23,8 +23,9 @@ class Repository(
     /** "One-liners only" (ProgressStore.oneLinersOnly). On: the long PYQs that have one-liners made from them are
      *  left out (their one-liners stay). Off: every MCQ, the long PYQs with their one-liners. Applied everywhere - practice sets,
      *  section / subsection / syllabus counts, the plan, the map - so every count matches what shows. A full
-     *  official paper always has all its questions ([paperQuestions]). Set at start; a change rebuilds the app. */
-    val oneLinersOnly: Boolean = false,
+     *  official paper always has all its questions ([paperQuestions]). It can be changed while the app runs: what
+     *  depends on it is kept for each way ([byMode]), so switching back and forth is instant. */
+    @Volatile var oneLinersOnly: Boolean = false,
     private val open: (String) -> InputStream,
 ) {
 
@@ -127,12 +128,23 @@ class Repository(
     }
 
     /** Visual notes: each topic's hand-drawn pages, downloaded on demand (assets/visual.json; none: empty). */
+    /** What depends on [oneLinersOnly] (index, plan MCQs, syllabus, map ...), read once for each way. */
+    private class Box(val v: Any?)
+    private val modeVals = Array(2) { arrayOfNulls<Box>(8) }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun <T> byMode(slot: Int, f: () -> T): T {
+        val m = modeVals[if (oneLinersOnly) 1 else 0]
+        m[slot]?.let { return it.v as T }
+        return synchronized(m) { (m[slot] ?: Box(f()).also { m[slot] = it }).v as T }
+    }
+
     val visual: Map<Pair<Int, Int>, VisualTopic> by lazy {
         runCatching { VisualIndex.parse(open("visual.json").bufferedReader().use { it.readText() }) }.getOrDefault(emptyMap())
     }
 
     val plan: Plan by lazy { parsePlan(readJson("plan.json")) }
-    val index: List<BookInfo> by lazy {
+    val index: List<BookInfo> get() = byMode(0) {
         withCa(parseIndex(readJson("index.json"))).also { books ->
             // the notes finder never shows a hidden topic (left out of Group 2)
             NotesFinder.hiddenRows = books.associate { b -> b.id to b.rows.filter { it.hidden }.map { it.index }.toSet() }
@@ -438,7 +450,7 @@ class Repository(
     val oneliner: Boolean by lazy { (edition?.get("edition") as? JsonPrimitive)?.content == "oneliner" }
 
     /** APPSC Complete: each plan day's MCQ ids (planmcq.json, tools/build_plan_mcq.py); empty elsewhere. */
-    val planMcqs: DueMcqs.PlanMcqs by lazy {
+    val planMcqs: DueMcqs.PlanMcqs get() = byMode(1) {
         val ids = runCatching { readJson("planmcq.json").jsonArray.map { d -> d.jsonArray.map { it.jsonPrimitive.content } } }.getOrDefault(emptyList())
         val skip = skipped
         DueMcqs.PlanMcqs(plan.days.zip(if (skip.isEmpty()) ids else ids.map { d -> d.filter { it !in skip } }))
@@ -448,7 +460,9 @@ class Repository(
      * Every MCQ id with its notes page ("book:row:sub"), in the order of the books (topic, then subsection): practice
      * follows the notes, not a plan. Read once, ids only.
      */
-    val notesOrder: List<Pair<String, String>> by lazy {
+    val notesOrder: List<Pair<String, String>> get() = byMode(2) { val s = skipped; if (s.isEmpty()) notesOrderAll else notesOrderAll.filter { it.first !in s } }
+
+    private val notesOrderAll: List<Pair<String, String>> by lazy {
         runCatching {
             index.flatMap { b ->
                 val o = readJson("mcq${b.id}.json").jsonObject
@@ -458,7 +472,7 @@ class Repository(
                     val sb = subs?.get(r)?.jsonArray?.map { it.jsonPrimitive.int }
                     qs.jsonArray.mapIndexed { i, q -> q.jsonObject["id"]!!.jsonPrimitive.content to "${b.id}:$r:${sb?.getOrNull(i) ?: -1}" }
                 }
-            }.let { all -> val skip = skipped; if (skip.isEmpty()) all else all.filter { it.first !in skip } }
+            }
         }.getOrDefault(emptyList())
     }
 
@@ -486,7 +500,7 @@ class Repository(
     /** What this way of practising leaves out: the long PYQs (one-liners on), nothing (off). */
     val skipped: Set<String> get() = if (oneLinersOnly) ol.orig else emptySet()
 
-    val planIds: Set<String> by lazy { planMcqs.days.flatMap { it.second }.toHashSet() }
+    val planIds: Set<String> get() = byMode(3) { planMcqs.days.flatMap { it.second }.toHashSet() }
 
     /** Name of this edition: "APPSC Prep", "APPSC Revision" or "APPSC Complete" (edition.json). */
     val appName: String get() = (edition?.get("name") as? JsonPrimitive)?.content ?: "APPSC Prep"
@@ -515,7 +529,7 @@ class Repository(
     }
 
     /** Group 2: the official syllabus tree and the full real papers (syllabus.json); null in the other apps. */
-    val syllabus: Syllabus? by lazy {
+    val syllabus: Syllabus? get() = byMode(4) {
         runCatching {
             val o = readJson("syllabus.json").jsonObject
             Syllabus(
@@ -607,10 +621,16 @@ class Repository(
     })
 
     suspend fun mcq(id: Int): BookMcq = mutex.withLock {
-        mcqs[id] ?: withContext(Dispatchers.IO) { readMcq(id) }.also { mcqs[id] = it }
+        val k = mcqKey(id)
+        // one-liners on: made from the book already read for "off" when there is one (no second read)
+        mcqs[k] ?: (if (oneLinersOnly) mcqs[id]?.let { without(it, skipped) } else null)?.also { mcqs[k] = it }
+            ?: withContext(Dispatchers.IO) { readMcq(id) }.also { mcqs[k] = it }
     }
 
-    fun cachedMcq(id: Int): BookMcq? = mcqs[id]
+    fun cachedMcq(id: Int): BookMcq? = mcqs[mcqKey(id)]
+
+    /** A book's MCQs are kept apart for each way of practising ([oneLinersOnly]). */
+    private fun mcqKey(id: Int) = if (oneLinersOnly) id + 100 else id
 
     /**
      * Reads mcq<id>.json as a stream, question by question: the file (up to 20 MB) is never held as one string or
@@ -646,7 +666,7 @@ class Repository(
      * through every book holds one book's MCQs at a time.
      */
     suspend fun mcqWhere(id: Int, keep: (Question) -> Boolean): List<Question> {
-        val book = mutex.withLock { mcqs[id] } ?: withContext(Dispatchers.IO) { readMcq(id) }
+        val book = mutex.withLock { mcqs[mcqKey(id)] } ?: withContext(Dispatchers.IO) { readMcq(id) }
         return book.rows.values.flatten().filter(keep)
     }
 
@@ -689,7 +709,7 @@ class Repository(
     /** Group 2: the Map tab's data (map.json, tools/map_build.py); null in the other apps. */
     /** maps drawn under map-based questions (qmaps.json), by question id */
     val questionMaps: Map<String, QuestionMap> by lazy { runCatching { QuestionMap.parse(readJson("qmaps.json")) }.getOrNull().orEmpty() }
-    val mapData: MapData? by lazy { runCatching { MapData.parse(readJson("map.json"), runCatching { readJson("atlas.json") }.getOrNull(), skipped) }.getOrNull() }
+    val mapData: MapData? get() = byMode(5) { runCatching { MapData.parse(readJson("map.json"), runCatching { readJson("atlas.json") }.getOrNull(), skipped) }.getOrNull() }
 
 
     /** Whether this app has a Map tab (checked without reading the map). */
