@@ -1231,6 +1231,17 @@ class Group2Test {
         assertEquals(a0, store.answers.size)
     }
 
+    /** "One-liners only" (on by default) hides the long PYQs that have one-liners; off shows them again. */
+    @Test fun oneLinersOnlyHidesLongPyqs() {
+        assertTrue("${repo.longPyqs.size}", repo.longPyqs.size >= 6000)
+        assertTrue("yd031c18ba19" in repo.longPyqs)
+        val store = ProgressStore(PrefsStorage(ctx))
+        assertTrue(store.oneLinersOnly)
+        store.changeOneLinersOnly(false)
+        assertTrue(!ProgressStore(PrefsStorage(ctx)).oneLinersOnly)
+        store.changeOneLinersOnly(true)
+    }
+
     /** A section opened from the Group 2 Geography list steps through that list, even when it lives in another book. */
     @Test fun nextFollowsTheSubjectList() {
         val ctx = com.appsc.prep.data.ListCtx.code(0, 1)
@@ -1319,6 +1330,7 @@ class Group2Test {
         val answer = mq.answer
         // the subsection also holds notes MCQs: answer them first so "new" opens on the worked PYQ
         val app0 = AppState(repo, ProgressStore(PrefsStorage(ctx)), AndroidPlatform(ctx))
+        app0.store.changeOneLinersOnly(false) // the worked PYQ is a long one: shown as asked
         // (and the PYQs filed before it)
         val before = runBlocking { repo.mcq(3).subQuestions(17, 8) }.map { it.id }.takeWhile { it != q }
         (listOf("f0f791115fe35", "cp5b62f81bb432", "cpf2972849e383") + before).forEach { app0.store.recordAnswer(it, true) }
@@ -1375,7 +1387,8 @@ class Group2Test {
                 }?.let { Triple(b, it.first, it.second) }
             }
         }
-        val app = shot("3_statement_mcq") { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("sub", bk, ri, sub), "all", "Section MCQs", nav) }
+        val st = ProgressStore(PrefsStorage(ctx)).apply { changeOneLinersOnly(false) } // statement PYQs shown as asked
+        val app = shot("3_statement_mcq", AppState(repo, st, AndroidPlatform(ctx))) { com.appsc.prep.ui.screens.QuizScreen(com.appsc.prep.ui.screens.QuizSource("sub", bk, ri, sub), "all", "Section MCQs", nav) }
         rule.onNodeWithText("Consider the following statements", substring = true).assertExists()
         rule.onNodeWithText("1, 2 and 3").performScrollTo().performClick()
         rule.waitForIdle()

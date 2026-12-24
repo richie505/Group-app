@@ -108,7 +108,8 @@ fun rememberPool(src: QuizSource): List<Question>? {
     val app = LocalApp.current
     // "row~pyq~s": the section's PYQs of one pattern ([com.appsc.prep.data.McqPattern])
     val (baseKind, fSrc, fPat) = com.appsc.prep.data.McqPattern.splitKind(src.kind)
-    val pool by produceState<List<Question>?>(null, src) {
+    val oneLiners = app.store.oneLinersOnly
+    val pool by produceState<List<Question>?>(null, src, oneLiners) {
         val all: List<Question> = when (baseKind) {
             "row" -> app.repo.mcq(src.book).rows[src.index] ?: emptyList()
             "sub" -> app.repo.mcq(src.book).subQuestions(src.index, src.sub)
@@ -161,8 +162,10 @@ fun rememberPool(src: QuizSource): List<Question>? {
                     .filter { baseKind == "day" || com.appsc.prep.ui.components.isPyq(it) == (baseKind == "daypyq") }
             }
         }
-        value = if (fSrc == "all" && fPat == null) all
-        else com.appsc.prep.data.McqPattern.filter(all, fSrc, fPat) { com.appsc.prep.ui.components.isPyq(it) }
+        // "One-liners only": a long PYQ that has one-liners is left out (a full official paper keeps every question)
+        val shown = if (oneLiners && baseKind != "paper") all.filter { it.id !in app.repo.longPyqs } else all
+        value = if (fSrc == "all" && fPat == null) shown
+        else com.appsc.prep.data.McqPattern.filter(shown, fSrc, fPat) { com.appsc.prep.ui.components.isPyq(it) }
     }
     return pool
 }

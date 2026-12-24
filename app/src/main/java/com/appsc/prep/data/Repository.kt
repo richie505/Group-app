@@ -454,6 +454,9 @@ class Repository(private val caPackText: () -> String? = { null }, private val o
     }
 
     /** APPSC Complete: every MCQ id in this app (all of them are on a plan day); empty elsewhere. */
+    /** PYQs kept as asked that have one-liners made from them (ids "<id>~o1" ...): hidden with "One-liners only". */
+    val longPyqs: Set<String> by lazy { planIds.filter { it.endsWith("~o1") }.map { it.removeSuffix("~o1") }.toHashSet() }
+
     val planIds: Set<String> by lazy { planMcqs.days.flatMap { it.second }.toHashSet() }
 
     /** Name of this edition: "APPSC Prep", "APPSC Revision" or "APPSC Complete" (edition.json). */

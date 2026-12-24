@@ -87,6 +87,23 @@ fun McqsScreen(nav: Nav) {
                     }
                 }
             }
+            // one-liners only (the default): the long statement / match PYQs that have one-liners stay out of practice
+            item {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("One-liners only", style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = C.Ink))
+                        Text(
+                            if (store.oneLinersOnly) "Long statement and match PYQs are hidden; their one-liners stay. Turn off to practise them as asked."
+                            else "Long statement and match PYQs are shown as asked, with their one-liners after them.",
+                            style = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, color = C.Muted),
+                        )
+                    }
+                    androidx.compose.material3.Switch(checked = store.oneLinersOnly, onCheckedChange = { store.changeOneLinersOnly(it) })
+                }
+            }
             item {
                 CountCard(
                     icon = Icons.Outlined.Today,

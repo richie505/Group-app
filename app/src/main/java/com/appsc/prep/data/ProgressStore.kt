@@ -237,6 +237,16 @@ class ProgressStore(private val prefs: Storage) {
         prefs.putString(KEY_DARK, mode)
     }
 
+    /** Practice as one-liners only (the default): a long statement / match PYQ that has one-liners made from it is
+     *  left out of practice sets; off brings the PYQs as asked back (owner, 24 Dec 2026). */
+    var oneLinersOnly by mutableStateOf(prefs.getString(KEY_ONELINERS) != "0")
+        private set
+
+    fun changeOneLinersOnly(on: Boolean) {
+        oneLinersOnly = on
+        prefs.putString(KEY_ONELINERS, if (on) "1" else "0")
+    }
+
     /** Sound effects on (the default) or muted. */
     var soundOn by mutableStateOf(prefs.getString(KEY_SOUND) != "0")
         private set
@@ -962,6 +972,7 @@ class ProgressStore(private val prefs: Storage) {
         const val KEY_BADGES = "game_badges"
         const val KEY_GAMEDAY = "game_day"
         const val KEY_SOUND = "sound_on"
+        const val KEY_ONELINERS = "oneliners_only"
         const val KEY_XPDAYS = "game_xp_days"
         const val KEY_IDS = "ids_version"
         const val KEY_ADDED = "added_notes"
