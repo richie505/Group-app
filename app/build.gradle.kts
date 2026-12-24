@@ -14,8 +14,8 @@ android {
         applicationId = "com.appsc.prep"
         minSdk = 26
         targetSdk = 35
-        versionCode = 313
-        versionName = "4.91"
+        versionCode = 314
+        versionName = "4.92"
     }
 
     signingConfigs {
@@ -46,6 +46,14 @@ android {
             dimension = "edition"
             applicationIdSuffix = ".complete"
             resValue("string", "app_name", "APPSC Group 1 Prelims")
+        }
+        // APPSC Complete as it was before it became APPSC Group 1 Prelims: both exams (Group 1 and Group 2), every
+        // PYQ and MCQ (src/complete/assets, the master copy); installs beside the other apps
+        create("appsc") {
+            dimension = "edition"
+            applicationIdSuffix = ".appsc"
+            versionNameSuffix = "-c"
+            resValue("string", "app_name", "APPSC Complete")
         }
         // APPSC Complete with every MCQ as one-liners, one per fact, no explanations (tools/oneliner_import.py)
         create("oneliner") {
@@ -107,6 +115,7 @@ android {
     // APPSC Complete ships as APPSC Group 1 Prelims: its notes and MCQs cut to the Group 1 Prelims syllabus
     // (tools/group1_build.py writes src/group1/assets from src/complete/assets, which stays the master copy)
     sourceSets["complete"].assets.setSrcDirs(listOf("src/group1/assets"))
+    sourceSets["appsc"].assets.setSrcDirs(listOf("src/complete/assets"))
     sourceSets["group1slides"].assets.setSrcDirs(listOf(layout.buildDirectory.dir("generated/group1slidesAssets")))
     sourceSets["group2slides"].assets.setSrcDirs(listOf(layout.buildDirectory.dir("generated/group2slidesAssets")))
     sourceSets["complete2"].assets.setSrcDirs(listOf(layout.buildDirectory.dir("generated/complete2Assets")))
