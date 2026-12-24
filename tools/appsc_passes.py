@@ -11,6 +11,7 @@
 
 Out files: data/appsc/oneliners/out/<job>.jsonl and data/appsc/latest/out/<job>.jsonl (Group 2's formats).
 data/appsc/latest/reverted.json lists ids whose update was turned back to keep.
+data/appsc/keyfix.jsonl corrects the key or explanation of app MCQs that contradicted each other.
 """
 import json, os, re, subprocess, sys
 from urllib.parse import urlparse
@@ -187,6 +188,8 @@ def apply():
                     upd[o["id"]] = o
         elif os.path.exists(f"{D}/latest/out/{n}.jsonl"):
             print("latest skipped (not ok):", n)
+    # app MCQs whose key or explanation was wrong: {"id", "a" or "x", optional "mcqs" replacing its one-liners}
+    fix = {o["id"]: o for o in read_lines(f"{D}/keyfix.jsonl")} if os.path.exists(f"{D}/keyfix.jsonl") else {}
     links = J(f"{C}/notelinks.json")
     ix = J(f"{C}/index.json")
     count = changed = 0
@@ -208,6 +211,13 @@ def apply():
                     changed += 1
                     if u.get("note_old") and u.get("note_new"):
                         notes.append((b, q["id"], u["note_old"], u["note_new"]))
+                f = fix.get(q["id"])
+                if f and not PYQ(q) and not u:  # an update already rewrote it
+                    q.update({k: f[k] for k in ("a", "x") if k in f})
+                    for k in ("xs", "xa", "tr"):
+                        q.pop(k, None)
+                    if "mcqs" in f and q["id"] in new:
+                        new[q["id"]] = f["mcqs"]
                 nq.append(q)
                 if subs is not None: ns.append(subs[i])
                 keep = PYQ(q)
