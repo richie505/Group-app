@@ -96,16 +96,12 @@ fun McqsScreen(nav: Nav) {
                     Column(Modifier.weight(1f)) {
                         Text("One-liners only", style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = C.Ink))
                         Text(
-                            if (store.oneLinersOnly) "Practising the one-liners. The long MCQs and PYQs they were made from are hidden; every count follows."
-                            else "Practising the original MCQs and PYQs, as asked. The one-liners made from them are hidden; every count follows.",
+                            if (store.oneLinersOnly) "Long statement and match PYQs are hidden; their one-liners stay. Turn off to practise them as asked."
+                            else "Long statement and match PYQs are shown as asked, with their one-liners after them.",
                             style = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, color = C.Muted),
                         )
                     }
-                    androidx.compose.material3.Switch(checked = store.oneLinersOnly, onCheckedChange = {
-                        store.changeOneLinersOnly(it)
-                        // every count and practice set is rebuilt with the new choice
-                        com.appsc.prep.platform.CaUpdater.onNew?.invoke()
-                    })
+                    androidx.compose.material3.Switch(checked = store.oneLinersOnly, onCheckedChange = { store.changeOneLinersOnly(it) })
                 }
             }
             item {

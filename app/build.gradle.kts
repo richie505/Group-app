@@ -14,8 +14,8 @@ android {
         applicationId = "com.appsc.prep"
         minSdk = 26
         targetSdk = 35
-        versionCode = 310
-        versionName = "4.88"
+        versionCode = 311
+        versionName = "4.89"
     }
 
     signingConfigs {
@@ -219,7 +219,7 @@ tasks.matching { it.name.contains("Reader") }.configureEach { dependsOn(readerAs
 val rocketonelinerAssets = tasks.register<Sync>("rocketonelinerAssets") {
     from("src/rocketoneliner/assets")
     from("src/group2/assets") {
-        exclude("mcqlinks.json", "notelinks.json", "solved.json", "dups.json", "merged.json", "unmerged.json", "syllabus.json", "oneliners.json")
+        exclude("mcqlinks.json", "notelinks.json", "solved.json", "dups.json", "merged.json", "unmerged.json", "syllabus.json")
         exclude { f -> file("src/rocketoneliner/assets/${f.relativePath.pathString}").exists() }
     }
     into(layout.buildDirectory.dir("generated/rocketonelinerAssets"))
