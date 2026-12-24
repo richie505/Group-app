@@ -148,8 +148,46 @@ def cands_from(path):
     print(len(out), "candidates in", len(jobs), "files")
 
 
+def apply_notes():
+    """Notes lines that present an old scheme as current: data/<dir>/notes_out.jsonl {"ref", "old", "new"} (one run,
+    or the whole cell / line rewritten as plain text when the old text spans runs)."""
+    import os
+    f = f"{D}/notes_out.jsonl"
+    if not os.path.exists(f):
+        print("no notes_out.jsonl"); return
+    books, n, miss = {}, 0, 0
+    for l in open(f, encoding="utf8"):
+        if not l.strip():
+            continue
+        o = json.loads(l)
+        if not o.get("old") or not o.get("new"):
+            continue
+        b, r, k, pth = o["ref"].split(":")
+        bk = books.setdefault(int(b), J(f"{A}/book{b}.json"))
+        rows = [x for u in bk["units"] for x in u["rows"]]
+        bi, *ri = pth.split(".")
+        bl = rows[int(r)]["secs"][int(k)]["b"][int(bi)]
+        cells = bl["r"][int(ri[0])] if ri else [bl.get("x", [])]
+        done = False
+        for c in cells:
+            for run in c:
+                if o["old"] in run[0]:
+                    run[0] = run[0].replace(o["old"], o["new"], 1); done = True; break
+            if done:
+                break
+            whole = "".join(x[0] for x in c)
+            if o["old"] in whole:
+                c[:] = [[whole.replace(o["old"], o["new"], 1), 0]]; done = True; break
+        n += done; miss += not done
+    for b, bk in books.items():
+        W(f"{A}/book{b}.json", bk)
+    print(f"notes lines updated {n}, not found {miss}")
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "cands-from":
         cands_from(sys.argv[2])
+    elif sys.argv[1] == "apply-notes":
+        apply_notes()
     else:
         {"cands": cands, "apply": apply}[sys.argv[1]]()

@@ -37,3 +37,10 @@ Output `data/outdated3/out_<NN>.jsonl`, one line per input line, same order:
 
 Keep scratch files under /tmp/claude-0/outdated3_<NN>/. Never use the Anthropic API. Do not commit, push or run git.
 Final report: keep / update counts and the 5 most important updates.
+
+## Notes job (job name "notes")
+
+`data/outdated3/notes_cands.jsonl` holds notes lines (`ref`, `page`, `text`) that name an old AP scheme. For each,
+decide the same way; for an outdated one write `{"ref": "...", "old": "<exact piece of text>", "new": "<replacement>"}`
+to `data/outdated3/notes_out.jsonl` (keep: leave it out). The new text keeps the old name in brackets when an exam
+could still ask it ("Talliki Vandanam (earlier Amma Vodi), 2025"). Same two-source rule.
