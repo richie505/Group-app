@@ -194,3 +194,32 @@
 - j0893-898: key vs explanation y9a79eabdf9c, y2ee85f2b0c7; look wrong ybfea190013d, y8dcf454ca03; unsure cp8f9413edd664; some updates rest on trade-site/search-summary sources.
 - j0941-946: doubtful y5ce19043c03, y4ab52982264, cp395d5462654c; ya67c7aa4776 official key unconfirmed; n92e203285db adds TN's Sivagalai iron date (attributed, contested; key unchanged).
 - j0923-928: yc9b3baedc93, y166f760990f (explanation vs key); doubtful y2cd95ec8ee7, yf945253e3c1, ybfa62e56d8f; present districts unconfirmed: Revarala, Patapadu, Veerapuram, Utnur, Isampur.
+- j0917-922: leftover explanation text y53dc9fc6dcc, y7bbedcec8bd; suspect keys y42a4387eab4, y4e06a2083df, yb7836f47a18, y34f0855cb4b, y540de430376; unsure f373d000a8f83, cp5075a876603f.
+- j0947-952: doubtful keys yc4d5d230ad9, y232f255c4f9, y2e6e6af738b; explanation slip yc009962423e.
+- j0977-982: doubtful keys y4d957a08b58 (should be Ashoka), y76d3679ffb2; unsure cpe0095833f0fe, y0b1136b006a, y2b36bbb708c.
+- j0971-976: doubtful keys y12eac08ee59, yac2b7228307, ydf27d80dffb; conflicting PYQs yQ720ff6631e (Arikamedu) vs y8c67e8f7109 (Muziris).
+- j0953-958: doubtful keys yfbbf97453b0, yb7aec210ad5, y4d81445e344, y56ae8a127eb, y72275ae8334, y159c96d6ae8, y55ce27ada91; y0d2b22b5878 sources disagree.
+- j1001-006: y6b257afca3b (key vs explanation); keys look wrong y40d1b2b17a4, y489fb97e244, yd7c87685f04, y4dae5bb9ad1, y0537ef87ca1.
+- j0989-994: keys look wrong ya0d967186e1, y223fc32063a, y913334296cf, y9d01776b19a, y5fd7dd77123; cpf7539e4887d3 (Charminar 1594 vs 1591), yc3148ab92d6 (two options correct).
+- j0965-970: doubtful keys y2ce6c815edf, y97f43a9bc44.
+- j0983-988: keys look wrong yQ45c02ae92c, y7059e832aa3, y585d9bd01d0, yb3e3287685d; n7d291d964a1 note dates Petra-Ellora twinning to 2026 (PIB: Dec 2025); y684d3650424 key-only one-liners.
+- j1019-024: doubtful keys y35c377246c2, y458a45411f3, yfd6376b2861, y83536186ea0.
+- j1013-018: y85a8938b6a4 (key vs explanation); doubtful y717699378c2, y55447a28feb, yaf5a49e2ecb, cpac3d448285f0; cp20333a258d1c (Paritala in NTR district) weak sources.
+- j1007-012: key vs explanation yeaeb4731ea3, y059c79cd69c, y1a5d4ab72cb; look wrong y62b3eb04a02, y0f4795c90b7, y4c6c99ef05b; unsure y3a26cc49ed9, cp0d3b77c345e1.
+- j0995-1000: key vs explanation y3c439658331, y70d5d80b455, y77eead6add2; y926833931e0 key looks wrong.
+- j1025-030: key vs explanation y13391b81942, y9dbdb5fc840, y13e045de4ea, y041a2c27d5f, y0c49d522ec5; look wrong y49d10fb597d, yc727ca00e05, yecdfafebcd3, y8b853fd0463, y607ad8ab41d, y95f0aead9e8, yc2f598b6371.
+- j1031-036: suspect keys y2ae8ec7e300, ycee27ceb64c, y8a69211fed9, ydeecc624fa8, y091901dc64d, y8f4f98fd9f0; yde75f37529c (masala bond tenure) unconfirmed.
+- j1043-048: doubtful keys y1eb206c4cc0, y407735ad40f, yd3077498c0b, y69161e3f262, y8471e6a242d.
+- j1037-042: doubtful y61cf2095dc0, y8e5e1a2b2b1, ycbabce9dba9, y246cfc7c11f, y3f8e8799d33; self-qualified keys y133c53f0b32, ye98735d7aca, y3229fd50609.
+- j0959-964: cpd7de0dce2e70 (Amaravati stupa on UNESCO tentative list, likely wrong; also nc10bdfc8ad8); yf7c2c6993fe, n751fdb39525 (ship coins, Pallava); n26f4c2879f8 option note (Somadeva, not Somadeva Suri).
+- j1049-054: yec71d651f91 (key vs explanation); look wrong y39d4aeaf3a9, y674ffed7967, y405535f9f74, ye84a15d4e6b.
+- j1055-060: unsure y7fa3400190b, y6feaf0b8b59, yd0d0076f08d; 2026 events n2a6b5537f74, n4e5afc7ac53 not web-checked.
+- j1067-072: look wrong y475dfc72b06, y1c2c9b06a41; explanations dispute keys y62ad7b4713b, y9638e7cc7f0, yf5f6dcb5edf, y0733fe2ad8d, y594ce04af46, yfb5ddf8b58a, ya54151d1f72, y1eefd1f200c.
+- j1079-084: yf29a7704e9d, yde6f36d83ac, n7015629bfcd (Poona vs Bombay); ycaa640cd037 placeholder options; y4d742fbcac8 duplicate options.
+- j1073-078: key vs explanation/stem yd1ced1e6ef8, y79610933590, y832e30e57c2; cpfa2eb2a48130 (Kadiri vs Kadapa); yff97773bbdf AKFI HQ unconfirmed.
+- j1085-090: key vs explanation yd660d305181, yd4b6bf8aea5; look wrong yfa1c92b064c, y3a3ee9df111, y2d391a64987, yf6b0221505d; yc1a0330a0f6 (who presided 1917), cp980d834c874c (Siddhantam district).
+- j1061-066: key vs explanation ya3d3cc1196a, ybefc6e0f86d, ASI-under-Curzon set (ya76212ef967, yabc7ef04d7d, yf170f9ff611, y3f4b51f1481, y5d56e19164d, yQb308bbf6e7); look wrong y536a38aa038, ya746faea81a, yecad8b56208, ybd17538d5d7, y64136b911ec; app explanations to check gae5d32b2eede (Munda 1899 under Curzon), cpa48dc47e5f68 (High Courts 1862, not 1865); yf6afc7fd273, yQ176c9b0eab broken; yab273d410ca update (USA tops fabrics+made-ups, Bangladesh fabrics alone).
+- j1091-096: key vs explanation yff7d2d2a18c, y89e5ea11b2a; unsure yc6ca6846df1, yb769ed2043c, y4dd119065bd; broken y541f7da54cb.
+- j1115-120: unsure fc44b30c59300 (Andhra Aatmiya Sabha), y9d0000bd60c, gd2e91a0d03c9, yff90136d547 (Bardoli 1928/1929).
+- j1097-102: key vs explanation y973eb8d7f91, y5dc42baa713, yd00dc8a08db; look wrong y19b2b99b32a, y7963259bed7, y5a0259f2dac, y9628bf82412, yfbbc776d172.
+- j1103-108: keys look wrong y2478162a36f, ye1ae92742b3, y7d6f1acd76b, yba63013c745, yc19e6c546aa, ya7b3d73956f, y96f04ce2cf0 (latest line says Fauja Singh).
