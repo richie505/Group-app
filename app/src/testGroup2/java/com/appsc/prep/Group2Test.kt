@@ -112,7 +112,7 @@ class Group2Test {
                 qs.forEach { q -> assertTrue(q.answer in -1 until q.options.size && q.options.size >= 2) }
             }
         }
-        assertEquals(68683, mcqs) // switch off (tests' default): every MCQ
+        assertEquals(68735, mcqs) // switch off (tests' default): every MCQ
         assertEquals(mcqs, repo.planIds.size)
     }
 
@@ -1264,7 +1264,7 @@ class Group2Test {
                 assertEquals(leaf.code, (1..6).sumOf { b -> r.mcqWhere(b) { it.leaf == leaf.code }.size }, leaf.q)
             }
         }
-        assertEquals(68683 - on.longPyqs.size, on.planIds.size)
+        assertEquals(68735 - on.longPyqs.size, on.planIds.size)
         // switching while the app runs: the same repository gives each way's counts and MCQs, kept for each way
         val one = Repository({ null }, false) { ctx.assets.open(it) }
         val all1 = one.mcq(1).rows.values.sumOf { it.size }
