@@ -115,3 +115,22 @@
 - j0443-448: yQ8e7156bf91, y6a6a538e801 (key vs explanation); PYQ keys look wrong y9039a713e33, yfbc3ced4c02, y0c4c752d807, y1a612938db5, ya12f55ce91c, y9ec007b6f57; press-only sources cp7bd2928b2896, cp7502fc459401, cpe9e3a43dec15.
 - j0521-526: biology PYQ keys disputed by explanation ybdaacecf79a, ycc339c84297, ye37a3040705, ya6901e0883d; look wrong yde499a73668, yadb13fb5f06.
 - j0515-520: science PYQ keys vs explanation y49e8071adc4, y430b9f6d36a, ya84d977b412, yee2946f4c0b; defects ye87248a65b1 (LSD = Lysergic acid diethylamide), yb8658431c3d, y0351d0722d8 (placeholder options), y64e67ecb335 (lens not mirror).
+- j0533-538: y401ea04835f, y6b5b33994a4 (key vs explanation); doubtful y9e5de0f668e, ye6aeee13bf9 (mass missing from stem), yfc3faa91e7b, y3cdbbb220a1.
+- j0539-544: science PYQ keys disputed by their explanations y0ac5bcbd2a2, ya4218460bcb, y054271b257e, y1eef3593a6b, yf2b216b176e, yac8ac471b12, yc4c9d9b7287, yeb26166820c, yc1e9be5a68e, yf16c37bdfe9, y0ef8c57a1d3, yd1bcf5f5bf2; y84256793e3a.
+- j0527-532: na6fa2696445 (no source found for an AIIMS Mangalagiri epidemiology unit; kept).
+- j0545-550: science PYQ keys vs explanation y24eb1a53178, y58730773582, y5be9973e5b0; weaker y45007a4c6fd, y28083558bf5, y2ece8e74bb0, y837c41242e2.
+- j0473-478: PYQ keys vs explanation y5e97ff47525, y96fc2913b4e; doubtful y933bb3aaf33, y0d60205ac3b, y4c410b5954d; y9137023728b garbled (key -1); East Asia Summit source pages not opened (ydc1a5dcafc2, y0cc29a5052f).
+- j0485-490: PYQ keys look wrong ycab5f68d3dd, yced0bfaa473, yad2be0c4fd5, ybc28110ea13, y71b535e740e; cpef39308f9c11 (BRICS eleven: Saudi membership not formally confirmed).
+- j0449-454: y1dc516c0490, yb80c5a3830e, yaba0bc032bf, yc3b234122b6 (key vs explanation); look wrong y9f1588a0e78, y0a4f0f0053b; unsure cpd1e57d07625c, y0f8d2e9210f, cp093413ffa7be; j0454 PIB factsheet URLs from search summaries.
+- j0467-472: PYQ keys look wrong ya54f5e7d3bf (Bletchley is AI safety), y131eadbeedf (Azarenka), y0237236aa3c (Zanskar), y4e01ff35d4a; ye24ca61514d placeholder options; some PIB/ECI/labour.gov.in URLs not opened.
+- j0497-502: y684f134e851, y1dc61c701db, y8ec177b7334 (explanation disputes key); keys look wrong ya63c7e1039d, y5ca2acb41a8, y9f272223487; unsure nindian-society-39-6, y69061d4080a, cpba51451bf67b.
+- j0479-484: y035c3e32ef9 (1945 vs 1947); PYQ keys look wrong y767cca6bafc (UNICEF), y52c837c524b, y7dc6996880e, yde95615856f (Anshula Kant), y557f39d35b7; yecbb6011e80 missing list items.
+- j0455-460: keys conflict/look wrong y7ce5856c7c1, y4f276d9e9f4, y5765b337e4c, y0c39165ea55, yfc5c7cdfef6, y7b5422cd35e; cp90ddf327128f (speakership year), y580c9531a8f; j0460 SC conviction figures from press reports.
+- j0461-466: app "All of the above" keys wrong per own explanation: cp5bb61a22e64c (should be "1, 3 and 4 only"), cp132d2d753df6, cp12abb91e2723; PYQ yQf63b3e7fcf, y2213d8d6ac1, y740611b8dce; look wrong ycf61cb9b986, y1ba2ecfe328, y06d5c3f4836, y28cee55f0b8, yea0693a47ef; y98faa12e8eb explanation outdated (Food and Nutrition Board dissolved).
+- j0551-556: cpb9dd0d3fb6f6 statement 3 rewritten to ICMR-NIN 2020 "about 45 g" (second source seen only in search results); debatable y27cd464def4, y64e2a6861ba, y0cbff0362e1.
+- j0557-562: doubtful science keys ydf1b88fe518 (potassium nitrate preserves meat), y70f864aa4c4 (tomato red is lycopene); cpe55a6e5bc8f2 irradiator count (PIB page not opened).
+- j0581-586: computer PYQ keys vs explanation yd59445a9ec8, yc28484912f1; unsure y7c5b3c15807 (lost overline), yd416748d30d.
+- j0491-496: PYQ keys look wrong ycf2eff390b9, y617873b3918, ya3ec54f902f; shaky y919be086a4e, y5852d84c6a6 (troop rank), cp0af6cb90c597 (NPS Vatsalya launched Sept 2024?); ncdc31379f2d disability pension revised guidelines not confirmed issued.
+- j0587-592: computer PYQ keys vs explanation y2934cbd9e4c, y675cb678d4e, yc0c058a14d0, yc89b58e2a5b; doubtful ydf55d46a57b (Google, not Yahoo), yb33388caf84; broken y58614b72e09, y62bf037865e, yda249b50f27.
+- j0593-598: keys wrong/conflicting y811f5df8650 (Australia per twin and note), y77cb89b1369 (Encoding), ya92adb0c29c (Hamburg); placeholder options y52206422ed8, y6b5add9d5c8, y006a26b1174; missing passage y5b32b354dc9, y2d7a73e7387.
+- j0575-580: y8694773a8fc, y8ce7df00fbc (Laveran), nb96f8533dd5 (second option also doubtful), y85148cff0a6 (Virchow).
