@@ -22,6 +22,10 @@ const fadeIn = (f, at, len = 15) => interpolate(f, [at, at + len], [0, 1], {...c
 const Icon = ({name, size = 44, color = C.ink, stroke = 1.8}) => { const I = Lucide[name] || Lucide.Circle; return <I size={size} color={color} strokeWidth={stroke} />; };
 // when item i shows: the start of its sentence ("at")
 const startOf = (sc, at) => (sc.lines[Math.min(at ?? 0, sc.lines.length - 1)] || {from: 0}).from;
+// every item is on screen from the start, dimmed; it lights up when its sentence is spoken (the layout is never empty)
+const lit = (f, s) => 0.28 + 0.72 * interpolate(f, [s, s + 12], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+const enter = (f, i) => interpolate(f, [4 + i * 3, 20 + i * 3], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+const Faint = ({f}) => (<div style={{position: 'absolute', inset: 0, opacity: 0.18 * enter(f, 0)}}><GeoMap bb={VIEWS.india} box={{x: 1150, y: 80, w: 900, h: 1000}} glow={0.5} /></div>);
 
 // ---------- maps ----------
 const VIEWS = {india: [66, 5.5, 99, 37.5], ap: [76.3, 12.4, 85.2, 19.6], south: [72, 7.5, 86, 20], world: [-170, -58, 190, 82]};
@@ -59,8 +63,8 @@ const Card = ({children, style, accent = C.accent, op = 1, dy = 0}) => (
   <div style={{position: 'absolute', background: C.card, border: `1.5px solid ${C.cardEdge}`, borderLeft: `6px solid ${accent}`, borderRadius: 16,
     padding: '26px 34px', boxShadow: '0 20px 60px rgba(0,0,0,0.45)', opacity: op, transform: `translateY(${dy}px)`, ...style}}>{children}</div>);
 const Heading = ({text, sub, f, top = 110}) => (<div style={{position: 'absolute', left: 80, top, opacity: fadeIn(f, 5)}}>
-  <div style={{color: C.ink, fontWeight: 800, fontSize: 62, lineHeight: 1.1}}>{text}</div>
-  {sub ? <div style={{color: C.mute, fontSize: 28, marginTop: 10}}>{sub}</div> : null}
+  <div style={{color: C.ink, fontWeight: 800, fontSize: 72, lineHeight: 1.1}}>{text}</div>
+  {sub ? <div style={{color: C.mute, fontSize: 34, marginTop: 12}}>{sub}</div> : null}
 </div>);
 const countUp = (value, t) => {
   if (/^\d{4}$/.test(String(value)) || /[a-z]{2}$/i.test(String(value))) return value; // a year or "101st": shown as it is
@@ -116,15 +120,15 @@ const Stat = ({sc, f}) => {
 };
 
 const Icons = ({sc, f}) => {
-  const items = sc.items, cols = items.length > 4 ? 4 : items.length, tw = 300, th = 200, gap = 30;
-  const x0 = 80;
+  const items = sc.items, cols = items.length > 4 ? 4 : items.length, rows = Math.ceil(items.length / cols), tw = 380, th = rows > 1 ? 250 : 300, gap = 36;
+  const x0 = (W - (cols * tw + (cols - 1) * gap)) / 2, y0 = 340 + (rows > 1 ? 0 : 60);
   return (<><Heading text={sc.heading} sub={sc.sub} f={f} />
-    {items.map((it, i) => { const t = fadeIn(f, startOf(sc, it.at)), r = Math.floor(i / cols), c = i % cols; return (
-      <div key={i} style={{position: 'absolute', left: x0 + c * (tw + gap), top: 330 + r * (th + gap), width: tw, height: th, borderRadius: 18,
+    {items.map((it, i) => { const e = enter(f, i), t = e * lit(f, startOf(sc, it.at)), r = Math.floor(i / cols), c = i % cols; return (
+      <div key={i} style={{position: 'absolute', left: x0 + c * (tw + gap), top: y0 + r * (th + gap), width: tw, height: th, borderRadius: 22,
         border: `2px solid ${C.cardEdge}`, background: C.card, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-        opacity: t, transform: `translateY(${(1 - t) * 24}px)`}}>
-        <Icon name={it.icon} size={62} /><div style={{color: C.ink, fontWeight: 600, fontSize: 30, marginTop: 16, textAlign: 'center', padding: '0 14px'}}>{it.label}</div>
-        {it.detail ? <div style={{color: C.mute, fontSize: 22, marginTop: 6, textAlign: 'center', padding: '0 14px'}}>{it.detail}</div> : null}
+        opacity: t, transform: `translateY(${(1 - e) * 24}px) scale(${1 + 0.04 * (lit(f, startOf(sc, it.at)) - 0.28) / 0.72})`, borderColor: f >= startOf(sc, it.at) ? C.accent : C.cardEdge}}>
+        <Icon name={it.icon} size={80} /><div style={{color: C.ink, fontWeight: 700, fontSize: 38, marginTop: 18, textAlign: 'center', padding: '0 16px', lineHeight: 1.15}}>{it.label}</div>
+        {it.detail ? <div style={{color: C.mute, fontSize: 28, marginTop: 8, textAlign: 'center', padding: '0 16px'}}>{it.detail}</div> : null}
       </div>); })}
   </>);
 };
@@ -132,7 +136,7 @@ const Icons = ({sc, f}) => {
 const Bars = ({sc, f}) => {
   const max = Math.max(...sc.items.map((x) => x.value)), cols = [C.accent, C.blue, C.green, '#cc5de8', '#ff6b6b'];
   return (<><Heading text={sc.heading} sub={sc.sub} f={f} />
-    {sc.items.map((it, i) => { const s = startOf(sc, it.at), t = fadeIn(f, s), g = interpolate(f, [s, s + 35], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)}); return (
+    {sc.items.map((it, i) => { const s = startOf(sc, it.at), t = enter(f, i) * lit(f, s), g = interpolate(f, [s, s + 35], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)}); return (
       <div key={i} style={{position: 'absolute', left: 80, top: 330 + i * 140, opacity: t}}>
         <div style={{color: C.ink, fontWeight: 600, fontSize: 32, marginBottom: 12}}>{it.label}</div>
         <div style={{display: 'flex', alignItems: 'center', gap: 22}}>
@@ -198,24 +202,25 @@ const Timeline = ({sc, f}) => {
   return (<><Heading text={sc.heading} sub={sc.sub} f={f} />
     <svg width={W} height={H} style={{position: 'absolute', left: 0, top: 0}}><line x1={x0 - 60} y1={560} x2={x0 + span + 60} y2={560} stroke={C.dimEdge} strokeWidth={4} />
       <line x1={x0 - 60} y1={560} x2={x0 - 60 + (span + 120) * fadeIn(f, 0, Math.max(30, sc.frames * 0.8))} y2={560} stroke={C.blue} strokeWidth={4} /></svg>
-    {sc.items.map((it, i) => { const t = fadeIn(f, startOf(sc, it.at)), x = x0 + i * step, up = i % 2 === 0; return (
+    {sc.items.map((it, i) => { const t = enter(f, i) * lit(f, startOf(sc, it.at)), x = x0 + i * step, up = i % 2 === 0; return (
       <div key={i} style={{opacity: t}}>
         <div style={{position: 'absolute', left: x - 14, top: 546, width: 28, height: 28, borderRadius: 14, background: C.accent, border: '3px solid #fff'}} />
         <div style={{position: 'absolute', left: x - 150, top: up ? 330 : 620, width: 300, textAlign: 'center'}}>
-          <div style={{color: C.accent, fontWeight: 800, fontSize: 46}}>{it.when}</div>
-          <div style={{color: C.ink, fontWeight: 600, fontSize: 28, marginTop: 8, lineHeight: 1.3}}>{it.what}</div></div>
+          <div style={{color: C.accent, fontWeight: 800, fontSize: 58}}>{it.when}</div>
+          <div style={{color: C.ink, fontWeight: 600, fontSize: 34, marginTop: 10, lineHeight: 1.3}}>{it.what}</div></div>
       </div>); })}
   </>);
 };
 
 const Cards = ({sc, f}) => {
-  const n = sc.items.length, cols = n > 4 ? 3 : 2, cw = cols === 3 ? 540 : 820, ch = n > 6 ? 170 : 200;
-  return (<><Heading text={sc.heading} sub={sc.sub} f={f} />
-    {sc.items.map((it, i) => { const t = fadeIn(f, startOf(sc, it.at)), r = Math.floor(i / cols), c = i % cols; return (
-      <Card key={i} style={{left: 80 + c * (cw + 30), top: 320 + r * (ch + 26), width: cw - 68, height: ch - 52, padding: '22px 30px'}} op={t} dy={(1 - t) * 20} accent={[C.accent, C.blue, C.green][i % 3]}>
-        <div style={{display: 'flex', gap: 18, alignItems: 'center'}}>{it.icon ? <Icon name={it.icon} size={40} color={C.ink} /> : null}
-          <div style={{color: C.ink, fontWeight: 800, fontSize: 34}}>{it.title}</div></div>
-        {it.detail ? <div style={{color: C.mute, fontSize: 26, marginTop: 10, lineHeight: 1.3}}>{it.detail}</div> : null}
+  const n = sc.items.length, cols = n > 6 ? 3 : n > 1 ? 2 : 1, rows = Math.ceil(n / cols), cw = cols === 3 ? 560 : cols === 2 ? 840 : 1100;
+  const ch = Math.min(220, (1000 - 340 - (rows - 1) * 28) / rows), x0 = (W - (cols * cw + (cols - 1) * 30)) / 2, y0 = 330 + Math.max(0, (640 - rows * (ch + 28)) / 2);
+  return (<><Faint f={f} /><Heading text={sc.heading} sub={sc.sub} f={f} />
+    {sc.items.map((it, i) => { const e = enter(f, i), on = f >= startOf(sc, it.at), r = Math.floor(i / cols), c = i % cols; return (
+      <Card key={i} style={{left: x0 + c * (cw + 30), top: y0 + r * (ch + 28), width: cw - 74, height: ch - 52, padding: '24px 34px', borderColor: on ? C.accent : C.cardEdge}} op={e * lit(f, startOf(sc, it.at))} dy={(1 - e) * 20} accent={[C.accent, C.blue, C.green][i % 3]}>
+        <div style={{display: 'flex', gap: 20, alignItems: 'center'}}>{it.icon ? <Icon name={it.icon} size={52} color={on ? C.accent : C.ink} /> : null}
+          <div style={{color: C.ink, fontWeight: 800, fontSize: ch > 180 ? 44 : 38}}>{it.title}</div></div>
+        {it.detail ? <div style={{color: C.mute, fontSize: ch > 180 ? 32 : 28, marginTop: 12, lineHeight: 1.3}}>{it.detail}</div> : null}
       </Card>); })}
   </>);
 };
