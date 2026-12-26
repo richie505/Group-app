@@ -138,6 +138,8 @@ for v in json.load(open(sys.argv[1])):
     os.makedirs(f"{D}/public/audio2/{v['id']}", exist_ok=True)
     os.makedirs(f"{D}/out2/props", exist_ok=True)
     sc_list = v["scenes"]
+    for sc in sc_list:  # a script writer sometimes says "type" for the scene kind
+        if "kind" not in sc and isinstance(sc.get("type"), str): sc["kind"] = sc.pop("type")
     # every sentence recorded first, four at a time (the voice service is slow per request)
     from concurrent.futures import ThreadPoolExecutor
     todo = []
