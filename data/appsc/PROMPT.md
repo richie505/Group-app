@@ -58,6 +58,9 @@ Output `data/appsc/latest/out/<JOB>.jsonl`, one line per input line, same order:
   AP has 28 districts from 31 December 2025 / 1 January 2026: Markapuram (from Prakasam's Markapuram and Kanigiri
   divisions) and Polavaram (from Alluri Sitharama Raju's Rampachodavaram and Chinturu divisions) were added;
   Madanapalle was proposed but not formed.
+  NVS-03 (GSLV-F18, launched 30 October 2026) went into service on 3 December 2026.
+  The first crewed Gaganyaan flight is now targeted for 2028 (Lok Sabha reply, 23 December 2026); uncrewed G1 for Q1 2027.
+  The 1996 India-Bangladesh Ganga Water Treaty lapsed on 12 December 2026 without renewal.
   Guterres's term ends 31 December 2026; Catherine Pollard is UN caretaker Secretary-General for 1 January to 28
   February 2027 (appointed 23 December 2026).
   The 106th Amendment (women's reservation) is in force from 16 April 2026. AP's revised estimates of 10 December
