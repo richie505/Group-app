@@ -213,7 +213,7 @@ def apply():
                         notes.append((b, q["id"], u["note_old"], u["note_new"]))
                 f = fix.get(q["id"])
                 if f and not PYQ(q) and not u:  # an update already rewrote it
-                    q.update({k: f[k] for k in ("o", "a", "x") if k in f})
+                    q.update({k: f[k] for k in ("s", "o", "a", "x") if k in f})
                     for k in ("xs", "xa", "tr"):
                         q.pop(k, None)
                     if "mcqs" in f and q["id"] in new:

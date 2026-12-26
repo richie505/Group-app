@@ -223,3 +223,14 @@
 - j1115-120: unsure fc44b30c59300 (Andhra Aatmiya Sabha), y9d0000bd60c, gd2e91a0d03c9, yff90136d547 (Bardoli 1928/1929).
 - j1097-102: key vs explanation y973eb8d7f91, y5dc42baa713, yd00dc8a08db; look wrong y19b2b99b32a, y7963259bed7, y5a0259f2dac, y9628bf82412, yfbbc776d172.
 - j1103-108: keys look wrong y2478162a36f, ye1ae92742b3, y7d6f1acd76b, yba63013c745, yc19e6c546aa, ya7b3d73956f, y96f04ce2cf0 (latest line says Fauja Singh).
+- j1109-114: keys look wrong ydba686471f1, ya7fefe11878, yc31eca107f9, y0fa5d96ff53, yba337b43d5a; unsure cpa47cc496e138.
+- j1127-132: keys look wrong y3df9c02c6ab, y75224d95967, y7a80d32e1d6, y6750f06f140, y74ac0c44fc1, y4af1f7f0269, y47eb918b388, y0b4b4368143, y3e2a6c29e48; cp797b86523d18 fixed (Biswanath Das), but its linked note still says H.K. Mahtab was Orissa premier in 1937.
+- j1133-138: keys look wrong yc4d2f824b81, y392093af008, ya4f86adf60e, y18da792c1bf, yfd79936acb8, ycce33299fd3, y630dcd98693, y57edeab329d, y5b3a9368d18; unsure yb77291fe5dd, y2f1d67170f2.
+- j1139-144: unsure y369fcaf3cba, ya6c7ea7a89f, y0f9b63d2d9d, y4a998345e81; explanation errors y2dd2361ff84, nec14159ae82.
+- j1121-126: y359c4fbfc55 (key vs explanation); look wrong ydd1f2e4abdd, ye79d5397314, yb8daa03a035, y5a064430f10, ye50f71bb0ad, ydc58bfc4ffc; flaws y88d97ba4a4a, y9324018ece5, y3adf0866dbd, n3fb8b1ebf28; y74a28c76b0c kept unchecked.
+- j1145-150: key vs explanation yQca2f01994d, ye459997260e; doubtful y5031f49f6fb, y376d3600458, y6ca211bd445, yce56fe5bb5f.
+- cpfda386d7cd3c fixed (Bose Mayor of Calcutta 1930, not 1923).
+- j1157-162: ye30b9c2341f, ydb435a96f17, y0738793faca; unsupported y2f85737053c, y93ec4ad6fa6.
+- j1151-156: look wrong/clash g9aabea3dbe91 (app), y26e3a737262, y3f00c38c8d0, y2737f49eff6, ya8de0dfe83e, ycebd07fa181, y14e2bd0ee61, yQ8d71cb8c98.
+- j1170-175: ydb10efa4f2e (key vs explanation); look wrong/broken yfdee605e5af, ydb1e7de2518, y4b99ad4b796, y1ca2abb1a0a; cp9fa4bfb6fdea sources from search text.
+- j1163-169: look wrong ya5e9871d39f, yf3842b1db21; key vs explanation yQbab6c077ba, ye1162767ee5, y8fc511c117f; n3fd368dfa08 poll date.
