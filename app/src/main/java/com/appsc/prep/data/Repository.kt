@@ -713,6 +713,11 @@ class Repository(
 
 
     /** Whether this app has a Map tab (checked without reading the map). */
+    /** Explainer videos of notes pages (videos.json: "book:row:sub" -> "asset:video/<id>.mp4" or a link; tools/video). */
+    val videos: Map<String, String> by lazy {
+        runCatching { readJson("videos.json").jsonObject.mapValues { it.value.jsonPrimitive.content } }.getOrDefault(emptyMap())
+    }
+
     val hasMap: Boolean by lazy { runCatching { open("map.json").close(); true }.getOrDefault(false) }
 
     /** APPSC Complete: extra copies of the same MCQ (tools/dup_report.py), left out of daily sessions. */

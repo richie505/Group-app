@@ -32,6 +32,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.MenuOpen
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Bookmark
@@ -136,6 +137,8 @@ fun ReaderScreen(bookId: Int, rowIndex: Int, secIndex: Int, nav: Nav, day: Int =
     var dayI by rememberSaveable { mutableStateOf(day) } // > 0: opened from this plan day
     var tocOpen by rememberSaveable { mutableStateOf(false) }
     var sizeMenu by remember { mutableStateOf(false) }
+    var videoOpen by remember { mutableStateOf<String?>(null) }
+    videoOpen?.let { com.appsc.prep.ui.components.VideoDialog(it) { videoOpen = null } }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
 
@@ -381,6 +384,12 @@ fun ReaderScreen(bookId: Int, rowIndex: Int, secIndex: Int, nav: Nav, day: Int =
         val wide = maxWidth >= 1100.dp
         Column(Modifier.fillMaxSize()) {
             TopBar(sec.title, onBack = ::stopAndBack) {
+                // this page's explainer video (Group 2 pilot), full screen
+                app.repo.videos["$bookId:$rowI:$secI"]?.let { v ->
+                    IconButton(onClick = { speech?.stop(); videoOpen = v }) {
+                        Icon(Icons.Filled.PlayCircle, "Watch video", tint = C.Accent)
+                    }
+                }
                 val saved = store.isSaved(id)
                 IconButton(onClick = { store.toggleSaved(Saved(id, sec.title, row.title)) }) {
                     Icon(

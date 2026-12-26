@@ -1231,6 +1231,15 @@ class Group2Test {
         assertEquals(a0, store.answers.size)
     }
 
+    /** Pilot explainer videos (tools/video): each listed page's video is in the app, and its notes page shows the button. */
+    @Test fun notesPageVideos() {
+        assertEquals(10, repo.videos.size)
+        repo.videos.values.forEach { v -> ctx.assets.open(v.removePrefix("asset:")).use { assertTrue(it.available() > 100_000) } }
+        val (b, r, s) = repo.videos.keys.first().split(":").map { it.toInt() }
+        shot("video_button") { com.appsc.prep.ui.screens.ReaderScreen(b, r, s, nav) }
+        rule.waitUntil(20_000) { rule.onAllNodes(androidx.compose.ui.test.hasContentDescription("Watch video")).fetchSemanticsNodes().isNotEmpty() }
+    }
+
     /** "One-liners only": on leaves out the long PYQs that have one-liners (their one-liners stay); off shows every
      *  MCQ. Every count matches what practice shows, either way. */
     @Test fun oneLinersOnlyHidesLongPyqs() = runBlocking {
