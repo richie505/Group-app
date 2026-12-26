@@ -134,3 +134,40 @@
 - j0587-592: computer PYQ keys vs explanation y2934cbd9e4c, y675cb678d4e, yc0c058a14d0, yc89b58e2a5b; doubtful ydf55d46a57b (Google, not Yahoo), yb33388caf84; broken y58614b72e09, y62bf037865e, yda249b50f27.
 - j0593-598: keys wrong/conflicting y811f5df8650 (Australia per twin and note), y77cb89b1369 (Encoding), ya92adb0c29c (Hamburg); placeholder options y52206422ed8, y6b5add9d5c8, y006a26b1174; missing passage y5b32b354dc9, y2d7a73e7387.
 - j0575-580: y8694773a8fc, y8ce7df00fbc (Laveran), nb96f8533dd5 (second option also doubtful), y85148cff0a6 (Virchow).
+- j0599-604: y23b0abf1f07, yd339ba6e2d5 (key vs explanation); unsure yfa6f484f093, y536ce04157c, cpd6b6c365fff5 (IEA page not opened).
+- j0569-574: keys wrong yedb6394cff6, y368335344c9, yb3c3839f5b5, y4351c0b7ed7; unsure cp11e33064b1bc, cpd1c23ea972b0, ya1137a9630c, ydad2f57929d; PIB/NIRF pages not opened.
+- j0611-616: PYQ keys look wrong ya92dc1f1d67, ybf17ecbe89d, ydef3775982b; spot-check cp2280575aa2b6 (IT Rules amendment date), cpa6b7e61a54b1 (e-Zero FIR 18 or 19 States); several sources only from search summaries.
+- j0629-634: app All-of-the-above keys cp7580df7c634d, cp3eab498d6667 (passed to key fix); PYQ y988e5e341f5, y75f42983262, y5fdda26625e.
+- j0665-670: environment PYQ keys y8cca7094db9, yf0dac70ceb0, y447d4a6e422; y27cc1075b1f key -1.
+- j0647-652: keys wrong y839b195d6cc, y8ec9da7a9ac; unsure cpc84b57fd7c38 (Pinnapuram district); j0648 PIB/pmindia pages not opened.
+- j0617-622: y yb865e78afb0, y7fde8e87d42, yfeaa3884d71 (key vs explanation); unsure cp68caa76336a8/cp0724c29437d4 (NGLV payload), cpdcdb1444ea89 (Swayam Prabha 40 vs 48 channels).
+- j0635-640: ye384a9bfadb, ya238fe9e0e2, y77af3a0329a, y83e44a77cd9 (key vs explanation); unsure y5e7f2471ac3 (Mysore gun salute); cpa86ef10d5b3e passed to key fix.
+- j0605-610: keys look wrong y3a6af38cce0, y268432af83c, y40b3e8a1421, y30eedbc5f2d; disputed y5ed6fb9d522, y249386cfdd9, yf42ef1fd3e3, y9df4d5085f4, yb0cdebc555b; unsure cp6ff92a0c3923, cpbc8447a847ce; sources mostly search summaries.
+- j0563-568: PYQ key vs explanation y29369de6dae, ya8bf6510a2f, y41af186e3ac, yb47cc2d68e2; look wrong yf4291454fee (Kayakalp), yQ15c4ca6345; placeholder options y3a295c9503d; cpd88bb8fb9b29 and its note: "private industry 51.8%" looks mislabelled.
+- j0623-628: space PYQ keys vs explanation yb94b0a50adf, yd045f19b312, y400deac0bc7, yd127e66d82a, y08bb2d719cf, ya9f540c17c1, y2c56e515678, y226a8282e7d, yc43b3a37736, yd0cee19829a; look wrong yea8889700d5, y6afed207ff9, y7ea65bb63d6; recheck cp83d7c54f2d86 (ISS to 2032 bill signature).
+- j0653-658: keys vs explanation y88ce9d664c2, y2829794b2e2, y45c37d38418; doubtful y236cb198b15, yc9bd99b34ae, y4e66459acc9; missing statements y01b85c4f760, ybf9f9aa72be; unsure y5f8163a1675, cp31f9ef168560 (note says RAPP-8 next), cp449e2f551dc3.
+- Key fix: cp8013e6ea924c left unchanged (penalty figures unclear); weak support for cp13c82e16602b statements 2 and 4 and the Rs 10 lakh floor in cp132d2d753df6; many key-fix sources seen only in search results.
+- j0641-646: keys look wrong ycfddc2951f8 (Syria), y5d4be4f64ec, y8b5953d9efd, y384d809acde, y5729480daab; broken stems ybd5a95ddf9f, y0d0cfe180e8; unsure cp56fda2a5fafd, y7ee29c4614a, cp4b8e2cc7e910.
+- j0719-724: ydba8e2690d0 (stale key line in explanation), cp5cf276b02c9c (carbosulfan date 24 vs 29 Aug), yd4083f664df, y4f5638aea39.
+- j0671-676: PYQ key vs explanation ya4128413eb8, y8b39e48c499, yfcb53ff54ab, y7eca736bd01; unsure y4155a431ec9 (Tea Board overseas offices); other items may still use CPCB's old pollution-index ranges.
+- j0689-694: yecef1caab50, y6f9cf1c0c2e, y40f44dd1394 doubtful; cp7e6aae479270 statement 3 (genetic resource bank is at CCMB-LaCONES?); stale notes y652aba2cf64 (Markapuram), cp439d81af55ac (Papikonda districts).
+- j0683-688: doubtful PYQ keys y98b6cf4aaac, y39cb8c712e9, y3fca7fda3fe, y12df5cfee4e, y1f89196f2cb; cp9e8ac2816457 57 heritage sites figure from news (PIB not opened).
+- j0677-682: keys look wrong yb4e5e394e02, y5b9e6da0a14, yd9fe9514fd3, y7bb6014bbac; broken y64ba4c0ba94, yb64f8c3b85b; weak sources yd211351c658, yd93078ed5c4, cp78d9fff562ca, n322c3a2ee96, cp483587e73059.
+- j0731-736: health PYQ keys disputed y769ff68764c, y07e6630d765, y841c9481975, y13c56c497a5, y30ed55209f7, y345865a7075, y8471d6d38dc; unsure ydde412dd4e4, y952429cfb7c, fc37087408225, cp5b1677db0c77; spot-check j0734 update sources (search extracts only).
+- j0659-664: y5dbaa80533f, y0e98df556d8, y979c2105ad8 (key vs explanation); doubtful y40b5966a6d9, y8c707fda554, y122a2e07f87, y81799a7ac30; yQ2ac2727eb1 explanation wrong (Mangal turbine is water-driven); unsure cpe7978c0c2288, cp42aceb4b46df (BPAN still draft?), cpa757ef0021f0.
+- j0695-700: keys look wrong y0e224af7c34 (Montreal), yaa769b2ce11, ya1b57faae68, yceb1c9c7176; y1d017db727b statement text lost; cpa0b85377c855 figures from secondary copies.
+- j0707-712: y8cd693913da, y247430527ed (key vs explanation); look wrong y8d73e6d7234, y2caaf503726, ye5abdd4f2c9; update sources not opened (NRCP pages 403).
+- j0713-718: keys wrong yb49398bd6df (Sendai is in Japan), yda349b2fd05, y6c8902d6ad4; unsure cpa6d0d04a01e6 (rabies notifiable States count).
+- j0725-730: y0b9046ae4da, y55867507039 doubtful; broken pair text yec4d6305b66, y653f51da8e9, yd1a68cb68ec; placeholder y314e651225b; cpa56c51b5efd6 AP micro-irrigation rank; cp3e55277f95b6 PIB source not opened.
+- j0749-754: science PYQ keys look wrong ybf8028a9ba9, y522c87d6f00, ybe7cfb9d6fe; debatable yb25070d7538.
+- j0743-748: yQa6cabb0d04, y80beeebd26f (key vs explanation); look wrong y589aaeb69de, y935091a593f, ybbcbd1dc226; deleted keys ycc0f16aea7b, yf83f4d813a7; notes on gabeee7436035 and n022f7beaf37 give the sidereal year as the tropical year.
+- j0701-706: keys wrong y00e96e52e89, y42a02c3d810, y64d1d32e823; app MCQ fc27ef458cff6 (1.72 million is all man-made PM2.5 deaths; fossil share ~752,000) - fix pending; explanations dispute y2fc88e128db, y14012b78579, yefa6c0e5c8a, y2a292794c7b, y9667d1c6a6e; secondary sources y17d9a37972f, y9972e993cb6, nad20c7d782a, cp5ba1eb31a9ee.
+- j0755-760: y71d8074fa9b, ybd6ef9646b5 (key vs explanation); look wrong yb8622e4ceb1, ye43c940ff87; unsure y272884b4bad, y3ce9466a43c; yQ80ed322d8e vs cpef0818122790 disagree (mid vs high latitudes).
+- j0767-772: geography PYQ keys look wrong ycf87c4728fe, y883d99f14c5, yd6c9ff06b8e, y8a14296af42, y4257ded4f3b, yc6385a9b4bb; n92a5042b423 sinkhole vs doline.
+- j0779-784: climate PYQ keys qualified by explanation ybc50e2c30cf, y13f0c9fd46d, y8383acbb088, yee6f075083b, y4c4e8501c9d, ybe9d2dd8af8, ybae69b9d756, y4d9874f43b3; look wrong yc7ac1526459, y69472698ed0, y6004b537b7f, ye7fb1dd890f, ye6d52237a68, y87a23cc5637, y7727318ff6a; ya579c4a9777 FAO figures from search text.
+- j0785-790: y9d86eba84c2 (key vs explanation); look wrong y102949495a7, ya004ce8f928, yaef2bf88a80; Lake Van salinity y69f2057edc7, cp56ef1c9ff09d; unsure cp07e26eb97eff, n2a7596884ac.
+- j0773-778: doubtful PYQ keys y6b1ef9741d3, y1a3ea890ef2, ydac5bcb2372, yece8f683be0, y1434b4335c2, y052798d361f, y3d59692a0f9.
+- j0761-766: geography PYQ keys look wrong y4301d41530a, y1601ab460dc, yaeba5cf2d5b, y0bfa38c1e45, y86cae9aa9ee, yab0ea312b56; nb7dc0f69ae8 Gondwana date vs its note.
+- j0809-814: doubtful PYQ keys y130fe4caed7, y30eda3cfef5, yc7bc8c79207, ydbbbafbe817, yQc30ab2bbc2, y2dc52508a81.
+- j0803-808: keys look wrong yf39efe4a004, y56b3fb25b5f, y4874fb2e845, y766e25c65b6; NZ smoking/Chagos sources from search summaries.
+- j0821-826: explanation doubts key y41d90525b8c, yce84ae0bf5b, yc487132d196, yf33ef9f351a, yc760b24949f; doubtful y8d900d5ac82, y61b3993ab01.
