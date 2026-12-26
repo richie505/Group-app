@@ -12,7 +12,7 @@ import edge_tts
 VOICE, RATE = "en-IN-PrabhatNeural", "-6%"
 
 
-def say(text, out, voice=VOICE, rate=RATE, tries=6):
+def say(text, out, voice=VOICE, rate=RATE, tries=12):
     for k in range(tries):
         try:
             asyncio.run(edge_tts.Communicate(text, voice, rate=rate).save(out))

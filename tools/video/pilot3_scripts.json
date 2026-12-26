@@ -1,0 +1,7751 @@
+[
+ {
+  "id": "g2-2-65-0",
+  "topic": "Fundamental Rights – Article 12, Article 13 and Doctrines",
+  "title": "Part III at a Glance – Six Groups, Number, Location",
+  "scenes": [
+   {
+    "kind": "title",
+    "kicker": "Indian Polity",
+    "title": "FUNDAMENTAL RIGHTS",
+    "subtitle": "Part III at a glance",
+    "highlight": [],
+    "say": [
+     "Six pillars of protection stand inside our Constitution.",
+     "Can you name each one, with its Article numbers?"
+    ]
+   },
+   {
+    "kind": "draw",
+    "chapter": "01 WHERE IT SITS",
+    "heading": "Part III of the Constitution",
+    "say": [
+     "Open the Constitution of India and go to Part Three.",
+     "It runs from Article 12 to Article 35.",
+     "People call it the Magna Carta of India.",
+     "The idea was borrowed from the Bill of Rights of the USA.",
+     "At home, the Motilal Nehru Report of 1928 had demanded a bill of rights."
+    ],
+    "elements": [
+     {
+      "type": "line",
+      "id": "e1",
+      "x": 960,
+      "y": 470,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        -90,
+        -40
+       ],
+       [
+        -240,
+        -40
+       ],
+       [
+        -320,
+        -15
+       ],
+       [
+        -320,
+        350
+       ],
+       [
+        -240,
+        325
+       ],
+       [
+        -90,
+        325
+       ],
+       [
+        0,
+        365
+       ]
+      ],
+      "strokeColor": "#e7f5ff",
+      "strokeWidth": 3,
+      "step": 0
+     },
+     {
+      "type": "line",
+      "id": "e2",
+      "x": 960,
+      "y": 470,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        90,
+        -40
+       ],
+       [
+        240,
+        -40
+       ],
+       [
+        320,
+        -15
+       ],
+       [
+        320,
+        350
+       ],
+       [
+        240,
+        325
+       ],
+       [
+        90,
+        325
+       ],
+       [
+        0,
+        365
+       ]
+      ],
+      "strokeColor": "#e7f5ff",
+      "strokeWidth": 3,
+      "step": 0
+     },
+     {
+      "type": "line",
+      "id": "e3",
+      "x": 960,
+      "y": 470,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        365
+       ]
+      ],
+      "strokeColor": "#e7f5ff",
+      "strokeWidth": 3,
+      "step": 0
+     },
+     {
+      "type": "text",
+      "id": "e4",
+      "x": 690,
+      "y": 560,
+      "text": "PART III",
+      "fontSize": 46,
+      "strokeColor": "#ffd43b",
+      "step": 0
+     },
+     {
+      "type": "text",
+      "id": "e5",
+      "x": 1030,
+      "y": 540,
+      "text": "Articles",
+      "fontSize": 44,
+      "strokeColor": "#f1f3f5",
+      "step": 1
+     },
+     {
+      "type": "text",
+      "id": "e6",
+      "x": 1050,
+      "y": 620,
+      "text": "12 – 35",
+      "fontSize": 56,
+      "strokeColor": "#ffa94d",
+      "step": 1
+     },
+     {
+      "type": "rectangle",
+      "id": "e7",
+      "x": 660,
+      "y": 270,
+      "width": 600,
+      "height": 100,
+      "strokeColor": "#ffd43b",
+      "backgroundColor": "#e8590c",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 2,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "\"Magna Carta of India\"",
+       "fontSize": 40,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "line",
+      "id": "e8",
+      "x": 760,
+      "y": 370,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        40,
+        55
+       ]
+      ],
+      "strokeColor": "#ffd43b",
+      "strokeWidth": 3,
+      "step": 2
+     },
+     {
+      "type": "line",
+      "id": "e9",
+      "x": 1160,
+      "y": 370,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        -40,
+        55
+       ]
+      ],
+      "strokeColor": "#ffd43b",
+      "strokeWidth": 3,
+      "step": 2
+     },
+     {
+      "type": "rectangle",
+      "id": "usa",
+      "x": 100,
+      "y": 520,
+      "width": 380,
+      "height": 180,
+      "strokeColor": "#74c0fc",
+      "backgroundColor": "#1971c2",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 3,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "USA\nBill of Rights",
+       "fontSize": 40,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "arrow",
+      "id": "e10",
+      "x": 480,
+      "y": 610,
+      "width": 156,
+      "height": 0,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        156,
+        0
+       ]
+      ],
+      "strokeColor": "#ffa94d",
+      "strokeWidth": 3,
+      "step": 3,
+      "start": {
+       "id": "usa"
+      }
+     },
+     {
+      "type": "image",
+      "id": "pic14",
+      "icon": "fluent-emoji-flat:statue-of-liberty",
+      "x": 200,
+      "y": 290,
+      "width": 190,
+      "height": 190,
+      "step": 3
+     },
+     {
+      "type": "rectangle",
+      "id": "mot",
+      "x": 1440,
+      "y": 520,
+      "width": 380,
+      "height": 180,
+      "strokeColor": "#8ce99a",
+      "backgroundColor": "#2f9e44",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 4,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Motilal Nehru\nReport, 1928",
+       "fontSize": 38,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "arrow",
+      "id": "e11",
+      "x": 1440,
+      "y": 610,
+      "width": -156,
+      "height": 0,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        -156,
+        0
+       ]
+      ],
+      "strokeColor": "#ffa94d",
+      "strokeWidth": 3,
+      "step": 4,
+      "start": {
+       "id": "mot"
+      }
+     },
+     {
+      "type": "text",
+      "id": "e12",
+      "x": 1440,
+      "y": 730,
+      "text": "demanded a bill of rights",
+      "fontSize": 26,
+      "strokeColor": "#a5d8ff",
+      "step": 4
+     },
+     {
+      "type": "image",
+      "id": "pic15",
+      "icon": "fluent-emoji-flat:scroll",
+      "x": 1540,
+      "y": 290,
+      "width": 190,
+      "height": 190,
+      "step": 4
+     }
+    ]
+   },
+   {
+    "kind": "draw",
+    "chapter": "01 WHERE IT SITS",
+    "heading": "Why call them \"fundamental\"?",
+    "say": [
+     "So why exactly are these rights called fundamental rights?",
+     "They are guaranteed and specifically protected by the Constitution itself.",
+     "The Constitution is the fundamental law of the land.",
+     "So they are not rights granted by some ordinary law.",
+     "Nor are they rights resting merely on natural law."
+    ],
+    "elements": [
+     {
+      "type": "line",
+      "id": "e1",
+      "x": 960,
+      "y": 270,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        190,
+        60
+       ],
+       [
+        170,
+        290
+       ],
+       [
+        0,
+        420
+       ],
+       [
+        -170,
+        290
+       ],
+       [
+        -190,
+        60
+       ],
+       [
+        0,
+        0
+       ]
+      ],
+      "strokeColor": "#ffd43b",
+      "strokeWidth": 3,
+      "step": 0
+     },
+     {
+      "type": "text",
+      "id": "e2",
+      "x": 875,
+      "y": 380,
+      "text": "Rights",
+      "fontSize": 48,
+      "strokeColor": "#ffd43b",
+      "step": 0
+     },
+     {
+      "type": "text",
+      "id": "e3",
+      "x": 830,
+      "y": 455,
+      "text": "Why special?",
+      "fontSize": 36,
+      "strokeColor": "#a5d8ff",
+      "step": 0
+     },
+     {
+      "type": "line",
+      "id": "e4",
+      "x": 915,
+      "y": 545,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        35,
+        40
+       ],
+       [
+        100,
+        -35
+       ]
+      ],
+      "strokeColor": "#8ce99a",
+      "strokeWidth": 3,
+      "step": 1
+     },
+     {
+      "type": "text",
+      "id": "e5",
+      "x": 1200,
+      "y": 400,
+      "text": "guaranteed",
+      "fontSize": 44,
+      "strokeColor": "#8ce99a",
+      "step": 1
+     },
+     {
+      "type": "text",
+      "id": "e6",
+      "x": 1200,
+      "y": 470,
+      "text": "specifically protected",
+      "fontSize": 36,
+      "strokeColor": "#8ce99a",
+      "step": 1
+     },
+     {
+      "type": "arrow",
+      "id": "e7",
+      "x": 1190,
+      "y": 440,
+      "width": -40,
+      "height": 0,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        -40,
+        0
+       ]
+      ],
+      "strokeColor": "#8ce99a",
+      "strokeWidth": 3,
+      "step": 1
+     },
+     {
+      "type": "rectangle",
+      "id": "e8",
+      "x": 520,
+      "y": 730,
+      "width": 880,
+      "height": 170,
+      "strokeColor": "#74c0fc",
+      "backgroundColor": "#1971c2",
+      "fillStyle": "cross-hatch",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 2,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "CONSTITUTION\nfundamental law of the land",
+       "fontSize": 42,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "arrow",
+      "id": "e9",
+      "x": 960,
+      "y": 730,
+      "width": 0,
+      "height": -35,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        -35
+       ]
+      ],
+      "strokeColor": "#74c0fc",
+      "strokeWidth": 3,
+      "step": 2
+     },
+     {
+      "type": "image",
+      "id": "pic17",
+      "icon": "fluent-emoji-flat:balance-scale",
+      "x": 1540,
+      "y": 620,
+      "width": 230,
+      "height": 230,
+      "step": 2
+     },
+     {
+      "type": "rectangle",
+      "id": "e10",
+      "x": 100,
+      "y": 330,
+      "width": 430,
+      "height": 150,
+      "strokeColor": "#ff8787",
+      "backgroundColor": "#1b3a5c",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 3,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Ordinary law",
+       "fontSize": 38,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "line",
+      "id": "e11",
+      "x": 120,
+      "y": 345,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        390,
+        120
+       ]
+      ],
+      "strokeColor": "#ff8787",
+      "strokeWidth": 3,
+      "step": 3
+     },
+     {
+      "type": "line",
+      "id": "e12",
+      "x": 510,
+      "y": 345,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        -390,
+        120
+       ]
+      ],
+      "strokeColor": "#ff8787",
+      "strokeWidth": 3,
+      "step": 3
+     },
+     {
+      "type": "text",
+      "id": "e13",
+      "x": 160,
+      "y": 510,
+      "text": "not the source",
+      "fontSize": 32,
+      "strokeColor": "#ff8787",
+      "step": 3
+     },
+     {
+      "type": "ellipse",
+      "id": "e14",
+      "x": 80,
+      "y": 590,
+      "width": 420,
+      "height": 170,
+      "strokeColor": "#ff8787",
+      "backgroundColor": "#1b3a5c",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 4,
+      "label": {
+       "text": "Natural law only",
+       "fontSize": 32,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "line",
+      "id": "e15",
+      "x": 150,
+      "y": 610,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        330,
+        130
+       ]
+      ],
+      "strokeColor": "#ff8787",
+      "strokeWidth": 3,
+      "step": 4
+     },
+     {
+      "type": "line",
+      "id": "e16",
+      "x": 480,
+      "y": 610,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        -330,
+        130
+       ]
+      ],
+      "strokeColor": "#ff8787",
+      "strokeWidth": 3,
+      "step": 4
+     },
+     {
+      "type": "text",
+      "id": "e17",
+      "x": 150,
+      "y": 790,
+      "text": "not merely this",
+      "fontSize": 32,
+      "strokeColor": "#ff8787",
+      "step": 4
+     }
+    ]
+   },
+   {
+    "kind": "draw",
+    "chapter": "02 SEVEN TO SIX",
+    "heading": "Seven groups became six",
+    "say": [
+     "Originally, there were seven groups of Fundamental Rights.",
+     "Today, only six of those groups remain in Part Three.",
+     "The Right to Property, under Article 31, was deleted.",
+     "The 44th Amendment of 1978 did this, under the Janata Party government.",
+     "Property is now a legal, constitutional right under Article 300A, in Part Twelve."
+    ],
+    "elements": [
+     {
+      "type": "rectangle",
+      "id": "e1",
+      "x": 110,
+      "y": 320,
+      "width": 200,
+      "height": 160,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "1",
+       "fontSize": 44,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e2",
+      "x": 355,
+      "y": 320,
+      "width": 200,
+      "height": 160,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "2",
+       "fontSize": 44,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e3",
+      "x": 600,
+      "y": 320,
+      "width": 200,
+      "height": 160,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "3",
+       "fontSize": 44,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e4",
+      "x": 845,
+      "y": 320,
+      "width": 200,
+      "height": 160,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "4",
+       "fontSize": 44,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e5",
+      "x": 1090,
+      "y": 320,
+      "width": 200,
+      "height": 160,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "5",
+       "fontSize": 44,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e6",
+      "x": 1335,
+      "y": 320,
+      "width": 200,
+      "height": 160,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "6",
+       "fontSize": 44,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e7",
+      "x": 1580,
+      "y": 320,
+      "width": 230,
+      "height": 160,
+      "strokeColor": "#ffa94d",
+      "backgroundColor": "#e8590c",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "7",
+       "fontSize": 44,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "text",
+      "id": "e8",
+      "x": 110,
+      "y": 520,
+      "text": "Originally: 7 groups",
+      "fontSize": 40,
+      "strokeColor": "#a5d8ff",
+      "step": 0
+     },
+     {
+      "type": "line",
+      "id": "e9",
+      "x": 110,
+      "y": 590,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        20,
+        30
+       ],
+       [
+        1410,
+        30
+       ],
+       [
+        1430,
+        0
+       ]
+      ],
+      "strokeColor": "#8ce99a",
+      "strokeWidth": 3,
+      "step": 1
+     },
+     {
+      "type": "text",
+      "id": "e10",
+      "x": 700,
+      "y": 650,
+      "text": "Today: 6 groups",
+      "fontSize": 52,
+      "strokeColor": "#8ce99a",
+      "step": 1
+     },
+     {
+      "type": "line",
+      "id": "e11",
+      "x": 1580,
+      "y": 330,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        230,
+        140
+       ]
+      ],
+      "strokeColor": "#ff8787",
+      "strokeWidth": 3,
+      "step": 2
+     },
+     {
+      "type": "line",
+      "id": "e12",
+      "x": 1810,
+      "y": 330,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        -230,
+        140
+       ]
+      ],
+      "strokeColor": "#ff8787",
+      "strokeWidth": 3,
+      "step": 2
+     },
+     {
+      "type": "text",
+      "id": "e13",
+      "x": 1575,
+      "y": 500,
+      "text": "Property",
+      "fontSize": 36,
+      "strokeColor": "#ff8787",
+      "step": 2
+     },
+     {
+      "type": "text",
+      "id": "e14",
+      "x": 1590,
+      "y": 550,
+      "text": "Art. 31",
+      "fontSize": 36,
+      "strokeColor": "#ff8787",
+      "step": 2
+     },
+     {
+      "type": "rectangle",
+      "id": "amd",
+      "x": 860,
+      "y": 790,
+      "width": 480,
+      "height": 170,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#5f3dc4",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 3,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "44th Amendment\n1978",
+       "fontSize": 42,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "text",
+      "id": "e15",
+      "x": 870,
+      "y": 975,
+      "text": "Janata Party government",
+      "fontSize": 32,
+      "strokeColor": "#a5d8ff",
+      "step": 3
+     },
+     {
+      "type": "arrow",
+      "id": "e16",
+      "x": 1640,
+      "y": 600,
+      "width": -540,
+      "height": 190,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        100
+       ],
+       [
+        -540,
+        190
+       ]
+      ],
+      "strokeColor": "#ffa94d",
+      "strokeWidth": 3,
+      "step": 3,
+      "end": {
+       "id": "amd"
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "a300",
+      "x": 150,
+      "y": 790,
+      "width": 520,
+      "height": 170,
+      "strokeColor": "#8ce99a",
+      "backgroundColor": "#2f9e44",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 4,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Art. 300A · Part XII\nlegal, constitutional right",
+       "fontSize": 30,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "arrow",
+      "id": "e17",
+      "x": 860,
+      "y": 875,
+      "width": -190,
+      "height": 0,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        -190,
+        0
+       ]
+      ],
+      "strokeColor": "#8ce99a",
+      "strokeWidth": 3,
+      "step": 4,
+      "start": {
+       "id": "amd"
+      },
+      "end": {
+       "id": "a300"
+      }
+     },
+     {
+      "type": "image",
+      "id": "pic19",
+      "icon": "fluent-emoji-flat:house",
+      "x": 1500,
+      "y": 760,
+      "width": 220,
+      "height": 220,
+      "step": 4
+     }
+    ]
+   },
+   {
+    "kind": "draw",
+    "chapter": "03 SIX PILLARS",
+    "heading": "The six groups",
+    "say": [
+     "Now picture those six groups as six strong pillars.",
+     "Equality covers Articles 14 to 18, and Freedom covers 19 to 22.",
+     "The Right against Exploitation is 23 to 24.",
+     "Freedom of Religion covers Articles 25 to 28.",
+     "Cultural and Educational Rights are 29 and 30.",
+     "And Constitutional Remedies stands on Article 32 alone."
+    ],
+    "elements": [
+     {
+      "type": "line",
+      "id": "e1",
+      "x": 100,
+      "y": 390,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        860,
+        -140
+       ],
+       [
+        1720,
+        0
+       ],
+       [
+        0,
+        0
+       ]
+      ],
+      "strokeColor": "#ffd43b",
+      "strokeWidth": 3,
+      "step": 0
+     },
+     {
+      "type": "text",
+      "id": "e2",
+      "x": 800,
+      "y": 320,
+      "text": "CONSTITUTION",
+      "fontSize": 40,
+      "strokeColor": "#ffd43b",
+      "step": 0
+     },
+     {
+      "type": "rectangle",
+      "id": "e3",
+      "x": 100,
+      "y": 920,
+      "width": 1720,
+      "height": 80,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "PART III",
+       "fontSize": 40,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e4",
+      "x": 110,
+      "y": 410,
+      "width": 250,
+      "height": 40,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "roundness": {
+       "type": 3
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e6",
+      "x": 400,
+      "y": 410,
+      "width": 250,
+      "height": 40,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "roundness": {
+       "type": 3
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e8",
+      "x": 690,
+      "y": 410,
+      "width": 250,
+      "height": 40,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "roundness": {
+       "type": 3
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e10",
+      "x": 980,
+      "y": 410,
+      "width": 250,
+      "height": 40,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "roundness": {
+       "type": 3
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e12",
+      "x": 1270,
+      "y": 410,
+      "width": 250,
+      "height": 40,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "roundness": {
+       "type": 3
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e14",
+      "x": 1560,
+      "y": 410,
+      "width": 250,
+      "height": 40,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "roundness": {
+       "type": 3
+      }
+     },
+     {
+      "type": "image",
+      "id": "pic15",
+      "icon": "fluent-emoji-flat:classical-building",
+      "x": 120,
+      "y": 240,
+      "width": 120,
+      "height": 120,
+      "step": 0
+     },
+     {
+      "type": "image",
+      "id": "pic16",
+      "icon": "fluent-emoji-flat:balance-scale",
+      "x": 1680,
+      "y": 240,
+      "width": 120,
+      "height": 120,
+      "step": 0
+     },
+     {
+      "type": "rectangle",
+      "id": "e5",
+      "x": 120,
+      "y": 460,
+      "width": 230,
+      "height": 450,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#1971c2",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 1,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Equality\n\n14–18",
+       "fontSize": 30,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e7",
+      "x": 410,
+      "y": 460,
+      "width": 230,
+      "height": 450,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#2f9e44",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 1,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Freedom\n\n19–22",
+       "fontSize": 30,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e9",
+      "x": 700,
+      "y": 460,
+      "width": 230,
+      "height": 450,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#e8590c",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 2,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Against\nExploitation\n\n23–24",
+       "fontSize": 30,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e11",
+      "x": 990,
+      "y": 460,
+      "width": 230,
+      "height": 450,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#5f3dc4",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 3,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Freedom of\nReligion\n\n25–28",
+       "fontSize": 30,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e13",
+      "x": 1280,
+      "y": 460,
+      "width": 230,
+      "height": 450,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#0c8599",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 4,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Cultural &\nEducational\n\n29–30",
+       "fontSize": 30,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e15",
+      "x": 1570,
+      "y": 460,
+      "width": 230,
+      "height": 450,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#e8590c",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 5,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Remedies\n\n32",
+       "fontSize": 30,
+       "strokeColor": "#f1f3f5"
+      }
+     }
+    ]
+   },
+   {
+    "kind": "draw",
+    "chapter": "03 SIX PILLARS",
+    "heading": "Right to Equality: 14 to 18",
+    "say": [
+     "Under equality, Article 14 gives equality before law.",
+     "Article 15 bans discrimination by religion, race, caste, sex or birthplace.",
+     "Article 16 deals with equality in matters of public employment.",
+     "Article 17 abolishes untouchability, and Article 18 abolishes titles."
+    ],
+    "elements": [
+     {
+      "type": "rectangle",
+      "id": "eq",
+      "x": 710,
+      "y": 260,
+      "width": 500,
+      "height": 110,
+      "strokeColor": "#74c0fc",
+      "backgroundColor": "#1971c2",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "EQUALITY",
+       "fontSize": 44,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "arrow",
+      "id": "a14",
+      "x": 960,
+      "y": 370,
+      "width": -710,
+      "height": 150,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        -710,
+        150
+       ]
+      ],
+      "strokeColor": "#ffa94d",
+      "strokeWidth": 3,
+      "step": 0,
+      "start": {
+       "id": "eq"
+      }
+     },
+     {
+      "type": "ellipse",
+      "id": "e1",
+      "x": 175,
+      "y": 525,
+      "width": 150,
+      "height": 120,
+      "strokeColor": "#ffa94d",
+      "backgroundColor": "#e8590c",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "label": {
+       "text": "14",
+       "fontSize": 44,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e2",
+      "x": 90,
+      "y": 680,
+      "width": 320,
+      "height": 150,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#1b3a5c",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Equality\nbefore law",
+       "fontSize": 32,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "image",
+      "id": "pic17",
+      "icon": "fluent-emoji-flat:balance-scale",
+      "x": 120,
+      "y": 260,
+      "width": 200,
+      "height": 200,
+      "step": 0
+     },
+     {
+      "type": "arrow",
+      "id": "a15",
+      "x": 960,
+      "y": 370,
+      "width": -355,
+      "height": 150,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        -355,
+        150
+       ]
+      ],
+      "strokeColor": "#ffa94d",
+      "strokeWidth": 3,
+      "step": 1,
+      "start": {
+       "id": "eq"
+      }
+     },
+     {
+      "type": "ellipse",
+      "id": "e3",
+      "x": 530,
+      "y": 525,
+      "width": 150,
+      "height": 120,
+      "strokeColor": "#ffa94d",
+      "backgroundColor": "#e8590c",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 1,
+      "label": {
+       "text": "15",
+       "fontSize": 44,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e4",
+      "x": 445,
+      "y": 680,
+      "width": 320,
+      "height": 150,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#1b3a5c",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 1,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "No\ndiscrimination",
+       "fontSize": 32,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "text",
+      "id": "e11",
+      "x": 200,
+      "y": 870,
+      "text": "religion · race · caste · sex · place of birth",
+      "fontSize": 36,
+      "strokeColor": "#ffd43b",
+      "step": 1
+     },
+     {
+      "type": "arrow",
+      "id": "a16",
+      "x": 960,
+      "y": 370,
+      "width": 0,
+      "height": 150,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        150
+       ]
+      ],
+      "strokeColor": "#ffa94d",
+      "strokeWidth": 3,
+      "step": 2,
+      "start": {
+       "id": "eq"
+      }
+     },
+     {
+      "type": "ellipse",
+      "id": "e5",
+      "x": 885,
+      "y": 525,
+      "width": 150,
+      "height": 120,
+      "strokeColor": "#ffa94d",
+      "backgroundColor": "#e8590c",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 2,
+      "label": {
+       "text": "16",
+       "fontSize": 44,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e6",
+      "x": 800,
+      "y": 680,
+      "width": 320,
+      "height": 150,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#1b3a5c",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 2,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Public\nemployment",
+       "fontSize": 32,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "arrow",
+      "id": "a17",
+      "x": 960,
+      "y": 370,
+      "width": 355,
+      "height": 150,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        355,
+        150
+       ]
+      ],
+      "strokeColor": "#ffa94d",
+      "strokeWidth": 3,
+      "step": 3,
+      "start": {
+       "id": "eq"
+      }
+     },
+     {
+      "type": "ellipse",
+      "id": "e7",
+      "x": 1240,
+      "y": 525,
+      "width": 150,
+      "height": 120,
+      "strokeColor": "#ffa94d",
+      "backgroundColor": "#e8590c",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 3,
+      "label": {
+       "text": "17",
+       "fontSize": 44,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e8",
+      "x": 1155,
+      "y": 680,
+      "width": 320,
+      "height": 150,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#1b3a5c",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 3,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Untouchability\nabolished",
+       "fontSize": 32,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "arrow",
+      "id": "a18",
+      "x": 960,
+      "y": 370,
+      "width": 710,
+      "height": 150,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        710,
+        150
+       ]
+      ],
+      "strokeColor": "#ffa94d",
+      "strokeWidth": 3,
+      "step": 3,
+      "start": {
+       "id": "eq"
+      }
+     },
+     {
+      "type": "ellipse",
+      "id": "e9",
+      "x": 1595,
+      "y": 525,
+      "width": 150,
+      "height": 120,
+      "strokeColor": "#ffa94d",
+      "backgroundColor": "#e8590c",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 3,
+      "label": {
+       "text": "18",
+       "fontSize": 44,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e10",
+      "x": 1510,
+      "y": 680,
+      "width": 320,
+      "height": 150,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#1b3a5c",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 3,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Titles\nabolished",
+       "fontSize": 32,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "image",
+      "id": "pic18",
+      "icon": "fluent-emoji-flat:chains",
+      "x": 1600,
+      "y": 270,
+      "width": 180,
+      "height": 180,
+      "step": 3
+     }
+    ]
+   },
+   {
+    "kind": "draw",
+    "chapter": "03 SIX PILLARS",
+    "heading": "Right to Freedom: 19 to 22",
+    "say": [
+     "Article 19 gives six freedoms, including speech and assembly.",
+     "The others are association, movement, residence and profession.",
+     "Article 20 gives protection in respect of conviction.",
+     "Article 21 protects your life and your personal liberty.",
+     "Article 21 A covers education, while 22 deals with arrest and detention."
+    ],
+    "elements": [
+     {
+      "type": "ellipse",
+      "id": "e1",
+      "x": 440,
+      "y": 520,
+      "width": 260,
+      "height": 200,
+      "strokeColor": "#8ce99a",
+      "backgroundColor": "#2f9e44",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "label": {
+       "text": "Art. 19\n6 freedoms",
+       "fontSize": 32,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e2",
+      "x": 450,
+      "y": 260,
+      "width": 240,
+      "height": 110,
+      "strokeColor": "#8ce99a",
+      "backgroundColor": "#1b3a5c",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Speech",
+       "fontSize": 34,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "arrow",
+      "id": "e3",
+      "x": 570,
+      "y": 520,
+      "width": 0,
+      "height": -150,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        -150
+       ]
+      ],
+      "strokeColor": "#8ce99a",
+      "strokeWidth": 3,
+      "step": 0
+     },
+     {
+      "type": "rectangle",
+      "id": "e4",
+      "x": 800,
+      "y": 380,
+      "width": 260,
+      "height": 110,
+      "strokeColor": "#8ce99a",
+      "backgroundColor": "#1b3a5c",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Assembly",
+       "fontSize": 34,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "arrow",
+      "id": "e5",
+      "x": 680,
+      "y": 560,
+      "width": 130,
+      "height": -85,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        130,
+        -85
+       ]
+      ],
+      "strokeColor": "#8ce99a",
+      "strokeWidth": 3,
+      "step": 0
+     },
+     {
+      "type": "image",
+      "id": "pic22",
+      "icon": "fluent-emoji-flat:speaking-head",
+      "x": 200,
+      "y": 240,
+      "width": 120,
+      "height": 120,
+      "step": 0
+     },
+     {
+      "type": "rectangle",
+      "id": "e6",
+      "x": 800,
+      "y": 740,
+      "width": 260,
+      "height": 110,
+      "strokeColor": "#8ce99a",
+      "backgroundColor": "#1b3a5c",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 1,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Association",
+       "fontSize": 34,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "arrow",
+      "id": "e7",
+      "x": 680,
+      "y": 680,
+      "width": 130,
+      "height": 85,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        130,
+        85
+       ]
+      ],
+      "strokeColor": "#8ce99a",
+      "strokeWidth": 3,
+      "step": 1
+     },
+     {
+      "type": "rectangle",
+      "id": "e8",
+      "x": 450,
+      "y": 880,
+      "width": 260,
+      "height": 110,
+      "strokeColor": "#8ce99a",
+      "backgroundColor": "#1b3a5c",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 1,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Movement",
+       "fontSize": 34,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "arrow",
+      "id": "e9",
+      "x": 570,
+      "y": 720,
+      "width": 0,
+      "height": 155,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        155
+       ]
+      ],
+      "strokeColor": "#8ce99a",
+      "strokeWidth": 3,
+      "step": 1
+     },
+     {
+      "type": "rectangle",
+      "id": "e10",
+      "x": 100,
+      "y": 740,
+      "width": 260,
+      "height": 110,
+      "strokeColor": "#8ce99a",
+      "backgroundColor": "#1b3a5c",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 1,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Residence",
+       "fontSize": 34,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "arrow",
+      "id": "e11",
+      "x": 460,
+      "y": 680,
+      "width": -130,
+      "height": 85,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        -130,
+        85
+       ]
+      ],
+      "strokeColor": "#8ce99a",
+      "strokeWidth": 3,
+      "step": 1
+     },
+     {
+      "type": "rectangle",
+      "id": "e12",
+      "x": 100,
+      "y": 380,
+      "width": 260,
+      "height": 110,
+      "strokeColor": "#8ce99a",
+      "backgroundColor": "#1b3a5c",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 1,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Profession",
+       "fontSize": 34,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "arrow",
+      "id": "e13",
+      "x": 460,
+      "y": 560,
+      "width": -130,
+      "height": -85,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        -130,
+        -85
+       ]
+      ],
+      "strokeColor": "#8ce99a",
+      "strokeWidth": 3,
+      "step": 1
+     },
+     {
+      "type": "image",
+      "id": "pic23",
+      "icon": "fluent-emoji-flat:house",
+      "x": 150,
+      "y": 875,
+      "width": 130,
+      "height": 130,
+      "step": 1
+     },
+     {
+      "type": "line",
+      "id": "e14",
+      "x": 1140,
+      "y": 270,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        730
+       ]
+      ],
+      "strokeColor": "#e7f5ff",
+      "strokeWidth": 2,
+      "step": 2
+     },
+     {
+      "type": "ellipse",
+      "id": "e15",
+      "x": 1190,
+      "y": 270,
+      "width": 160,
+      "height": 140,
+      "strokeColor": "#ffa94d",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 2,
+      "label": {
+       "text": "20",
+       "fontSize": 44,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e16",
+      "x": 1380,
+      "y": 280,
+      "width": 460,
+      "height": 120,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 2,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Conviction",
+       "fontSize": 32,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "ellipse",
+      "id": "e17",
+      "x": 1190,
+      "y": 460,
+      "width": 160,
+      "height": 140,
+      "strokeColor": "#ffa94d",
+      "backgroundColor": "#e8590c",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 3,
+      "label": {
+       "text": "21",
+       "fontSize": 44,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e18",
+      "x": 1380,
+      "y": 470,
+      "width": 460,
+      "height": 120,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#e8590c",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 3,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Life & personal liberty",
+       "fontSize": 32,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "ellipse",
+      "id": "e19",
+      "x": 1190,
+      "y": 650,
+      "width": 160,
+      "height": 140,
+      "strokeColor": "#ffa94d",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 4,
+      "label": {
+       "text": "21A",
+       "fontSize": 44,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e20",
+      "x": 1380,
+      "y": 660,
+      "width": 460,
+      "height": 120,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 4,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Education",
+       "fontSize": 32,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "ellipse",
+      "id": "e21",
+      "x": 1190,
+      "y": 840,
+      "width": 160,
+      "height": 140,
+      "strokeColor": "#ffa94d",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 4,
+      "label": {
+       "text": "22",
+       "fontSize": 44,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e22",
+      "x": 1380,
+      "y": 850,
+      "width": 460,
+      "height": 120,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 4,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Arrest & detention",
+       "fontSize": 32,
+       "strokeColor": "#f1f3f5"
+      }
+     }
+    ]
+   },
+   {
+    "kind": "draw",
+    "chapter": "03 SIX PILLARS",
+    "heading": "Exploitation, Religion, Culture",
+    "say": [
+     "Article 23 covers traffic in human beings and forced labour.",
+     "Article 24 deals with the question of child labour in factories.",
+     "Articles 25 to 28 cover conscience and religious affairs.",
+     "The same group also covers taxes and religious instruction.",
+     "Articles 29 and 30 protect minorities' culture and institutions."
+    ],
+    "elements": [
+     {
+      "type": "text",
+      "id": "e1",
+      "x": 160,
+      "y": 260,
+      "text": "23 – 24",
+      "fontSize": 56,
+      "strokeColor": "#ffa94d",
+      "step": 0
+     },
+     {
+      "type": "ellipse",
+      "id": "e2",
+      "x": 110,
+      "y": 370,
+      "width": 140,
+      "height": 90,
+      "strokeColor": "#ff8787",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 3,
+      "roughness": 1,
+      "step": 0
+     },
+     {
+      "type": "ellipse",
+      "id": "e3",
+      "x": 310,
+      "y": 370,
+      "width": 140,
+      "height": 90,
+      "strokeColor": "#ff8787",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 3,
+      "roughness": 1,
+      "step": 0
+     },
+     {
+      "type": "line",
+      "id": "e4",
+      "x": 270,
+      "y": 360,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        20,
+        40
+       ],
+       [
+        -10,
+        60
+       ],
+       [
+        25,
+        105
+       ]
+      ],
+      "strokeColor": "#ffd43b",
+      "strokeWidth": 3,
+      "step": 0
+     },
+     {
+      "type": "rectangle",
+      "id": "e5",
+      "x": 90,
+      "y": 520,
+      "width": 490,
+      "height": 160,
+      "strokeColor": "#ffa94d",
+      "backgroundColor": "#e8590c",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Art. 23\nTraffic, forced labour",
+       "fontSize": 34,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "line",
+      "id": "e6",
+      "x": 150,
+      "y": 960,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        -130
+       ],
+       [
+        90,
+        -80
+       ],
+       [
+        90,
+        -130
+       ],
+       [
+        180,
+        -80
+       ],
+       [
+        180,
+        -200
+       ],
+       [
+        250,
+        -200
+       ],
+       [
+        250,
+        0
+       ],
+       [
+        0,
+        0
+       ]
+      ],
+      "strokeColor": "#e7f5ff",
+      "strokeWidth": 3,
+      "step": 1
+     },
+     {
+      "type": "text",
+      "id": "e7",
+      "x": 430,
+      "y": 800,
+      "text": "Art. 24",
+      "fontSize": 40,
+      "strokeColor": "#ffa94d",
+      "step": 1
+     },
+     {
+      "type": "text",
+      "id": "e8",
+      "x": 430,
+      "y": 860,
+      "text": "child labour",
+      "fontSize": 28,
+      "strokeColor": "#a5d8ff",
+      "step": 1
+     },
+     {
+      "type": "text",
+      "id": "e9",
+      "x": 430,
+      "y": 900,
+      "text": "in factories",
+      "fontSize": 28,
+      "strokeColor": "#a5d8ff",
+      "step": 1
+     },
+     {
+      "type": "line",
+      "id": "e10",
+      "x": 640,
+      "y": 270,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        730
+       ]
+      ],
+      "strokeColor": "#e7f5ff",
+      "strokeWidth": 2,
+      "step": 2
+     },
+     {
+      "type": "text",
+      "id": "e11",
+      "x": 850,
+      "y": 260,
+      "text": "25 – 28",
+      "fontSize": 56,
+      "strokeColor": "#ffa94d",
+      "step": 2
+     },
+     {
+      "type": "line",
+      "id": "e12",
+      "x": 760,
+      "y": 500,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        195,
+        -150
+       ],
+       [
+        390,
+        0
+       ]
+      ],
+      "strokeColor": "#e7f5ff",
+      "strokeWidth": 3,
+      "step": 2
+     },
+     {
+      "type": "line",
+      "id": "e13",
+      "x": 790,
+      "y": 500,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        140
+       ],
+       [
+        330,
+        140
+       ],
+       [
+        330,
+        0
+       ]
+      ],
+      "strokeColor": "#e7f5ff",
+      "strokeWidth": 3,
+      "step": 2
+     },
+     {
+      "type": "rectangle",
+      "id": "e14",
+      "x": 710,
+      "y": 680,
+      "width": 490,
+      "height": 140,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#5f3dc4",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 2,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Conscience\nReligious affairs",
+       "fontSize": 34,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e15",
+      "x": 710,
+      "y": 850,
+      "width": 490,
+      "height": 140,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#5f3dc4",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 3,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Taxes\nReligious instruction",
+       "fontSize": 34,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "image",
+      "id": "pic20",
+      "icon": "fluent-emoji-flat:place-of-worship",
+      "x": 1120,
+      "y": 250,
+      "width": 120,
+      "height": 120,
+      "step": 3
+     },
+     {
+      "type": "line",
+      "id": "e16",
+      "x": 1270,
+      "y": 270,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        730
+       ]
+      ],
+      "strokeColor": "#e7f5ff",
+      "strokeWidth": 2,
+      "step": 4
+     },
+     {
+      "type": "text",
+      "id": "e17",
+      "x": 1470,
+      "y": 260,
+      "text": "29 – 30",
+      "fontSize": 56,
+      "strokeColor": "#ffa94d",
+      "step": 4
+     },
+     {
+      "type": "ellipse",
+      "id": "e18",
+      "x": 1330,
+      "y": 360,
+      "width": 500,
+      "height": 260,
+      "strokeColor": "#8ce99a",
+      "backgroundColor": "#0c8599",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 4,
+      "label": {
+       "text": "Minorities'\nculture",
+       "fontSize": 40,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "line",
+      "id": "e19",
+      "x": 1380,
+      "y": 780,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        200,
+        -90
+       ],
+       [
+        400,
+        0
+       ],
+       [
+        0,
+        0
+       ]
+      ],
+      "strokeColor": "#e7f5ff",
+      "strokeWidth": 3,
+      "step": 4
+     },
+     {
+      "type": "rectangle",
+      "id": "e20",
+      "x": 1330,
+      "y": 800,
+      "width": 500,
+      "height": 180,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#0c8599",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 4,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Minorities'\ninstitutions",
+       "fontSize": 40,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "image",
+      "id": "pic21",
+      "icon": "fluent-emoji-flat:school",
+      "x": 1720,
+      "y": 630,
+      "width": 120,
+      "height": 120,
+      "step": 4
+     }
+    ]
+   },
+   {
+    "kind": "draw",
+    "chapter": "04 THE REMEDY",
+    "heading": "Article 32: the remedy",
+    "say": [
+     "Constitutional Remedies has just one Article, 32, and it works through writs.",
+     "High Courts have writs under Article 226, which sits outside Part Three."
+    ],
+    "elements": [
+     {
+      "type": "ellipse",
+      "id": "e1",
+      "x": 190,
+      "y": 430,
+      "width": 100,
+      "height": 100,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 3,
+      "roughness": 1,
+      "step": 0
+     },
+     {
+      "type": "line",
+      "id": "e2",
+      "x": 240,
+      "y": 530,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        170
+       ],
+       [
+        -60,
+        290
+       ]
+      ],
+      "strokeColor": "#e7f5ff",
+      "strokeWidth": 3,
+      "step": 0
+     },
+     {
+      "type": "line",
+      "id": "e3",
+      "x": 240,
+      "y": 700,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        60,
+        120
+       ]
+      ],
+      "strokeColor": "#e7f5ff",
+      "strokeWidth": 3,
+      "step": 0
+     },
+     {
+      "type": "line",
+      "id": "e4",
+      "x": 160,
+      "y": 600,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        80,
+        -30
+       ],
+       [
+        160,
+        0
+       ]
+      ],
+      "strokeColor": "#e7f5ff",
+      "strokeWidth": 3,
+      "step": 0
+     },
+     {
+      "type": "text",
+      "id": "e5",
+      "x": 180,
+      "y": 850,
+      "text": "Citizen",
+      "fontSize": 40,
+      "strokeColor": "#f1f3f5",
+      "step": 0
+     },
+     {
+      "type": "rectangle",
+      "id": "a32",
+      "x": 620,
+      "y": 500,
+      "width": 380,
+      "height": 230,
+      "strokeColor": "#ffd43b",
+      "backgroundColor": "#e8590c",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Art. 32\nremedies",
+       "fontSize": 48,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "arrow",
+      "id": "e6",
+      "x": 360,
+      "y": 610,
+      "width": 260,
+      "height": 0,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        260,
+        0
+       ]
+      ],
+      "strokeColor": "#ffa94d",
+      "strokeWidth": 3,
+      "step": 0,
+      "end": {
+       "id": "a32"
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "wr",
+      "x": 650,
+      "y": 800,
+      "width": 320,
+      "height": 120,
+      "strokeColor": "#8ce99a",
+      "backgroundColor": "#2f9e44",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Writs",
+       "fontSize": 52,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "arrow",
+      "id": "e7",
+      "x": 810,
+      "y": 730,
+      "width": 0,
+      "height": 70,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        70
+       ]
+      ],
+      "strokeColor": "#8ce99a",
+      "strokeWidth": 3,
+      "step": 0,
+      "start": {
+       "id": "a32"
+      },
+      "end": {
+       "id": "wr"
+      }
+     },
+     {
+      "type": "image",
+      "id": "pic14",
+      "icon": "fluent-emoji-flat:balance-scale",
+      "x": 790,
+      "y": 335,
+      "width": 155,
+      "height": 155,
+      "step": 0
+     },
+     {
+      "type": "rectangle",
+      "id": "e8",
+      "x": 1360,
+      "y": 500,
+      "width": 430,
+      "height": 230,
+      "strokeColor": "#74c0fc",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 1,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Art. 226\nHigh Courts",
+       "fontSize": 44,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "line",
+      "id": "e9",
+      "x": 540,
+      "y": 290,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        660,
+        0
+       ],
+       [
+        660,
+        690
+       ],
+       [
+        0,
+        690
+       ],
+       [
+        0,
+        0
+       ]
+      ],
+      "strokeColor": "#ffd43b",
+      "strokeWidth": 3,
+      "step": 1
+     },
+     {
+      "type": "text",
+      "id": "e10",
+      "x": 560,
+      "y": 300,
+      "text": "PART III",
+      "fontSize": 48,
+      "strokeColor": "#ffd43b",
+      "step": 1
+     },
+     {
+      "type": "text",
+      "id": "e11",
+      "x": 1420,
+      "y": 780,
+      "text": "outside Part III",
+      "fontSize": 40,
+      "strokeColor": "#ff8787",
+      "step": 1
+     },
+     {
+      "type": "arrow",
+      "id": "e12",
+      "x": 1220,
+      "y": 615,
+      "width": 120,
+      "height": 0,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        120,
+        0
+       ]
+      ],
+      "strokeColor": "#ff8787",
+      "strokeWidth": 3,
+      "step": 1
+     },
+     {
+      "type": "image",
+      "id": "pic15",
+      "icon": "fluent-emoji-flat:classical-building",
+      "x": 1480,
+      "y": 280,
+      "width": 200,
+      "height": 200,
+      "step": 1
+     }
+    ]
+   },
+   {
+    "kind": "draw",
+    "chapter": "04 THE REMEDY",
+    "heading": "Numbers examiners love",
+    "say": [
+     "Now lock these key Article numbers firmly in memory.",
+     "Article 15 is discrimination and 17 is untouchability, both under equality.",
+     "Article 19 gives association, and 20 is conviction.",
+     "Article 21 stands for life and personal liberty.",
+     "And Article 32 is the one for remedies."
+    ],
+    "elements": [
+     {
+      "type": "line",
+      "id": "e1",
+      "x": 100,
+      "y": 560,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        1720,
+        0
+       ]
+      ],
+      "strokeColor": "#e7f5ff",
+      "strokeWidth": 3,
+      "step": 0
+     },
+     {
+      "type": "ellipse",
+      "id": "e2",
+      "x": 130,
+      "y": 490,
+      "width": 150,
+      "height": 140,
+      "strokeColor": "#ffd43b",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "label": {
+       "text": "15",
+       "fontSize": 48,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "ellipse",
+      "id": "e3",
+      "x": 425,
+      "y": 490,
+      "width": 150,
+      "height": 140,
+      "strokeColor": "#ffd43b",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "label": {
+       "text": "17",
+       "fontSize": 48,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "ellipse",
+      "id": "e4",
+      "x": 720,
+      "y": 490,
+      "width": 150,
+      "height": 140,
+      "strokeColor": "#ffd43b",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "label": {
+       "text": "19",
+       "fontSize": 48,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "ellipse",
+      "id": "e5",
+      "x": 1015,
+      "y": 490,
+      "width": 150,
+      "height": 140,
+      "strokeColor": "#ffd43b",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "label": {
+       "text": "20",
+       "fontSize": 48,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "ellipse",
+      "id": "e6",
+      "x": 1310,
+      "y": 490,
+      "width": 150,
+      "height": 140,
+      "strokeColor": "#ffd43b",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "label": {
+       "text": "21",
+       "fontSize": 48,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "ellipse",
+      "id": "e7",
+      "x": 1605,
+      "y": 490,
+      "width": 150,
+      "height": 140,
+      "strokeColor": "#ffd43b",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "label": {
+       "text": "32",
+       "fontSize": 48,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "line",
+      "id": "e8",
+      "x": 205,
+      "y": 630,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        110
+       ]
+      ],
+      "strokeColor": "#ffa94d",
+      "strokeWidth": 3,
+      "step": 1
+     },
+     {
+      "type": "rectangle",
+      "id": "e9",
+      "x": 95,
+      "y": 750,
+      "width": 230,
+      "height": 150,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#1971c2",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 1,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Discrimi-\nnation",
+       "fontSize": 32,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "line",
+      "id": "e10",
+      "x": 500,
+      "y": 630,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        110
+       ]
+      ],
+      "strokeColor": "#ffa94d",
+      "strokeWidth": 3,
+      "step": 1
+     },
+     {
+      "type": "rectangle",
+      "id": "e11",
+      "x": 390,
+      "y": 750,
+      "width": 230,
+      "height": 150,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#1971c2",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 1,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Untouch-\nability",
+       "fontSize": 32,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "line",
+      "id": "e20",
+      "x": 130,
+      "y": 440,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        -40
+       ],
+       [
+        445,
+        -40
+       ],
+       [
+        445,
+        0
+       ]
+      ],
+      "strokeColor": "#74c0fc",
+      "strokeWidth": 3,
+      "step": 1
+     },
+     {
+      "type": "text",
+      "id": "e21",
+      "x": 220,
+      "y": 330,
+      "text": "Equality",
+      "fontSize": 44,
+      "strokeColor": "#74c0fc",
+      "step": 1
+     },
+     {
+      "type": "line",
+      "id": "e12",
+      "x": 795,
+      "y": 630,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        110
+       ]
+      ],
+      "strokeColor": "#ffa94d",
+      "strokeWidth": 3,
+      "step": 2
+     },
+     {
+      "type": "rectangle",
+      "id": "e13",
+      "x": 685,
+      "y": 750,
+      "width": 230,
+      "height": 150,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#2f9e44",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 2,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Associa-\ntion",
+       "fontSize": 32,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "line",
+      "id": "e14",
+      "x": 1090,
+      "y": 630,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        110
+       ]
+      ],
+      "strokeColor": "#ffa94d",
+      "strokeWidth": 3,
+      "step": 2
+     },
+     {
+      "type": "rectangle",
+      "id": "e15",
+      "x": 980,
+      "y": 750,
+      "width": 230,
+      "height": 150,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#2f9e44",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 2,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Conviction",
+       "fontSize": 32,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "image",
+      "id": "pic21",
+      "icon": "fluent-emoji-flat:speaking-head",
+      "x": 750,
+      "y": 310,
+      "width": 130,
+      "height": 130,
+      "step": 2
+     },
+     {
+      "type": "line",
+      "id": "e16",
+      "x": 1385,
+      "y": 630,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        110
+       ]
+      ],
+      "strokeColor": "#ffa94d",
+      "strokeWidth": 3,
+      "step": 3
+     },
+     {
+      "type": "rectangle",
+      "id": "e17",
+      "x": 1275,
+      "y": 750,
+      "width": 230,
+      "height": 150,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#e8590c",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 3,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Life &\nliberty",
+       "fontSize": 32,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "image",
+      "id": "pic22",
+      "icon": "fluent-emoji-flat:red-heart",
+      "x": 1335,
+      "y": 320,
+      "width": 120,
+      "height": 120,
+      "step": 3
+     },
+     {
+      "type": "line",
+      "id": "e18",
+      "x": 1680,
+      "y": 630,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        110
+       ]
+      ],
+      "strokeColor": "#ffa94d",
+      "strokeWidth": 3,
+      "step": 4
+     },
+     {
+      "type": "rectangle",
+      "id": "e19",
+      "x": 1570,
+      "y": 750,
+      "width": 230,
+      "height": 150,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#5f3dc4",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 4,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Remedies",
+       "fontSize": 32,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "image",
+      "id": "pic23",
+      "icon": "fluent-emoji-flat:shield",
+      "x": 1625,
+      "y": 320,
+      "width": 120,
+      "height": 120,
+      "step": 4
+     }
+    ]
+   },
+   {
+    "kind": "closing",
+    "title": "PART III",
+    "subtitle": "Six pillars, one remedy",
+    "say": [
+     "Seven groups became six, but they stay guaranteed by the Constitution.",
+     "Picture the pillar first, then recall its Article."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "g2-4-38-0",
+  "topic": "Andhra Pradesh Drainage – Godavari, Krishna, Penna, Vamsadhara, Nagavali; Reservoirs and Canals",
+  "title": "Dams, Barrages, Reservoirs and Tanks",
+  "scenes": [
+   {
+    "kind": "title",
+    "kicker": "Geography",
+    "title": "DAMS OF ANDHRA",
+    "subtitle": "Barrages, reservoirs and tanks",
+    "highlight": [
+     "Andhra Pradesh"
+    ],
+    "say": [
+     "One wall across a river can water lakhs of acres.",
+     "Which wall stands where in Andhra Pradesh today?"
+    ]
+   },
+   {
+    "kind": "draw",
+    "chapter": "01 THE GODAVARI",
+    "heading": "Sir Arthur Cotton Barrage",
+    "say": [
+     "Cotton Barrage crosses the Godavari at Dowleswaram, near Rajamahendravaram.",
+     "It runs from the East Godavari bank to West Godavari.",
+     "Sir Arthur Cotton built its anicut from 1847 to 1852.",
+     "It feeds Eastern, Central and Western delta canals, watering 10.30 lakh acres.",
+     "ICID made it a World Heritage Irrigation Structure in October 2022.",
+     "Cotton pioneered South Indian irrigation, with his Godavari and Krishna anicuts."
+    ],
+    "elements": [
+     {
+      "type": "line",
+      "id": "e1",
+      "x": 90,
+      "y": 436,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        60,
+        28
+       ],
+       [
+        120,
+        0
+       ],
+       [
+        180,
+        28
+       ],
+       [
+        240,
+        0
+       ],
+       [
+        300,
+        28
+       ],
+       [
+        360,
+        0
+       ],
+       [
+        420,
+        28
+       ],
+       [
+        480,
+        0
+       ],
+       [
+        540,
+        28
+       ],
+       [
+        550,
+        14
+       ]
+      ],
+      "strokeColor": "#74c0fc",
+      "strokeWidth": 3,
+      "step": 0
+     },
+     {
+      "type": "line",
+      "id": "e2",
+      "x": 90,
+      "y": 546,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        60,
+        28
+       ],
+       [
+        120,
+        0
+       ],
+       [
+        180,
+        28
+       ],
+       [
+        240,
+        0
+       ],
+       [
+        300,
+        28
+       ],
+       [
+        360,
+        0
+       ],
+       [
+        420,
+        28
+       ],
+       [
+        480,
+        0
+       ],
+       [
+        540,
+        28
+       ],
+       [
+        550,
+        14
+       ]
+      ],
+      "strokeColor": "#74c0fc",
+      "strokeWidth": 3,
+      "step": 0
+     },
+     {
+      "type": "line",
+      "id": "e3",
+      "x": 90,
+      "y": 656,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        60,
+        28
+       ],
+       [
+        120,
+        0
+       ],
+       [
+        180,
+        28
+       ],
+       [
+        240,
+        0
+       ],
+       [
+        300,
+        28
+       ],
+       [
+        360,
+        0
+       ],
+       [
+        420,
+        28
+       ],
+       [
+        480,
+        0
+       ],
+       [
+        540,
+        28
+       ],
+       [
+        550,
+        14
+       ]
+      ],
+      "strokeColor": "#74c0fc",
+      "strokeWidth": 3,
+      "step": 0
+     },
+     {
+      "type": "text",
+      "id": "e4",
+      "x": 110,
+      "y": 340,
+      "text": "Godavari",
+      "fontSize": 48,
+      "strokeColor": "#74c0fc",
+      "step": 0
+     },
+     {
+      "type": "rectangle",
+      "id": "e5",
+      "x": 660,
+      "y": 400,
+      "width": 80,
+      "height": 330,
+      "strokeColor": "#ffa94d",
+      "backgroundColor": "#e8590c",
+      "fillStyle": "cross-hatch",
+      "strokeWidth": 3,
+      "roughness": 1,
+      "step": 0,
+      "roundness": {
+       "type": 3
+      }
+     },
+     {
+      "type": "text",
+      "id": "e6",
+      "x": 560,
+      "y": 260,
+      "text": "Dowleswaram",
+      "fontSize": 40,
+      "strokeColor": "#ffd43b",
+      "step": 0
+     },
+     {
+      "type": "text",
+      "id": "e7",
+      "x": 560,
+      "y": 315,
+      "text": "near Rajamahendravaram",
+      "fontSize": 28,
+      "strokeColor": "#a5d8ff",
+      "step": 0
+     },
+     {
+      "type": "text",
+      "id": "e8",
+      "x": 640,
+      "y": 750,
+      "text": "East Godavari bank",
+      "fontSize": 28,
+      "strokeColor": "#8ce99a",
+      "step": 1
+     },
+     {
+      "type": "text",
+      "id": "e9",
+      "x": 790,
+      "y": 350,
+      "text": "to West Godavari",
+      "fontSize": 28,
+      "strokeColor": "#8ce99a",
+      "step": 1
+     },
+     {
+      "type": "arrow",
+      "id": "e10",
+      "x": 860,
+      "y": 700,
+      "width": 0,
+      "height": -290,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        -290
+       ]
+      ],
+      "strokeColor": "#8ce99a",
+      "strokeWidth": 3,
+      "step": 1
+     },
+     {
+      "type": "rectangle",
+      "id": "e11",
+      "x": 90,
+      "y": 830,
+      "width": 520,
+      "height": 150,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#5f3dc4",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 2,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Sir Arthur Cotton\nanicut 1847–1852",
+       "fontSize": 36,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "arrow",
+      "id": "e12",
+      "x": 750,
+      "y": 570,
+      "width": 430,
+      "height": -130,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        180,
+        -130
+       ],
+       [
+        430,
+        -130
+       ]
+      ],
+      "strokeColor": "#74c0fc",
+      "strokeWidth": 3,
+      "step": 3
+     },
+     {
+      "type": "text",
+      "id": "e13",
+      "x": 975,
+      "y": 390,
+      "text": "Eastern",
+      "fontSize": 32,
+      "strokeColor": "#74c0fc",
+      "step": 3
+     },
+     {
+      "type": "arrow",
+      "id": "e14",
+      "x": 750,
+      "y": 570,
+      "width": 430,
+      "height": 0,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        180,
+        0
+       ],
+       [
+        430,
+        0
+       ]
+      ],
+      "strokeColor": "#74c0fc",
+      "strokeWidth": 3,
+      "step": 3
+     },
+     {
+      "type": "text",
+      "id": "e15",
+      "x": 975,
+      "y": 520,
+      "text": "Central",
+      "fontSize": 32,
+      "strokeColor": "#74c0fc",
+      "step": 3
+     },
+     {
+      "type": "arrow",
+      "id": "e16",
+      "x": 750,
+      "y": 570,
+      "width": 430,
+      "height": 130,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        180,
+        130
+       ],
+       [
+        430,
+        130
+       ]
+      ],
+      "strokeColor": "#74c0fc",
+      "strokeWidth": 3,
+      "step": 3
+     },
+     {
+      "type": "text",
+      "id": "e17",
+      "x": 975,
+      "y": 650,
+      "text": "Western",
+      "fontSize": 32,
+      "strokeColor": "#74c0fc",
+      "step": 3
+     },
+     {
+      "type": "rectangle",
+      "id": "e18",
+      "x": 1200,
+      "y": 400,
+      "width": 250,
+      "height": 100,
+      "strokeColor": "#8ce99a",
+      "backgroundColor": "#2f9e44",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 3,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "fields",
+       "fontSize": 30,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e19",
+      "x": 1200,
+      "y": 530,
+      "width": 250,
+      "height": 100,
+      "strokeColor": "#8ce99a",
+      "backgroundColor": "#2f9e44",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 3,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "fields",
+       "fontSize": 30,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e20",
+      "x": 1200,
+      "y": 660,
+      "width": 250,
+      "height": 100,
+      "strokeColor": "#8ce99a",
+      "backgroundColor": "#2f9e44",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 3,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "fields",
+       "fontSize": 30,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e21",
+      "x": 1490,
+      "y": 500,
+      "width": 340,
+      "height": 200,
+      "strokeColor": "#ffd43b",
+      "backgroundColor": "#e8590c",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 3,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "10.30 lakh\nacres",
+       "fontSize": 48,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "image",
+      "id": "pic24",
+      "icon": "fluent-emoji-flat:sheaf-of-rice",
+      "x": 1580,
+      "y": 290,
+      "width": 170,
+      "height": 170,
+      "step": 3
+     },
+     {
+      "type": "rectangle",
+      "id": "e22",
+      "x": 1000,
+      "y": 830,
+      "width": 820,
+      "height": 150,
+      "strokeColor": "#ffd43b",
+      "backgroundColor": "#1971c2",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 4,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "ICID World Heritage\nIrrigation Structure, Oct 2022",
+       "fontSize": 36,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "image",
+      "id": "pic25",
+      "icon": "fluent-emoji-flat:trophy",
+      "x": 1600,
+      "y": 705,
+      "width": 120,
+      "height": 120,
+      "step": 4
+     },
+     {
+      "type": "text",
+      "id": "e23",
+      "x": 640,
+      "y": 880,
+      "text": "pioneer",
+      "fontSize": 44,
+      "strokeColor": "#ffd43b",
+      "step": 5
+     },
+     {
+      "type": "text",
+      "id": "e24",
+      "x": 650,
+      "y": 940,
+      "text": "South India",
+      "fontSize": 32,
+      "strokeColor": "#a5d8ff",
+      "step": 5
+     }
+    ]
+   },
+   {
+    "kind": "draw",
+    "chapter": "02 THE KRISHNA",
+    "heading": "Walls up the Godavari and Krishna",
+    "say": [
+     "Bhupathipalem reservoir sits on Seethapalli vagu, a Godavari hill tributary.",
+     "This earthen dam is near Rampachodavaram, earlier East Godavari, now ASR.",
+     "Gangapur dam, at Nashik, is also on the Godavari.",
+     "Along the Krishna, Karnataka has Almatti and Narayanapur, or Basava Sagar.",
+     "Downstream come Srisailam, Nagarjuna Sagar, Pulichintala in Palnadu, and Prakasam."
+    ],
+    "elements": [
+     {
+      "type": "line",
+      "id": "e1",
+      "x": 90,
+      "y": 350,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        60,
+        20
+       ],
+       [
+        120,
+        0
+       ],
+       [
+        180,
+        20
+       ],
+       [
+        240,
+        0
+       ],
+       [
+        300,
+        20
+       ],
+       [
+        360,
+        0
+       ],
+       [
+        420,
+        20
+       ],
+       [
+        480,
+        0
+       ],
+       [
+        540,
+        20
+       ],
+       [
+        600,
+        0
+       ],
+       [
+        660,
+        20
+       ],
+       [
+        720,
+        0
+       ],
+       [
+        780,
+        20
+       ],
+       [
+        840,
+        0
+       ],
+       [
+        900,
+        20
+       ],
+       [
+        960,
+        0
+       ],
+       [
+        1020,
+        20
+       ],
+       [
+        1080,
+        0
+       ],
+       [
+        1140,
+        20
+       ],
+       [
+        1200,
+        0
+       ],
+       [
+        1260,
+        20
+       ],
+       [
+        1320,
+        0
+       ],
+       [
+        1380,
+        20
+       ],
+       [
+        1440,
+        0
+       ],
+       [
+        1500,
+        20
+       ],
+       [
+        1560,
+        0
+       ],
+       [
+        1620,
+        20
+       ],
+       [
+        1680,
+        0
+       ],
+       [
+        1730,
+        10
+       ]
+      ],
+      "strokeColor": "#74c0fc",
+      "strokeWidth": 3,
+      "step": 0
+     },
+     {
+      "type": "text",
+      "id": "e2",
+      "x": 90,
+      "y": 260,
+      "text": "Godavari",
+      "fontSize": 40,
+      "strokeColor": "#74c0fc",
+      "step": 0
+     },
+     {
+      "type": "rectangle",
+      "id": "e3",
+      "x": 1220,
+      "y": 330,
+      "width": 460,
+      "height": 80,
+      "strokeColor": "#8ce99a",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Bhupathipalem",
+       "fontSize": 32,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "text",
+      "id": "e4",
+      "x": 1220,
+      "y": 425,
+      "text": "on Seethapalli vagu",
+      "fontSize": 28,
+      "strokeColor": "#a5d8ff",
+      "step": 0
+     },
+     {
+      "type": "image",
+      "id": "pic21",
+      "icon": "fluent-emoji-flat:mountain",
+      "x": 1700,
+      "y": 250,
+      "width": 130,
+      "height": 130,
+      "step": 0
+     },
+     {
+      "type": "text",
+      "id": "e5",
+      "x": 1220,
+      "y": 470,
+      "text": "near Rampachodavaram",
+      "fontSize": 28,
+      "strokeColor": "#8ce99a",
+      "step": 1
+     },
+     {
+      "type": "text",
+      "id": "e6",
+      "x": 1220,
+      "y": 515,
+      "text": "East Godavari, now ASR",
+      "fontSize": 28,
+      "strokeColor": "#8ce99a",
+      "step": 1
+     },
+     {
+      "type": "rectangle",
+      "id": "e7",
+      "x": 420,
+      "y": 330,
+      "width": 360,
+      "height": 80,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 2,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Gangapur, Nashik",
+       "fontSize": 30,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "line",
+      "id": "e8",
+      "x": 90,
+      "y": 710,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        60,
+        20
+       ],
+       [
+        120,
+        0
+       ],
+       [
+        180,
+        20
+       ],
+       [
+        240,
+        0
+       ],
+       [
+        300,
+        20
+       ],
+       [
+        360,
+        0
+       ],
+       [
+        420,
+        20
+       ],
+       [
+        480,
+        0
+       ],
+       [
+        540,
+        20
+       ],
+       [
+        600,
+        0
+       ],
+       [
+        660,
+        20
+       ],
+       [
+        720,
+        0
+       ],
+       [
+        780,
+        20
+       ],
+       [
+        840,
+        0
+       ],
+       [
+        900,
+        20
+       ],
+       [
+        960,
+        0
+       ],
+       [
+        1020,
+        20
+       ],
+       [
+        1080,
+        0
+       ],
+       [
+        1140,
+        20
+       ],
+       [
+        1200,
+        0
+       ],
+       [
+        1260,
+        20
+       ],
+       [
+        1320,
+        0
+       ],
+       [
+        1380,
+        20
+       ],
+       [
+        1440,
+        0
+       ],
+       [
+        1500,
+        20
+       ],
+       [
+        1560,
+        0
+       ],
+       [
+        1620,
+        20
+       ],
+       [
+        1680,
+        0
+       ],
+       [
+        1730,
+        10
+       ]
+      ],
+      "strokeColor": "#74c0fc",
+      "strokeWidth": 3,
+      "step": 3
+     },
+     {
+      "type": "text",
+      "id": "e9",
+      "x": 90,
+      "y": 610,
+      "text": "Krishna",
+      "fontSize": 40,
+      "strokeColor": "#74c0fc",
+      "step": 3
+     },
+     {
+      "type": "rectangle",
+      "id": "e10",
+      "x": 130,
+      "y": 670,
+      "width": 230,
+      "height": 100,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 3,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Almatti",
+       "fontSize": 32,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e11",
+      "x": 400,
+      "y": 670,
+      "width": 260,
+      "height": 100,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 3,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Narayanapur",
+       "fontSize": 32,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "line",
+      "id": "e12",
+      "x": 130,
+      "y": 800,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        15,
+        20
+       ],
+       [
+        515,
+        20
+       ],
+       [
+        530,
+        0
+       ]
+      ],
+      "strokeColor": "#ffd43b",
+      "strokeWidth": 3,
+      "step": 3
+     },
+     {
+      "type": "text",
+      "id": "e13",
+      "x": 310,
+      "y": 840,
+      "text": "Karnataka",
+      "fontSize": 36,
+      "strokeColor": "#ffd43b",
+      "step": 3
+     },
+     {
+      "type": "text",
+      "id": "e14",
+      "x": 420,
+      "y": 620,
+      "text": "Basava Sagar",
+      "fontSize": 30,
+      "strokeColor": "#8ce99a",
+      "step": 3
+     },
+     {
+      "type": "image",
+      "id": "pic22",
+      "icon": "fluent-emoji-flat:water-wave",
+      "x": 130,
+      "y": 880,
+      "width": 130,
+      "height": 130,
+      "step": 3
+     },
+     {
+      "type": "rectangle",
+      "id": "e15",
+      "x": 710,
+      "y": 660,
+      "width": 250,
+      "height": 120,
+      "strokeColor": "#ffa94d",
+      "backgroundColor": "#e8590c",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 4,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Srisailam",
+       "fontSize": 32,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e16",
+      "x": 990,
+      "y": 660,
+      "width": 250,
+      "height": 120,
+      "strokeColor": "#ffa94d",
+      "backgroundColor": "#e8590c",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 4,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Nagarjuna\nSagar",
+       "fontSize": 32,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e17",
+      "x": 1270,
+      "y": 660,
+      "width": 260,
+      "height": 120,
+      "strokeColor": "#ffa94d",
+      "backgroundColor": "#e8590c",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 4,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Pulichintala",
+       "fontSize": 32,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e18",
+      "x": 1560,
+      "y": 660,
+      "width": 260,
+      "height": 120,
+      "strokeColor": "#ffa94d",
+      "backgroundColor": "#e8590c",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 4,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Prakasam",
+       "fontSize": 32,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "arrow",
+      "id": "e19",
+      "x": 760,
+      "y": 890,
+      "width": 1040,
+      "height": 0,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        1040,
+        0
+       ]
+      ],
+      "strokeColor": "#74c0fc",
+      "strokeWidth": 3,
+      "step": 4
+     },
+     {
+      "type": "text",
+      "id": "e20",
+      "x": 1180,
+      "y": 915,
+      "text": "downstream",
+      "fontSize": 32,
+      "strokeColor": "#a5d8ff",
+      "step": 4
+     },
+     {
+      "type": "text",
+      "id": "e21",
+      "x": 1270,
+      "y": 800,
+      "text": "Palnadu (Guntur)",
+      "fontSize": 28,
+      "strokeColor": "#8ce99a",
+      "step": 4
+     }
+    ]
+   },
+   {
+    "kind": "draw",
+    "chapter": "02 THE KRISHNA",
+    "heading": "Srisailam Dam",
+    "say": [
+     "Srisailam is a masonry gravity dam that generates hydropower.",
+     "It borders Nandyal, earlier Kurnool, and Nagarkurnool in Telangana.",
+     "It feeds Telugu Ganga, Handri Neeva and Veligonda."
+    ],
+    "elements": [
+     {
+      "type": "line",
+      "id": "e1",
+      "x": 620,
+      "y": 380,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        100,
+        0
+       ],
+       [
+        230,
+        470
+       ],
+       [
+        -60,
+        470
+       ],
+       [
+        0,
+        0
+       ]
+      ],
+      "strokeColor": "#ffa94d",
+      "strokeWidth": 3,
+      "step": 0
+     },
+     {
+      "type": "line",
+      "id": "e2",
+      "x": 620,
+      "y": 520,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        95,
+        0
+       ]
+      ],
+      "strokeColor": "#ffa94d",
+      "strokeWidth": 2,
+      "step": 0
+     },
+     {
+      "type": "line",
+      "id": "e3",
+      "x": 600,
+      "y": 690,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        200,
+        0
+       ]
+      ],
+      "strokeColor": "#ffa94d",
+      "strokeWidth": 2,
+      "step": 0
+     },
+     {
+      "type": "rectangle",
+      "id": "e4",
+      "x": 90,
+      "y": 430,
+      "width": 500,
+      "height": 420,
+      "strokeColor": "#74c0fc",
+      "backgroundColor": "#1971c2",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Reservoir",
+       "fontSize": 44,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "line",
+      "id": "e5",
+      "x": 110,
+      "y": 462,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        45,
+        16
+       ],
+       [
+        90,
+        0
+       ],
+       [
+        135,
+        16
+       ],
+       [
+        180,
+        0
+       ],
+       [
+        225,
+        16
+       ],
+       [
+        270,
+        0
+       ],
+       [
+        315,
+        16
+       ],
+       [
+        360,
+        0
+       ],
+       [
+        405,
+        16
+       ],
+       [
+        450,
+        0
+       ],
+       [
+        460,
+        8
+       ]
+      ],
+      "strokeColor": "#74c0fc",
+      "strokeWidth": 3,
+      "step": 0
+     },
+     {
+      "type": "line",
+      "id": "e6",
+      "x": 110,
+      "y": 512,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        45,
+        16
+       ],
+       [
+        90,
+        0
+       ],
+       [
+        135,
+        16
+       ],
+       [
+        180,
+        0
+       ],
+       [
+        225,
+        16
+       ],
+       [
+        270,
+        0
+       ],
+       [
+        315,
+        16
+       ],
+       [
+        360,
+        0
+       ],
+       [
+        405,
+        16
+       ],
+       [
+        450,
+        0
+       ],
+       [
+        460,
+        8
+       ]
+      ],
+      "strokeColor": "#74c0fc",
+      "strokeWidth": 3,
+      "step": 0
+     },
+     {
+      "type": "rectangle",
+      "id": "e7",
+      "x": 880,
+      "y": 740,
+      "width": 260,
+      "height": 110,
+      "strokeColor": "#ffd43b",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Hydropower",
+       "fontSize": 32,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "text",
+      "id": "e8",
+      "x": 560,
+      "y": 300,
+      "text": "masonry gravity dam",
+      "fontSize": 36,
+      "strokeColor": "#ffa94d",
+      "step": 0
+     },
+     {
+      "type": "image",
+      "id": "pic17",
+      "icon": "fluent-emoji-flat:high-voltage",
+      "x": 1160,
+      "y": 735,
+      "width": 130,
+      "height": 130,
+      "step": 0
+     },
+     {
+      "type": "image",
+      "id": "pic18",
+      "icon": "fluent-emoji-flat:fish",
+      "x": 270,
+      "y": 710,
+      "width": 140,
+      "height": 140,
+      "step": 0
+     },
+     {
+      "type": "rectangle",
+      "id": "e9",
+      "x": 90,
+      "y": 890,
+      "width": 500,
+      "height": 110,
+      "strokeColor": "#8ce99a",
+      "backgroundColor": "#1b3a5c",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 1,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Nandyal (Kurnool)",
+       "fontSize": 32,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e10",
+      "x": 640,
+      "y": 890,
+      "width": 500,
+      "height": 110,
+      "strokeColor": "#8ce99a",
+      "backgroundColor": "#1b3a5c",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 1,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Nagarkurnool (TS)",
+       "fontSize": 32,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "line",
+      "id": "e11",
+      "x": 615,
+      "y": 880,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        130
+       ]
+      ],
+      "strokeColor": "#ff8787",
+      "strokeWidth": 3,
+      "step": 1
+     },
+     {
+      "type": "arrow",
+      "id": "e12",
+      "x": 800,
+      "y": 560,
+      "width": 560,
+      "height": -205,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        300,
+        -205
+       ],
+       [
+        560,
+        -205
+       ]
+      ],
+      "strokeColor": "#74c0fc",
+      "strokeWidth": 3,
+      "step": 2
+     },
+     {
+      "type": "rectangle",
+      "id": "e13",
+      "x": 1380,
+      "y": 300,
+      "width": 420,
+      "height": 110,
+      "strokeColor": "#8ce99a",
+      "backgroundColor": "#2f9e44",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 2,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Telugu Ganga",
+       "fontSize": 36,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "arrow",
+      "id": "e14",
+      "x": 800,
+      "y": 560,
+      "width": 560,
+      "height": -5,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        300,
+        -5
+       ],
+       [
+        560,
+        -5
+       ]
+      ],
+      "strokeColor": "#74c0fc",
+      "strokeWidth": 3,
+      "step": 2
+     },
+     {
+      "type": "rectangle",
+      "id": "e15",
+      "x": 1380,
+      "y": 500,
+      "width": 420,
+      "height": 110,
+      "strokeColor": "#8ce99a",
+      "backgroundColor": "#2f9e44",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 2,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Handri-Neeva",
+       "fontSize": 36,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "arrow",
+      "id": "e16",
+      "x": 800,
+      "y": 560,
+      "width": 560,
+      "height": 195,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        300,
+        195
+       ],
+       [
+        560,
+        195
+       ]
+      ],
+      "strokeColor": "#74c0fc",
+      "strokeWidth": 3,
+      "step": 2
+     },
+     {
+      "type": "rectangle",
+      "id": "e17",
+      "x": 1380,
+      "y": 700,
+      "width": 420,
+      "height": 110,
+      "strokeColor": "#8ce99a",
+      "backgroundColor": "#2f9e44",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 2,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Veligonda",
+       "fontSize": 36,
+       "strokeColor": "#f1f3f5"
+      }
+     }
+    ]
+   },
+   {
+    "kind": "draw",
+    "chapter": "02 THE KRISHNA",
+    "heading": "Nagarjuna Sagar",
+    "say": [
+     "Nagarjuna Sagar is a masonry dam at Nandikonda.",
+     "It links Palnadu in Andhra with Nalgonda in Telangana.",
+     "Jawaharlal Nehru laid its foundation stone on 10 December 1955.",
+     "The dam was built between 1955 and 1967.",
+     "Indira Gandhi released water into the canals on 4 August 1967.",
+     "The right main canal, Jawahar Canal, serves Guntur and Prakasam."
+    ],
+    "elements": [
+     {
+      "type": "line",
+      "id": "e1",
+      "x": 560,
+      "y": 320,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        800,
+        0
+       ],
+       [
+        750,
+        240
+       ],
+       [
+        50,
+        240
+       ],
+       [
+        0,
+        0
+       ]
+      ],
+      "strokeColor": "#ffa94d",
+      "strokeWidth": 3,
+      "step": 0
+     },
+     {
+      "type": "line",
+      "id": "e2",
+      "x": 740,
+      "y": 320,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        80
+       ]
+      ],
+      "strokeColor": "#e7f5ff",
+      "strokeWidth": 2,
+      "step": 0
+     },
+     {
+      "type": "line",
+      "id": "e3",
+      "x": 890,
+      "y": 320,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        80
+       ]
+      ],
+      "strokeColor": "#e7f5ff",
+      "strokeWidth": 2,
+      "step": 0
+     },
+     {
+      "type": "line",
+      "id": "e4",
+      "x": 1040,
+      "y": 320,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        80
+       ]
+      ],
+      "strokeColor": "#e7f5ff",
+      "strokeWidth": 2,
+      "step": 0
+     },
+     {
+      "type": "line",
+      "id": "e5",
+      "x": 1190,
+      "y": 320,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        80
+       ]
+      ],
+      "strokeColor": "#e7f5ff",
+      "strokeWidth": 2,
+      "step": 0
+     },
+     {
+      "type": "text",
+      "id": "e6",
+      "x": 800,
+      "y": 440,
+      "text": "masonry · Nandikonda",
+      "fontSize": 30,
+      "strokeColor": "#ffd43b",
+      "step": 0
+     },
+     {
+      "type": "rectangle",
+      "id": "e7",
+      "x": 90,
+      "y": 360,
+      "width": 420,
+      "height": 120,
+      "strokeColor": "#8ce99a",
+      "backgroundColor": "#1b3a5c",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 1,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Palnadu (AP)",
+       "fontSize": 36,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e8",
+      "x": 1410,
+      "y": 360,
+      "width": 420,
+      "height": 120,
+      "strokeColor": "#8ce99a",
+      "backgroundColor": "#1b3a5c",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 1,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Nalgonda (TS)",
+       "fontSize": 36,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "line",
+      "id": "e9",
+      "x": 120,
+      "y": 760,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        1060,
+        0
+       ]
+      ],
+      "strokeColor": "#e7f5ff",
+      "strokeWidth": 3,
+      "step": 2
+     },
+     {
+      "type": "ellipse",
+      "id": "e10",
+      "x": 110,
+      "y": 730,
+      "width": 60,
+      "height": 60,
+      "strokeColor": "#ffa94d",
+      "backgroundColor": "#e8590c",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 2
+     },
+     {
+      "type": "text",
+      "id": "e11",
+      "x": 90,
+      "y": 640,
+      "text": "10 Dec 1955",
+      "fontSize": 36,
+      "strokeColor": "#ffa94d",
+      "step": 2
+     },
+     {
+      "type": "text",
+      "id": "e12",
+      "x": 90,
+      "y": 820,
+      "text": "Nehru: foundation",
+      "fontSize": 30,
+      "strokeColor": "#a5d8ff",
+      "step": 2
+     },
+     {
+      "type": "line",
+      "id": "e13",
+      "x": 180,
+      "y": 745,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        680,
+        0
+       ]
+      ],
+      "strokeColor": "#ffd43b",
+      "strokeWidth": 3,
+      "step": 3
+     },
+     {
+      "type": "text",
+      "id": "e14",
+      "x": 330,
+      "y": 680,
+      "text": "built 1955–1967",
+      "fontSize": 36,
+      "strokeColor": "#ffd43b",
+      "step": 3
+     },
+     {
+      "type": "ellipse",
+      "id": "e15",
+      "x": 870,
+      "y": 730,
+      "width": 60,
+      "height": 60,
+      "strokeColor": "#74c0fc",
+      "backgroundColor": "#1971c2",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 4
+     },
+     {
+      "type": "text",
+      "id": "e16",
+      "x": 790,
+      "y": 640,
+      "text": "4 Aug 1967",
+      "fontSize": 36,
+      "strokeColor": "#74c0fc",
+      "step": 4
+     },
+     {
+      "type": "text",
+      "id": "e17",
+      "x": 760,
+      "y": 820,
+      "text": "Indira Gandhi: water",
+      "fontSize": 30,
+      "strokeColor": "#a5d8ff",
+      "step": 4
+     },
+     {
+      "type": "arrow",
+      "id": "e18",
+      "x": 1300,
+      "y": 570,
+      "width": 200,
+      "height": 150,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        200,
+        150
+       ]
+      ],
+      "strokeColor": "#74c0fc",
+      "strokeWidth": 3,
+      "step": 5
+     },
+     {
+      "type": "rectangle",
+      "id": "e19",
+      "x": 1260,
+      "y": 730,
+      "width": 560,
+      "height": 120,
+      "strokeColor": "#74c0fc",
+      "backgroundColor": "#1971c2",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 5,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Right canal: Jawahar Canal",
+       "fontSize": 32,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e20",
+      "x": 1260,
+      "y": 880,
+      "width": 270,
+      "height": 100,
+      "strokeColor": "#8ce99a",
+      "backgroundColor": "#2f9e44",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 5,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Guntur",
+       "fontSize": 32,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e21",
+      "x": 1550,
+      "y": 880,
+      "width": 270,
+      "height": 100,
+      "strokeColor": "#8ce99a",
+      "backgroundColor": "#2f9e44",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 5,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Prakasam",
+       "fontSize": 32,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "image",
+      "id": "pic21",
+      "icon": "fluent-emoji-flat:sheaf-of-rice",
+      "x": 1110,
+      "y": 870,
+      "width": 130,
+      "height": 130,
+      "step": 5
+     }
+    ]
+   },
+   {
+    "kind": "draw",
+    "chapter": "02 THE KRISHNA",
+    "heading": "Prakasam Barrage, Vijayawada",
+    "say": [
+     "Prakasam Barrage at Vijayawada links Krishna, now NTR, with Guntur district.",
+     "Captain Buckle suggested an anicut here in 1798.",
+     "Best and Lake revised it between 1839 and 1841.",
+     "It was approved in 1850, after Cotton's endorsement.",
+     "The first anicut was built from 1852 to 1855.",
+     "Today's barrage was built from 1954 to 1957."
+    ],
+    "elements": [
+     {
+      "type": "line",
+      "id": "e1",
+      "x": 520,
+      "y": 410,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        60,
+        20
+       ],
+       [
+        120,
+        0
+       ],
+       [
+        180,
+        20
+       ],
+       [
+        240,
+        0
+       ],
+       [
+        300,
+        20
+       ],
+       [
+        360,
+        0
+       ],
+       [
+        420,
+        20
+       ],
+       [
+        480,
+        0
+       ],
+       [
+        540,
+        20
+       ],
+       [
+        600,
+        0
+       ],
+       [
+        660,
+        20
+       ],
+       [
+        720,
+        0
+       ],
+       [
+        780,
+        20
+       ],
+       [
+        840,
+        0
+       ],
+       [
+        880,
+        10
+       ]
+      ],
+      "strokeColor": "#74c0fc",
+      "strokeWidth": 3,
+      "step": 0
+     },
+     {
+      "type": "rectangle",
+      "id": "e2",
+      "x": 640,
+      "y": 330,
+      "width": 50,
+      "height": 180,
+      "strokeColor": "#ffa94d",
+      "backgroundColor": "#e8590c",
+      "fillStyle": "cross-hatch",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "roundness": {
+       "type": 3
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e3",
+      "x": 800,
+      "y": 330,
+      "width": 50,
+      "height": 180,
+      "strokeColor": "#ffa94d",
+      "backgroundColor": "#e8590c",
+      "fillStyle": "cross-hatch",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "roundness": {
+       "type": 3
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e4",
+      "x": 960,
+      "y": 330,
+      "width": 50,
+      "height": 180,
+      "strokeColor": "#ffa94d",
+      "backgroundColor": "#e8590c",
+      "fillStyle": "cross-hatch",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "roundness": {
+       "type": 3
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e5",
+      "x": 1120,
+      "y": 330,
+      "width": 50,
+      "height": 180,
+      "strokeColor": "#ffa94d",
+      "backgroundColor": "#e8590c",
+      "fillStyle": "cross-hatch",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "roundness": {
+       "type": 3
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e6",
+      "x": 1280,
+      "y": 330,
+      "width": 50,
+      "height": 180,
+      "strokeColor": "#ffa94d",
+      "backgroundColor": "#e8590c",
+      "fillStyle": "cross-hatch",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "roundness": {
+       "type": 3
+      }
+     },
+     {
+      "type": "line",
+      "id": "e7",
+      "x": 640,
+      "y": 330,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        690,
+        0
+       ]
+      ],
+      "strokeColor": "#e7f5ff",
+      "strokeWidth": 4,
+      "step": 0
+     },
+     {
+      "type": "rectangle",
+      "id": "e8",
+      "x": 90,
+      "y": 360,
+      "width": 400,
+      "height": 130,
+      "strokeColor": "#8ce99a",
+      "backgroundColor": "#1b3a5c",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Krishna\n(now NTR)",
+       "fontSize": 34,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e9",
+      "x": 1430,
+      "y": 360,
+      "width": 400,
+      "height": 130,
+      "strokeColor": "#8ce99a",
+      "backgroundColor": "#1b3a5c",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Guntur",
+       "fontSize": 36,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "line",
+      "id": "e10",
+      "x": 100,
+      "y": 740,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        1720,
+        0
+       ]
+      ],
+      "strokeColor": "#e7f5ff",
+      "strokeWidth": 3,
+      "step": 1
+     },
+     {
+      "type": "ellipse",
+      "id": "e11",
+      "x": 220,
+      "y": 710,
+      "width": 60,
+      "height": 60,
+      "strokeColor": "#ffa94d",
+      "backgroundColor": "#e8590c",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 1
+     },
+     {
+      "type": "text",
+      "id": "e12",
+      "x": 185,
+      "y": 640,
+      "text": "1798",
+      "fontSize": 40,
+      "strokeColor": "#ffd43b",
+      "step": 1
+     },
+     {
+      "type": "rectangle",
+      "id": "e13",
+      "x": 100,
+      "y": 820,
+      "width": 310,
+      "height": 130,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 1,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Buckle: idea",
+       "fontSize": 30,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "image",
+      "id": "pic26",
+      "icon": "fluent-emoji-flat:spiral-calendar",
+      "x": 150,
+      "y": 510,
+      "width": 120,
+      "height": 120,
+      "step": 1
+     },
+     {
+      "type": "ellipse",
+      "id": "e14",
+      "x": 575,
+      "y": 710,
+      "width": 60,
+      "height": 60,
+      "strokeColor": "#ffa94d",
+      "backgroundColor": "#e8590c",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 2
+     },
+     {
+      "type": "text",
+      "id": "e15",
+      "x": 540,
+      "y": 640,
+      "text": "1839–41",
+      "fontSize": 40,
+      "strokeColor": "#ffd43b",
+      "step": 2
+     },
+     {
+      "type": "rectangle",
+      "id": "e16",
+      "x": 455,
+      "y": 820,
+      "width": 310,
+      "height": 130,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 2,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Best & Lake",
+       "fontSize": 30,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "ellipse",
+      "id": "e17",
+      "x": 930,
+      "y": 710,
+      "width": 60,
+      "height": 60,
+      "strokeColor": "#ffa94d",
+      "backgroundColor": "#e8590c",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 3
+     },
+     {
+      "type": "text",
+      "id": "e18",
+      "x": 895,
+      "y": 640,
+      "text": "1850",
+      "fontSize": 40,
+      "strokeColor": "#ffd43b",
+      "step": 3
+     },
+     {
+      "type": "rectangle",
+      "id": "e19",
+      "x": 810,
+      "y": 820,
+      "width": 310,
+      "height": 130,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#2f9e44",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 3,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Approved",
+       "fontSize": 30,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "text",
+      "id": "e26",
+      "x": 810,
+      "y": 970,
+      "text": "Cotton's endorsement",
+      "fontSize": 28,
+      "strokeColor": "#a5d8ff",
+      "step": 3
+     },
+     {
+      "type": "image",
+      "id": "pic27",
+      "icon": "fluent-emoji-flat:check-mark-button",
+      "x": 905,
+      "y": 510,
+      "width": 120,
+      "height": 120,
+      "step": 3
+     },
+     {
+      "type": "ellipse",
+      "id": "e20",
+      "x": 1285,
+      "y": 710,
+      "width": 60,
+      "height": 60,
+      "strokeColor": "#ffa94d",
+      "backgroundColor": "#e8590c",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 4
+     },
+     {
+      "type": "text",
+      "id": "e21",
+      "x": 1250,
+      "y": 640,
+      "text": "1852–55",
+      "fontSize": 40,
+      "strokeColor": "#ffd43b",
+      "step": 4
+     },
+     {
+      "type": "rectangle",
+      "id": "e22",
+      "x": 1165,
+      "y": 820,
+      "width": 310,
+      "height": 130,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#e8590c",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 4,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "First anicut",
+       "fontSize": 30,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "ellipse",
+      "id": "e23",
+      "x": 1640,
+      "y": 710,
+      "width": 60,
+      "height": 60,
+      "strokeColor": "#ffa94d",
+      "backgroundColor": "#e8590c",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 5
+     },
+     {
+      "type": "text",
+      "id": "e24",
+      "x": 1605,
+      "y": 640,
+      "text": "1954–57",
+      "fontSize": 40,
+      "strokeColor": "#ffd43b",
+      "step": 5
+     },
+     {
+      "type": "rectangle",
+      "id": "e25",
+      "x": 1520,
+      "y": 820,
+      "width": 310,
+      "height": 130,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#1971c2",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 5,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Present barrage",
+       "fontSize": 30,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "image",
+      "id": "pic28",
+      "icon": "fluent-emoji-flat:bridge-at-night",
+      "x": 1640,
+      "y": 505,
+      "width": 120,
+      "height": 120,
+      "step": 5
+     }
+    ]
+   },
+   {
+    "kind": "draw",
+    "chapter": "03 OTHER RIVERS",
+    "heading": "The Tungabhadra",
+    "say": [
+     "The Tungabhadra Dam is at Hosapete in Karnataka.",
+     "It feeds Andhra's high level canal, the TBP.",
+     "Karnataka, Andhra and Telangana share it through the Tungabhadra Board.",
+     "In Kurnool, Sunkesula Barrage heads the KC Canal."
+    ],
+    "elements": [
+     {
+      "type": "line",
+      "id": "e1",
+      "x": 90,
+      "y": 606,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        60,
+        28
+       ],
+       [
+        120,
+        0
+       ],
+       [
+        180,
+        28
+       ],
+       [
+        240,
+        0
+       ],
+       [
+        300,
+        28
+       ],
+       [
+        360,
+        0
+       ],
+       [
+        420,
+        28
+       ],
+       [
+        480,
+        0
+       ],
+       [
+        540,
+        28
+       ],
+       [
+        600,
+        0
+       ],
+       [
+        660,
+        28
+       ],
+       [
+        720,
+        0
+       ],
+       [
+        780,
+        28
+       ],
+       [
+        840,
+        0
+       ],
+       [
+        900,
+        28
+       ],
+       [
+        960,
+        0
+       ],
+       [
+        1020,
+        28
+       ],
+       [
+        1080,
+        0
+       ],
+       [
+        1140,
+        28
+       ],
+       [
+        1200,
+        0
+       ],
+       [
+        1260,
+        28
+       ],
+       [
+        1320,
+        0
+       ],
+       [
+        1380,
+        28
+       ],
+       [
+        1440,
+        0
+       ],
+       [
+        1500,
+        28
+       ],
+       [
+        1560,
+        0
+       ],
+       [
+        1620,
+        28
+       ],
+       [
+        1680,
+        0
+       ],
+       [
+        1730,
+        14
+       ]
+      ],
+      "strokeColor": "#74c0fc",
+      "strokeWidth": 3,
+      "step": 0
+     },
+     {
+      "type": "text",
+      "id": "e2",
+      "x": 850,
+      "y": 540,
+      "text": "Tungabhadra river",
+      "fontSize": 36,
+      "strokeColor": "#74c0fc",
+      "step": 0
+     },
+     {
+      "type": "line",
+      "id": "e3",
+      "x": 380,
+      "y": 470,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        70,
+        0
+       ],
+       [
+        120,
+        250
+       ],
+       [
+        -50,
+        250
+       ],
+       [
+        0,
+        0
+       ]
+      ],
+      "strokeColor": "#ffa94d",
+      "strokeWidth": 3,
+      "step": 0
+     },
+     {
+      "type": "text",
+      "id": "e4",
+      "x": 230,
+      "y": 300,
+      "text": "Tungabhadra Dam",
+      "fontSize": 44,
+      "strokeColor": "#ffd43b",
+      "step": 0
+     },
+     {
+      "type": "text",
+      "id": "e5",
+      "x": 230,
+      "y": 370,
+      "text": "Hosapete, Karnataka",
+      "fontSize": 32,
+      "strokeColor": "#a5d8ff",
+      "step": 0
+     },
+     {
+      "type": "arrow",
+      "id": "e6",
+      "x": 480,
+      "y": 650,
+      "width": 320,
+      "height": 230,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        170,
+        230
+       ],
+       [
+        320,
+        230
+       ]
+      ],
+      "strokeColor": "#8ce99a",
+      "strokeWidth": 3,
+      "step": 1
+     },
+     {
+      "type": "rectangle",
+      "id": "e7",
+      "x": 820,
+      "y": 830,
+      "width": 420,
+      "height": 120,
+      "strokeColor": "#8ce99a",
+      "backgroundColor": "#2f9e44",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 1,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "TBP-HLC to AP",
+       "fontSize": 36,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "image",
+      "id": "pic19",
+      "icon": "fluent-emoji-flat:farmer",
+      "x": 100,
+      "y": 780,
+      "width": 200,
+      "height": 200,
+      "step": 1
+     },
+     {
+      "type": "ellipse",
+      "id": "e8",
+      "x": 770,
+      "y": 260,
+      "width": 300,
+      "height": 120,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#5f3dc4",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 2,
+      "label": {
+       "text": "Karnataka",
+       "fontSize": 36,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "ellipse",
+      "id": "e9",
+      "x": 1100,
+      "y": 260,
+      "width": 300,
+      "height": 120,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#5f3dc4",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 2,
+      "label": {
+       "text": "AP",
+       "fontSize": 36,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "ellipse",
+      "id": "e10",
+      "x": 1430,
+      "y": 260,
+      "width": 300,
+      "height": 120,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#5f3dc4",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 2,
+      "label": {
+       "text": "Telangana",
+       "fontSize": 36,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "line",
+      "id": "e11",
+      "x": 520,
+      "y": 440,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        400,
+        0
+       ],
+       [
+        1060,
+        0
+       ]
+      ],
+      "strokeColor": "#e7f5ff",
+      "strokeWidth": 2,
+      "step": 2
+     },
+     {
+      "type": "line",
+      "id": "e12",
+      "x": 920,
+      "y": 380,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        60
+       ]
+      ],
+      "strokeColor": "#e7f5ff",
+      "strokeWidth": 2,
+      "step": 2
+     },
+     {
+      "type": "line",
+      "id": "e13",
+      "x": 1250,
+      "y": 380,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        60
+       ]
+      ],
+      "strokeColor": "#e7f5ff",
+      "strokeWidth": 2,
+      "step": 2
+     },
+     {
+      "type": "line",
+      "id": "e14",
+      "x": 1580,
+      "y": 380,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        60
+       ]
+      ],
+      "strokeColor": "#e7f5ff",
+      "strokeWidth": 2,
+      "step": 2
+     },
+     {
+      "type": "text",
+      "id": "e15",
+      "x": 860,
+      "y": 460,
+      "text": "Tungabhadra Board",
+      "fontSize": 32,
+      "strokeColor": "#ffd43b",
+      "step": 2
+     },
+     {
+      "type": "image",
+      "id": "pic20",
+      "icon": "fluent-emoji-flat:handshake",
+      "x": 620,
+      "y": 260,
+      "width": 130,
+      "height": 130,
+      "step": 2
+     },
+     {
+      "type": "rectangle",
+      "id": "e16",
+      "x": 1390,
+      "y": 560,
+      "width": 70,
+      "height": 140,
+      "strokeColor": "#ffa94d",
+      "backgroundColor": "#e8590c",
+      "fillStyle": "cross-hatch",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 3,
+      "roundness": {
+       "type": 3
+      }
+     },
+     {
+      "type": "text",
+      "id": "e17",
+      "x": 1330,
+      "y": 720,
+      "text": "Sunkesula, Kurnool",
+      "fontSize": 32,
+      "strokeColor": "#ffd43b",
+      "step": 3
+     },
+     {
+      "type": "arrow",
+      "id": "e18",
+      "x": 1470,
+      "y": 660,
+      "width": 130,
+      "height": 200,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        130,
+        200
+       ]
+      ],
+      "strokeColor": "#8ce99a",
+      "strokeWidth": 3,
+      "step": 3
+     },
+     {
+      "type": "rectangle",
+      "id": "e19",
+      "x": 1430,
+      "y": 880,
+      "width": 370,
+      "height": 110,
+      "strokeColor": "#8ce99a",
+      "backgroundColor": "#2f9e44",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 3,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "KC Canal",
+       "fontSize": 36,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "image",
+      "id": "pic21",
+      "icon": "fluent-emoji-flat:sheaf-of-rice",
+      "x": 1660,
+      "y": 710,
+      "width": 130,
+      "height": 130,
+      "step": 3
+     }
+    ]
+   },
+   {
+    "kind": "draw",
+    "chapter": "03 OTHER RIVERS",
+    "heading": "Barrages and dams, river by river",
+    "say": [
+     "Vamsadhara has Gotta and Neredi barrages in Srikakulam.",
+     "Thotapalli, on the Nagavali in Parvathipuram Manyam, earlier Vizianagaram, serves Srikakulam too.",
+     "Rallapadu stands on the Manneru river in Prakasam.",
+     "Annamayya dam on the Cheyyeru, Kadapa, breached in 2021 floods.",
+     "Cheyyeru and Togurpet projects share that river too."
+    ],
+    "elements": [
+     {
+      "type": "text",
+      "id": "e1",
+      "x": 90,
+      "y": 300,
+      "text": "Vamsadhara",
+      "fontSize": 40,
+      "strokeColor": "#74c0fc",
+      "step": 0
+     },
+     {
+      "type": "line",
+      "id": "e2",
+      "x": 360,
+      "y": 308,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        60,
+        24
+       ],
+       [
+        120,
+        0
+       ],
+       [
+        180,
+        24
+       ],
+       [
+        240,
+        0
+       ],
+       [
+        300,
+        24
+       ],
+       [
+        360,
+        0
+       ],
+       [
+        420,
+        24
+       ],
+       [
+        480,
+        0
+       ],
+       [
+        540,
+        24
+       ],
+       [
+        600,
+        0
+       ],
+       [
+        660,
+        24
+       ],
+       [
+        720,
+        0
+       ],
+       [
+        780,
+        24
+       ],
+       [
+        820,
+        12
+       ]
+      ],
+      "strokeColor": "#74c0fc",
+      "strokeWidth": 3,
+      "step": 0
+     },
+     {
+      "type": "rectangle",
+      "id": "e9",
+      "x": 520,
+      "y": 270,
+      "width": 200,
+      "height": 100,
+      "strokeColor": "#ffa94d",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Gotta",
+       "fontSize": 32,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e10",
+      "x": 790,
+      "y": 270,
+      "width": 200,
+      "height": 100,
+      "strokeColor": "#ffa94d",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Neredi",
+       "fontSize": 32,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "text",
+      "id": "e11",
+      "x": 1240,
+      "y": 300,
+      "text": "Srikakulam",
+      "fontSize": 36,
+      "strokeColor": "#8ce99a",
+      "step": 0
+     },
+     {
+      "type": "text",
+      "id": "e3",
+      "x": 90,
+      "y": 480,
+      "text": "Nagavali",
+      "fontSize": 40,
+      "strokeColor": "#74c0fc",
+      "step": 1
+     },
+     {
+      "type": "line",
+      "id": "e4",
+      "x": 360,
+      "y": 488,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        60,
+        24
+       ],
+       [
+        120,
+        0
+       ],
+       [
+        180,
+        24
+       ],
+       [
+        240,
+        0
+       ],
+       [
+        300,
+        24
+       ],
+       [
+        360,
+        0
+       ],
+       [
+        420,
+        24
+       ],
+       [
+        480,
+        0
+       ],
+       [
+        540,
+        24
+       ],
+       [
+        600,
+        0
+       ],
+       [
+        660,
+        24
+       ],
+       [
+        720,
+        0
+       ],
+       [
+        780,
+        24
+       ],
+       [
+        820,
+        12
+       ]
+      ],
+      "strokeColor": "#74c0fc",
+      "strokeWidth": 3,
+      "step": 1
+     },
+     {
+      "type": "rectangle",
+      "id": "e12",
+      "x": 620,
+      "y": 450,
+      "width": 300,
+      "height": 100,
+      "strokeColor": "#ffa94d",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 1,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Thotapalli",
+       "fontSize": 32,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "text",
+      "id": "e13",
+      "x": 1240,
+      "y": 460,
+      "text": "+ Srikakulam",
+      "fontSize": 32,
+      "strokeColor": "#8ce99a",
+      "step": 1
+     },
+     {
+      "type": "text",
+      "id": "e14",
+      "x": 1240,
+      "y": 520,
+      "text": "Parvathipuram Manyam",
+      "fontSize": 32,
+      "strokeColor": "#8ce99a",
+      "step": 1
+     },
+     {
+      "type": "text",
+      "id": "e15",
+      "x": 1240,
+      "y": 570,
+      "text": "earlier Vizianagaram",
+      "fontSize": 28,
+      "strokeColor": "#a5d8ff",
+      "step": 1
+     },
+     {
+      "type": "image",
+      "id": "pic22",
+      "icon": "fluent-emoji-flat:sheaf-of-rice",
+      "x": 1660,
+      "y": 400,
+      "width": 170,
+      "height": 170,
+      "step": 1
+     },
+     {
+      "type": "text",
+      "id": "e5",
+      "x": 90,
+      "y": 680,
+      "text": "Manneru",
+      "fontSize": 40,
+      "strokeColor": "#74c0fc",
+      "step": 2
+     },
+     {
+      "type": "line",
+      "id": "e6",
+      "x": 360,
+      "y": 688,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        60,
+        24
+       ],
+       [
+        120,
+        0
+       ],
+       [
+        180,
+        24
+       ],
+       [
+        240,
+        0
+       ],
+       [
+        300,
+        24
+       ],
+       [
+        360,
+        0
+       ],
+       [
+        420,
+        24
+       ],
+       [
+        480,
+        0
+       ],
+       [
+        540,
+        24
+       ],
+       [
+        600,
+        0
+       ],
+       [
+        660,
+        24
+       ],
+       [
+        720,
+        0
+       ],
+       [
+        780,
+        24
+       ],
+       [
+        820,
+        12
+       ]
+      ],
+      "strokeColor": "#74c0fc",
+      "strokeWidth": 3,
+      "step": 2
+     },
+     {
+      "type": "rectangle",
+      "id": "e16",
+      "x": 620,
+      "y": 650,
+      "width": 300,
+      "height": 100,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 2,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Rallapadu",
+       "fontSize": 32,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "text",
+      "id": "e17",
+      "x": 1240,
+      "y": 680,
+      "text": "Prakasam",
+      "fontSize": 36,
+      "strokeColor": "#8ce99a",
+      "step": 2
+     },
+     {
+      "type": "text",
+      "id": "e7",
+      "x": 90,
+      "y": 870,
+      "text": "Cheyyeru",
+      "fontSize": 40,
+      "strokeColor": "#74c0fc",
+      "step": 3
+     },
+     {
+      "type": "line",
+      "id": "e8",
+      "x": 360,
+      "y": 878,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        60,
+        24
+       ],
+       [
+        120,
+        0
+       ],
+       [
+        180,
+        24
+       ],
+       [
+        240,
+        0
+       ],
+       [
+        300,
+        24
+       ],
+       [
+        360,
+        0
+       ],
+       [
+        420,
+        24
+       ],
+       [
+        480,
+        0
+       ],
+       [
+        540,
+        24
+       ],
+       [
+        600,
+        0
+       ],
+       [
+        660,
+        24
+       ],
+       [
+        720,
+        0
+       ],
+       [
+        780,
+        24
+       ],
+       [
+        820,
+        12
+       ]
+      ],
+      "strokeColor": "#74c0fc",
+      "strokeWidth": 3,
+      "step": 3
+     },
+     {
+      "type": "rectangle",
+      "id": "e18",
+      "x": 460,
+      "y": 840,
+      "width": 300,
+      "height": 100,
+      "strokeColor": "#ff8787",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 3,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Annamayya",
+       "fontSize": 32,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "line",
+      "id": "e19",
+      "x": 750,
+      "y": 825,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        -25,
+        55
+       ],
+       [
+        25,
+        75
+       ],
+       [
+        -10,
+        130
+       ]
+      ],
+      "strokeColor": "#ff8787",
+      "strokeWidth": 3,
+      "step": 3
+     },
+     {
+      "type": "text",
+      "id": "e20",
+      "x": 1240,
+      "y": 850,
+      "text": "Kadapa",
+      "fontSize": 36,
+      "strokeColor": "#8ce99a",
+      "step": 3
+     },
+     {
+      "type": "text",
+      "id": "e21",
+      "x": 1240,
+      "y": 910,
+      "text": "breached 2021",
+      "fontSize": 36,
+      "strokeColor": "#ff8787",
+      "step": 3
+     },
+     {
+      "type": "image",
+      "id": "pic23",
+      "icon": "fluent-emoji-flat:warning",
+      "x": 1600,
+      "y": 860,
+      "width": 130,
+      "height": 130,
+      "step": 3
+     },
+     {
+      "type": "rectangle",
+      "id": "e22",
+      "x": 800,
+      "y": 930,
+      "width": 380,
+      "height": 80,
+      "strokeColor": "#74c0fc",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 4,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "Cheyyeru, Togurpet",
+       "fontSize": 28,
+       "strokeColor": "#f1f3f5"
+      }
+     }
+    ]
+   },
+   {
+    "kind": "draw",
+    "chapter": "03 OTHER RIVERS",
+    "heading": "Storage reservoirs",
+    "say": [
+     "Somasila stores the Penna waters in SPSR Nellore.",
+     "Kandaleru, also in Nellore, balances the Telugu Ganga.",
+     "Brahmamsagar, in YSR Kadapa, is on Telugu Ganga in the Pennar basin.",
+     "Pathikonda in Kurnool holds Krishna water through Handri Neeva.",
+     "Sanjeevaiah Sagar, or Gajuladinne, is also in Kurnool.",
+     "Pedaballi in Anantapur balances the Handri Neeva system."
+    ],
+    "elements": [
+     {
+      "type": "text",
+      "id": "e1",
+      "x": 90,
+      "y": 250,
+      "text": "Penna basin",
+      "fontSize": 40,
+      "strokeColor": "#74c0fc",
+      "step": 0
+     },
+     {
+      "type": "ellipse",
+      "id": "e2",
+      "x": 120,
+      "y": 340,
+      "width": 480,
+      "height": 230,
+      "strokeColor": "#74c0fc",
+      "backgroundColor": "#1971c2",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "label": {
+       "text": "Somasila\nSPSR Nellore",
+       "fontSize": 36,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "ellipse",
+      "id": "e3",
+      "x": 720,
+      "y": 340,
+      "width": 480,
+      "height": 230,
+      "strokeColor": "#74c0fc",
+      "backgroundColor": "#1971c2",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 1,
+      "label": {
+       "text": "Kandaleru\nNellore",
+       "fontSize": 36,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "line",
+      "id": "e5",
+      "x": 700,
+      "y": 610,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        1030,
+        0
+       ]
+      ],
+      "strokeColor": "#8ce99a",
+      "strokeWidth": 3,
+      "step": 1
+     },
+     {
+      "type": "text",
+      "id": "e6",
+      "x": 830,
+      "y": 625,
+      "text": "Telugu Ganga",
+      "fontSize": 36,
+      "strokeColor": "#8ce99a",
+      "step": 1
+     },
+     {
+      "type": "line",
+      "id": "e7",
+      "x": 960,
+      "y": 570,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        40
+       ]
+      ],
+      "strokeColor": "#8ce99a",
+      "strokeWidth": 3,
+      "step": 1
+     },
+     {
+      "type": "ellipse",
+      "id": "e4",
+      "x": 1320,
+      "y": 340,
+      "width": 500,
+      "height": 230,
+      "strokeColor": "#74c0fc",
+      "backgroundColor": "#1971c2",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 2,
+      "label": {
+       "text": "Brahmamsagar\nYSR Kadapa",
+       "fontSize": 36,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "line",
+      "id": "e8",
+      "x": 1570,
+      "y": 570,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        40
+       ]
+      ],
+      "strokeColor": "#8ce99a",
+      "strokeWidth": 3,
+      "step": 2
+     },
+     {
+      "type": "text",
+      "id": "e9",
+      "x": 90,
+      "y": 700,
+      "text": "Kurnool and Anantapur",
+      "fontSize": 40,
+      "strokeColor": "#ffd43b",
+      "step": 3
+     },
+     {
+      "type": "ellipse",
+      "id": "e10",
+      "x": 120,
+      "y": 780,
+      "width": 480,
+      "height": 220,
+      "strokeColor": "#74c0fc",
+      "backgroundColor": "#0c8599",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 3,
+      "label": {
+       "text": "Pathikonda\nKurnool",
+       "fontSize": 36,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "text",
+      "id": "e13",
+      "x": 120,
+      "y": 660,
+      "text": "Handri-Neeva: Krishna water",
+      "fontSize": 28,
+      "strokeColor": "#8ce99a",
+      "step": 3
+     },
+     {
+      "type": "image",
+      "id": "pic15",
+      "icon": "fluent-emoji-flat:droplet",
+      "x": 640,
+      "y": 650,
+      "width": 120,
+      "height": 120,
+      "step": 3
+     },
+     {
+      "type": "ellipse",
+      "id": "e11",
+      "x": 720,
+      "y": 780,
+      "width": 500,
+      "height": 220,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 4,
+      "label": {
+       "text": "Sanjeevaiah Sagar\n(Gajuladinne)",
+       "fontSize": 30,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "image",
+      "id": "pic16",
+      "icon": "fluent-emoji-flat:sheaf-of-rice",
+      "x": 1150,
+      "y": 655,
+      "width": 120,
+      "height": 120,
+      "step": 4
+     },
+     {
+      "type": "ellipse",
+      "id": "e12",
+      "x": 1340,
+      "y": 780,
+      "width": 480,
+      "height": 220,
+      "strokeColor": "#74c0fc",
+      "backgroundColor": "#0c8599",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 5,
+      "label": {
+       "text": "Pedaballi\nAnantapur",
+       "fontSize": 36,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "arrow",
+      "id": "e14",
+      "x": 1570,
+      "y": 700,
+      "width": 0,
+      "height": 80,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        80
+       ]
+      ],
+      "strokeColor": "#8ce99a",
+      "strokeWidth": 3,
+      "step": 5
+     },
+     {
+      "type": "text",
+      "id": "e15",
+      "x": 1360,
+      "y": 660,
+      "text": "Handri-Neeva balancing",
+      "fontSize": 28,
+      "strokeColor": "#8ce99a",
+      "step": 5
+     }
+    ]
+   },
+   {
+    "kind": "draw",
+    "chapter": "04 HISTORIC TANKS",
+    "heading": "Tanks and heritage",
+    "say": [
+     "Anantaraja Sagar, the Porumamilla tank, is in YSR Kadapa.",
+     "This 14th century Vijayanagara tank has an earthen bund between hills.",
+     "Cumbum Tank, or Gundlakamma Cheruvu, is on the Gundlakamma in Prakasam.",
+     "One of Asia's oldest man made lakes, it recalls Queen Varadharajamma.",
+     "Andhra's ICID heritage structures began with KC Canal, Cumbum and Porumamilla.",
+     "Cotton Barrage later became the fourth such structure."
+    ],
+    "elements": [
+     {
+      "type": "line",
+      "id": "e1",
+      "x": 90,
+      "y": 470,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        140,
+        -200
+       ],
+       [
+        240,
+        -20
+       ]
+      ],
+      "strokeColor": "#8ce99a",
+      "strokeWidth": 3,
+      "step": 0
+     },
+     {
+      "type": "line",
+      "id": "e2",
+      "x": 650,
+      "y": 450,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        100,
+        -180
+       ],
+       [
+        240,
+        20
+       ]
+      ],
+      "strokeColor": "#8ce99a",
+      "strokeWidth": 3,
+      "step": 0
+     },
+     {
+      "type": "ellipse",
+      "id": "e3",
+      "x": 250,
+      "y": 400,
+      "width": 480,
+      "height": 190,
+      "strokeColor": "#74c0fc",
+      "backgroundColor": "#1971c2",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 0,
+      "label": {
+       "text": "Anantaraja Sagar",
+       "fontSize": 34,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "text",
+      "id": "e4",
+      "x": 280,
+      "y": 610,
+      "text": "Porumamilla, YSR Kadapa",
+      "fontSize": 28,
+      "strokeColor": "#a5d8ff",
+      "step": 0
+     },
+     {
+      "type": "image",
+      "id": "pic16",
+      "icon": "fluent-emoji-flat:deciduous-tree",
+      "x": 430,
+      "y": 260,
+      "width": 130,
+      "height": 130,
+      "step": 0
+     },
+     {
+      "type": "line",
+      "id": "e5",
+      "x": 200,
+      "y": 520,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        130,
+        70
+       ],
+       [
+        290,
+        80
+       ],
+       [
+        450,
+        70
+       ],
+       [
+        580,
+        0
+       ]
+      ],
+      "strokeColor": "#ffa94d",
+      "strokeWidth": 6,
+      "step": 1
+     },
+     {
+      "type": "text",
+      "id": "e6",
+      "x": 200,
+      "y": 660,
+      "text": "14th century Vijayanagara · earthen bund",
+      "fontSize": 28,
+      "strokeColor": "#ffa94d",
+      "step": 1
+     },
+     {
+      "type": "ellipse",
+      "id": "e7",
+      "x": 1140,
+      "y": 330,
+      "width": 560,
+      "height": 230,
+      "strokeColor": "#74c0fc",
+      "backgroundColor": "#1971c2",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 2,
+      "label": {
+       "text": "Cumbum Tank",
+       "fontSize": 40,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "text",
+      "id": "e8",
+      "x": 1130,
+      "y": 580,
+      "text": "Gundlakamma Cheruvu, Prakasam",
+      "fontSize": 28,
+      "strokeColor": "#a5d8ff",
+      "step": 2
+     },
+     {
+      "type": "line",
+      "id": "e9",
+      "x": 930,
+      "y": 428,
+      "points": [
+       [
+        0,
+        0
+       ],
+       [
+        40,
+        24
+       ],
+       [
+        80,
+        0
+       ],
+       [
+        120,
+        24
+       ],
+       [
+        160,
+        0
+       ],
+       [
+        200,
+        12
+       ]
+      ],
+      "strokeColor": "#74c0fc",
+      "strokeWidth": 3,
+      "step": 2
+     },
+     {
+      "type": "text",
+      "id": "e10",
+      "x": 1130,
+      "y": 640,
+      "text": "among Asia's oldest man-made lakes",
+      "fontSize": 28,
+      "strokeColor": "#ffa94d",
+      "step": 3
+     },
+     {
+      "type": "text",
+      "id": "e11",
+      "x": 1130,
+      "y": 690,
+      "text": "Queen Varadharajamma",
+      "fontSize": 32,
+      "strokeColor": "#ffd43b",
+      "step": 3
+     },
+     {
+      "type": "image",
+      "id": "pic17",
+      "icon": "fluent-emoji-flat:crown",
+      "x": 1670,
+      "y": 600,
+      "width": 120,
+      "height": 120,
+      "step": 3
+     },
+     {
+      "type": "rectangle",
+      "id": "e12",
+      "x": 100,
+      "y": 860,
+      "width": 400,
+      "height": 120,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 4,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "1 KC Canal",
+       "fontSize": 34,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e13",
+      "x": 530,
+      "y": 820,
+      "width": 400,
+      "height": 160,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 4,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "2 Cumbum",
+       "fontSize": 34,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "rectangle",
+      "id": "e14",
+      "x": 960,
+      "y": 780,
+      "width": 400,
+      "height": 200,
+      "strokeColor": "#e7f5ff",
+      "backgroundColor": "#22486e",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 4,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "3 Porumamilla",
+       "fontSize": 34,
+       "strokeColor": "#f1f3f5"
+      }
+     },
+     {
+      "type": "text",
+      "id": "e16",
+      "x": 100,
+      "y": 760,
+      "text": "ICID heritage",
+      "fontSize": 36,
+      "strokeColor": "#ffd43b",
+      "step": 4
+     },
+     {
+      "type": "rectangle",
+      "id": "e15",
+      "x": 1390,
+      "y": 740,
+      "width": 420,
+      "height": 240,
+      "strokeColor": "#ffd43b",
+      "backgroundColor": "#e8590c",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "step": 5,
+      "roundness": {
+       "type": 3
+      },
+      "label": {
+       "text": "4 Cotton\nBarrage",
+       "fontSize": 44,
+       "strokeColor": "#f1f3f5"
+      }
+     }
+    ]
+   },
+   {
+    "kind": "closing",
+    "title": "RIVER BY RIVER",
+    "subtitle": "Match every wall to its river",
+    "say": [
+     "Do not memorise a loose list of names.",
+     "Picture each river, then place its walls along it."
+    ]
+   }
+  ]
+ }
+]

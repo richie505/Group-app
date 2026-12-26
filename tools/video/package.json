@@ -6,10 +6,16 @@
     "render": "node render.mjs"
   },
   "dependencies": {
+    "@excalidraw/excalidraw": "^0.18.1",
     "@fontsource/inter": "^6.0.0",
+    "@iconify-json/flat-color-icons": "^1.2.3",
+    "@iconify-json/fluent-emoji-flat": "^1.2.6",
+    "@iconify-json/noto": "^1.2.10",
+    "@iconify-json/twemoji": "^1.2.5",
     "@remotion/bundler": "^4.0.551",
     "@remotion/cli": "^4.0.551",
     "@remotion/renderer": "^4.0.551",
+    "esbuild": "^0.28.2",
     "lucide-react": "^1.96.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

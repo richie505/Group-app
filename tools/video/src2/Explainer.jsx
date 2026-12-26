@@ -234,7 +234,28 @@ const Closing = ({sc, f}) => (<>
     <div style={{color: C.ink, fontWeight: 600, fontSize: 38, letterSpacing: 5, opacity: fadeIn(f, 30, 25)}}>{(sc.subtitle || '').toUpperCase()}</div>
   </div></>);
 
-const KINDS = {hook: Hook, title: Title, stat: Stat, icons: Icons, bars: Bars, map: MapPins, steps: Steps, timeline: Timeline, cards: Cards, closing: Closing};
+// a scene drawn in Excalidraw (prep3.py: one SVG layer per sentence). Each layer draws itself on when its sentence
+// starts (strokes traced, fills and text fading in); the camera glides towards what is being drawn.
+const Draw = ({sc, f}) => {
+  const layers = sc.layers || [];
+  const all = sc.box || [0, 0, W, H];
+  const fit = (b) => { const pad = 1.12, w = Math.max(b[2] * pad, 1000), h = Math.max(b[3] * pad, 560); const s = Math.min(W / w, (H - (sc.heading ? 260 : 120)) / h, 1.3);
+    return {s, cx: b[0] + b[2] / 2, cy: b[1] + b[3] / 2}; };
+  const base = fit(all);
+  // the camera keeps the whole drawing in view: a slow push-in, drifting a little towards what is being drawn
+  let cx = base.cx, cy = base.cy;
+  layers.forEach((l, i) => { if (i === 0 || !l.box) return; const t = interpolate(f, [l.from - 6, l.from + 30], [0, 1], {...clamp, easing: ease});
+    cx += ((base.cx * 0.92 + (l.box[0] + l.box[2] / 2) * 0.08) - cx) * t; cy += ((base.cy * 0.92 + (l.box[1] + l.box[3] / 2) * 0.08) - cy) * t; });
+  const cam = {s: base.s * interpolate(f, [0, sc.frames], [0.97, 1.03]), cx, cy};
+  const tr = `translate(${W / 2}px, ${sc.heading ? H / 2 + 100 : H / 2}px) scale(${cam.s}) translate(${-cam.cx}px, ${-cam.cy}px)`;
+  return (<>{sc.heading ? <Heading text={sc.heading} sub={sc.sub} f={f} top={110} /> : null}
+    <div style={{position: 'absolute', left: 0, top: 0, width: W, height: H, transformOrigin: '0 0', transform: tr}}>
+      {layers.map((l, i) => { const d = interpolate(f, [l.from, l.from + 28], [1, 0], {...clamp, easing: Easing.inOut(Easing.cubic)}); const o = interpolate(f, [l.from + 8, l.from + 30], [0, 1], clamp);
+        return <div key={i} style={{position: 'absolute', inset: 0, '--d': d, '--o': o, opacity: f >= l.from - 1 ? 1 : 0}} dangerouslySetInnerHTML={{__html: l.svg}} />; })}
+    </div></>);
+};
+
+const KINDS = {draw: Draw, hook: Hook, title: Title, stat: Stat, icons: Icons, bars: Bars, map: MapPins, steps: Steps, timeline: Timeline, cards: Cards, closing: Closing};
 
 const Scene = ({sc}) => {
   const f = useCurrentFrame(), {fps} = useVideoConfig(), K = KINDS[sc.kind] || Cards;
