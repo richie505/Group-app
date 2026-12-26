@@ -16,6 +16,6 @@ for (const f of fs.readdirSync(path.join(dir, 'out2/props')).sort()) {
   const inputProps = JSON.parse(fs.readFileSync(path.join(dir, 'out2/props', f), 'utf8'));
   const composition = await selectComposition({serveUrl, id: 'Explainer', inputProps, browserExecutable});
   await renderMedia({composition, serveUrl, codec: 'h264', crf: 26, outputLocation: out, inputProps, browserExecutable,
-    concurrency: 4, audioBitrate: '64k'});
+    concurrency: 4, audioBitrate: '64k', scale: Number(process.env.VSCALE || 1)});
   console.log(id, (fs.statSync(out).size / 1e6).toFixed(1), 'MB');
 }
