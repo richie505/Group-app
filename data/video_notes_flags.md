@@ -37,3 +37,6 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-4-22-7 | India hottest "Ganganagar ~50°C" (record Phalodi 51°C, 2016); Lut 70.7°C (later ~80.8°C) |
 | g2-4-22-1 | Kalmuks grouped with Pamir / Tianshan steppes (they live near lower Volga / Caspian) |
 | g2-4-25-5 | geostationary satellites (~36,000 km) listed under the exosphere (check) |
+| g2-4-26-9 | groundwater "1.7% of all water" vs "30% of fresh water" do not match |
+| g2-4-28-3 | India mean sea level said to be from the Chennai tide gauge (check: usually Mumbai) |
+| g2-4-26-3 | Kalahari paired with the Benguela current (debatable; Namib is the classic pair) |
