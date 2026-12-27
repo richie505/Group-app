@@ -192,3 +192,6 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-2-19-4 | labels only Zone III "Coastal Andhra" (Zones I-III were all Andhra region) |
 | g2-2-23-0 | "eight fundamental ILO conventions" outdated (ten since 2022); NCLP merged into Samagra Shiksha 2021 |
 | g2-2-23-6 | title promises AP and the 2016 amendment; page lacks both |
+| g2-2-111-1 | effective devolution 31-32% (check arithmetic); Chairman + 4 members credited to the 1951 Act (Art. 280(1) fixes it; the Act sets qualifications) |
+| g2-2-71-9 | titled Environment cases but includes eclipse / colourable legislation |
+| g2-2-110-11 | content (state executive power) does not match its topic (Centre-state relations) |
