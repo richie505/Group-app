@@ -146,3 +146,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-2-64-1 | lists 24 Jan 1950 "signing" without saying who signed (members of the Constituent Assembly) |
 | g2-4-75-2 | women 48.46% looks like the provisional 2011 share beside the final ratio 943 (final 48.53%) |
 | g2-4-75-8 | topic label says sex ratio but content is adult literacy |
+| g2-4-73-3 | "Jharkhand lowest" elderly share looks wrong (Arunachal / NE states lowest; check) |
+| g2-4-74-1 | median age 36 in 2036 looks high (~34.5-35 in projections) |
