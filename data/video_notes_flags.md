@@ -101,3 +101,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-1-207-7 | Ilyas Shah unified Bengal in 1342 (full unification c. 1352) |
 | g2-1-209-2 | Gangadevi's gurus given as Agastya and Vidyanatha (check) |
 | g2-1-210-0 | heading mentions a Tippalur grant the page never covers |
+| g2-4-55-6 | MRF Goa placed at Panjim (plant at Usgao/Ponda); odd pairings Sri Ganganagar-fertiliser, Jamnagar-woollens |
+| g2-4-55-0 | cotton mill growth said to surge after the American Civil War (the boom was during it) |
