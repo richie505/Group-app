@@ -166,3 +166,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-4-82-4 | census town criteria said to be "set in 1981" (they date from the 1961 Census) |
 | g2-4-87-1 | Tharu listed among North-East tribes (they live mainly in the Terai: UP, Uttarakhand, Bihar) |
 | g2-4-86-1 | "migration is the main cause" of urban growth ignores natural increase and reclassification |
+| g2-4-80-2 | "Dhebar Commission 1973" (it reported in 1961); "about 7 PVTGs in residual AP" but table shows 8 |
+| g2-4-89-1 | "big States" ranking omits Odisha and Chhattisgarh |
