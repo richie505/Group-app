@@ -94,3 +94,4 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-1-195-4 | Draksharama equated with "Bhimarama" (check: Draksharama deity is Bhimeswara; Kumararama is Kumara Bhimarama) |
 | g2-1-196-4 | one village spelled "Mushinikonda" and "Mushikonda" as two grants |
 | g2-1-194-10 | Alampur temples called Nagara yet says the Vesara idiom was carried on (they are Nagara-style Chalukyan) |
+| g2-1-191-10 | under "Vishnukundin Art and Architecture" but the content is all early Pallavas (misfiled?); "Seal/emblem" heading has no seal fact |
