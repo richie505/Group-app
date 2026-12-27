@@ -213,3 +213,7 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-3-17-12 | three-capitals 2020 page does not say the laws were repealed (Nov 2021) and Amaravati restored as sole capital; sits under "Urban Programmes" |
 | g2-3-16-1 | credits US Point-4 for Etawah 1948 (Point Four was announced 1949; Etawah was Albert Mayer's pilot) |
 | g2-3-16-7 | "58,000 GPs without building" listed under AP (likely all-India) |
+| g2-2-133-18 | titled Financial Recommendations but has none |
+| g2-2-139-3 | heading mentions free symbols, never covered |
+| g2-2-138-3 | RJD "second-largest party" only true within UPA |
+| g2-2-140-3 | AP 175 -> 225 (2014 Act) beside a 50% seat-rise rule (225 is +28.6%; check against the 107th Amendment text) |
