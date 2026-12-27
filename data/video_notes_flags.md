@@ -199,3 +199,10 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-2-25-3 | PESA placed under Tribal Affairs (nodal ministry is Panchayati Raj) |
 | g2-2-27-0 | VERIFY: shows MGNREGA as current (may be replaced by a new rural employment law, "VB-G RAM G"); "10 Aug 2026" creamy-layer date may be Aug 2024 |
 | g2-2-30-4 | title promises Elder Abuse; page lacks it |
+| g2-2-122-0 | title says Parole but has none; says States run prisons "because" of the 1894 Act (it is State List Entry 4) |
+| g2-2-125-7 | heading mentions fugitive offenders; none on page |
+| g2-2-125-1 | "tenth" Lokpal Bill count conflicts with its own year list |
+| g2-2-125-13 | Khanwilkar "from Feb 2024" (appointed Feb 2024, took office March 2024) |
+| g2-2-128-5 | Krishna 512:299 of 811 tmcft is ~63:37, not 66:34 |
+| g2-2-129-16 | aspirational districts: YSR Kadapa listed but ASR / Manyam omitted (check) |
+| g2-2-124-7 | CBI page sits under the RTI topic |
