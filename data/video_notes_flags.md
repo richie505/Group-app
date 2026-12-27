@@ -152,3 +152,6 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-2-75-7 | Ambedkar's "novel feature" called the only approving remark though Austin's is also approving |
 | g2-2-77-4 | title promises Criticism but has none |
 | g2-2-70-1 | topic names five writs that the page lacks |
+| g2-4-74-9 | places AP in demographic stage 4 (check) |
+| g2-4-76-5 | MGNREGA "up to 100 days" is loose (guarantees at least 100 days per household) |
+| g2-4-88-5 | "Parangiperja" garbled (Parengi Poroja) |
