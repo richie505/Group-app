@@ -137,3 +137,6 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-2-58-10 | title says "Firsts" but has one unexplained item |
 | g2-3-141-10 | gives 60:40 funding without the 90:10 / full-Centre cases; says West Bengal "joined last" (likely a rejoin) |
 | g2-4-70-10 | title promises social composition / vision targets the page lacks |
+| g2-3-9-2 | Census 2011 under-14 28.67% and 65+ 4.8% look low (about 30.8% and 5.5%) |
+| g2-3-8-0 | "Kerala > Mizoram > Goa > Maharashtra" not the 2011 literacy top four (Kerala, Lakshadweep, Mizoram, Goa / Tripura) |
+| g2-3-8-6 | child sex ratio 918 also quoted as 919 |
