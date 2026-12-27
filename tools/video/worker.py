@@ -4,7 +4,9 @@
     python3 tools/video/worker.py todo <videos repo> <slice> <of>      -> the next pages of this slice still without a video
     python3 tools/video/worker.py page <id>                              -> that notes page (title + blocks) for the script writer
     python3 tools/video/worker.py build <videos repo> <id>               -> scripts/<id>.json -> voice, Excalidraw, render, videos/<id>.mp4
-Videos are 1280x720 H.264 (CRF 32) with mono AAC, about 5-8 MB for five minutes.
+Videos are 1280x720 H.264 (CRF 32) with mono AAC, about 4-5 MB each. They are spread over several repositories
+(stores.json in the main videos repo: worklist n ranges -> repo), each cloned next to the main one
+(/home/user/<repo>), because one GitHub repository should stay under about 5 GB.
 """
 import json, os, shutil, subprocess, sys
 
@@ -12,9 +14,25 @@ D = os.path.dirname(os.path.abspath(__file__))
 A = f"{D}/../../app/src/group2/assets"
 
 
+def stores(repo):
+    p = f"{repo}/stores.json"
+    return json.load(open(p)) if os.path.exists(p) else [{"repo": os.path.basename(repo.rstrip("/")), "from": 0, "to": 10**9}]
+
+
+def store_of(repo, n):
+    """the clone a worklist item's video goes to"""
+    for s in stores(repo):
+        if s["from"] <= n <= s["to"]:
+            return os.path.join(os.path.dirname(repo.rstrip("/")), s["repo"])
+    return repo
+
+
 def todo(repo, k, n):
     wl = json.load(open(f"{repo}/worklist.json"))
-    done = {f[:-4] for f in os.listdir(f"{repo}/videos")} if os.path.isdir(f"{repo}/videos") else set()
+    done = set()
+    for s in stores(repo):
+        d = os.path.join(os.path.dirname(repo.rstrip("/")), s["repo"], "videos")
+        if os.path.isdir(d): done |= {f[:-4] for f in os.listdir(d)}
     for w in wl:
         if w["n"] % n == k and w["id"] not in done:
             print(w["id"], "|", w["subject"], "|", w["topic"], "|", w["page"])
@@ -37,14 +55,18 @@ def build(repo, vid):
     raw = f"{D}/out2/{vid}.mp4"
     if os.path.exists(raw): os.remove(raw)
     subprocess.run(["node", f"{D}/render2.mjs", vid], check=True, env={**os.environ, "VSCALE": str(2 / 3)})
-    os.makedirs(f"{repo}/videos", exist_ok=True)
-    out = f"{repo}/videos/{vid}.mp4"
+    n = next(w["n"] for w in json.load(open(f"{repo}/worklist.json")) if w["id"] == vid)
+    dest = store_of(repo, n)
+    if not os.path.isdir(f"{dest}/.git"):
+        raise SystemExit(f"clone {os.path.basename(dest)} next to {repo} first (see RUNBOOK.md)")
+    os.makedirs(f"{dest}/videos", exist_ok=True)
+    out = f"{dest}/videos/{vid}.mp4"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-c:v", "libx264", "-crf", "32", "-preset", "slow", "-tune", "animation",
                     "-c:a", "aac", "-b:a", "64k", "-ac", "1", "-movflags", "+faststart", out], check=True)
     for p in (raw, f"{D}/out2/props/{vid}.json"):
         if os.path.exists(p): os.remove(p)
     shutil.rmtree(f"{D}/public/audio2/{vid}", ignore_errors=True)
-    print(vid, round(os.path.getsize(out) / 1e6, 1), "MB")
+    print(vid, round(os.path.getsize(out) / 1e6, 1), "MB ->", os.path.basename(dest))
 
 
 if __name__ == "__main__":
