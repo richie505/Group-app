@@ -225,3 +225,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-2-69-6 | Ninth Schedule Acts called immune from FR challenge (I.R. Coelho 2007: post-24 Apr 1973 additions open to basic-structure review) |
 | g2-2-145-7 | Art. 243B(2) population "below" 20 lakh (Constitution: "not exceeding twenty lakhs") (video corrected) |
 | g2-2-145-1 | circles wording (video says "concentric") |
+| g2-2-11-0 | MP "~21% of India's STs" (MP has ~14.7% of India's STs; 21.1% is ST share of MP's population); Tripura called lowest NE ST share (Assam is lower) (video avoids) |
+| g2-2-2-3 | 122 major languages for Census 2011 (2011: 121; 122 was 2001) (video avoids) |
