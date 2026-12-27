@@ -126,3 +126,6 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-1-239-0 | "Andhrula Charitra" credited to Komarraju Lakshmana Rao (Andhrula Charitramu is usually Chilukuri Veerabhadra Rao's; Komarraju began an Andhra history too; check) |
 | g2-1-243-2 | Relli called a tribal-group language (Relli are listed as SC in AP) |
 | g2-1-242-4 | title says "India and the World" but lists only Indian festivals |
+| g2-4-64-0 | Chennai "second-largest by traffic" / Mumbai "biggest port" outdated; west-coast ports row omits Mumbai |
+| g2-4-64-6 | Mercosur list omits Bolivia (full member 2024) |
+| g2-4-64-12 | heading names LEADS but no LEADS fact |
