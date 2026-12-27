@@ -220,3 +220,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-2-15-6 | shows a joint AP SC/ST Commission (separate SC and ST commissions since c. 2019) |
 | g2-2-15-0 | omits that Art. 331 Anglo-Indian nomination ended (104th Amendment, 2020) |
 | g2-2-66-7 | Indra Sawhney given as origin of the 50% cap (M.R. Balaji, 1963 set it first; Indra Sawhney reaffirmed it) |
+| g2-2-4-6 | "PCM (Amendment) Bill 2025" (the women's marriage age 21 bill is from 2021; lapsed 2024) |
+| g2-2-5-4 | "menarikam" equated mainly with elder sister's daughter (covers cross-cousin / niece marriage) |
