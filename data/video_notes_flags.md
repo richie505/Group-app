@@ -53,3 +53,6 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-4-35-0 | "3rd longest coastline in India": true only among states (Gujarat, then Andaman & Nicobar UT, then AP) |
 | g2-4-36-1 | "Kalu hills" for the Ravi source (Kullu?); Indus "only 709 km in India" (often ~1,114 km incl. PoK stretch) |
 | g2-4-36-7 | "rivers not rising in Indian territory" list omits the Indus |
+| g2-2-26-9 | Rashtriya Mahila Kosh described as still lending (may have been wound up; check) |
+| g2-2-30-3 | National Policy for Senior Citizens 2011 may never have been formally notified (check) |
+| g2-2-23-5 | "over 4.5 lakh cases in 2023" of online CSAM looks like reports, not registered cases |
