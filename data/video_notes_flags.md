@@ -49,3 +49,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-4-32-4 | Arma Konda as highest (same as g2-4-30-0) |
 | g2-2-22-9 | 1956 law named "Immoral Traffic (Prevention) Act" (it was SITA until 1986) |
 | g2-2-18-5 | 1972-73 agitation listed under Hyderabad/Telangana (it was the Jai Andhra movement, against the Mulki rules) |
+| g2-4-35-6 | title names Trewartha and Thornthwaite but covers only Koeppen; "AP = Aw" oversimplified (As coast, BShw Rayalaseema) |
+| g2-4-35-0 | "3rd longest coastline in India": true only among states (Gujarat, then Andaman & Nicobar UT, then AP) |
