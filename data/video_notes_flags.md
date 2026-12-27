@@ -67,3 +67,4 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-4-11-4 | "Strongest cause: sheet -> rill -> gully" garbled (these are stages, not a cause) |
 | g2-4-8-0 | Mw said to be based on "size of the waves" (it comes from seismic moment); Richter saturation "~M5" (usually ~M6.5-7) |
 | g2-4-41-1 | sandalwood under moist deciduous (usually dry deciduous) |
+| g2-4-43-8 | 1931 China flood listed as a Yellow River flood (mainly Yangtze and Huai) |
