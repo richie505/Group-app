@@ -222,3 +222,4 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-2-66-7 | Indra Sawhney given as origin of the 50% cap (M.R. Balaji, 1963 set it first; Indra Sawhney reaffirmed it) |
 | g2-2-4-6 | "PCM (Amendment) Bill 2025" (the women's marriage age 21 bill is from 2021; lapsed 2024) |
 | g2-2-5-4 | "menarikam" equated mainly with elder sister's daughter (covers cross-cousin / niece marriage) |
+| g2-2-69-6 | Ninth Schedule Acts called immune from FR challenge (I.R. Coelho 2007: post-24 Apr 1973 additions open to basic-structure review) |
