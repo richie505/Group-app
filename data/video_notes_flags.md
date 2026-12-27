@@ -129,3 +129,6 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-4-64-0 | Chennai "second-largest by traffic" / Mumbai "biggest port" outdated; west-coast ports row omits Mumbai |
 | g2-4-64-6 | Mercosur list omits Bolivia (full member 2024) |
 | g2-4-64-12 | heading names LEADS but no LEADS fact |
+| g2-4-67-0 | says Tirupati never on the UNESCO Tentative List (Tirumala Hills likely added 2025); natural-sites list omits Great Himalayan NP |
+| g2-4-66-1 | skips the 1930 Indian State Broadcasting Service step before All India Radio (1936) |
+| g2-4-65-4 | title promises freight corridors the page lacks |
