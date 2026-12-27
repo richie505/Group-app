@@ -132,3 +132,4 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-4-67-0 | says Tirupati never on the UNESCO Tentative List (Tirumala Hills likely added 2025); natural-sites list omits Great Himalayan NP |
 | g2-4-66-1 | skips the 1930 Indian State Broadcasting Service step before All India Radio (1936) |
 | g2-4-65-4 | title promises freight corridors the page lacks |
+| g2-4-67-6 | AP "3rd most visited State in 2024-25" (another source: 4th for 2024; check India Tourism Statistics) |
