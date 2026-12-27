@@ -26,6 +26,8 @@ class Repository(
      *  official paper always has all its questions ([paperQuestions]). It can be changed while the app runs: what
      *  depends on it is kept for each way ([byMode]), so switching back and forth is instant. */
     @Volatile var oneLinersOnly: Boolean = false,
+    /** The downloaded video list (VideoUpdater), merged over the built-in one ([videos]). */
+    private val videoListText: () -> String? = { null },
     private val open: (String) -> InputStream,
 ) {
 
@@ -715,7 +717,10 @@ class Repository(
     /** Whether this app has a Map tab (checked without reading the map). */
     /** Explainer videos of notes pages (videos.json: "book:row:sub" -> "asset:video/<id>.mp4" or a link; tools/video). */
     val videos: Map<String, String> by lazy {
-        runCatching { readJson("videos.json").jsonObject.mapValues { it.value.jsonPrimitive.content } }.getOrDefault(emptyMap())
+        fun parse(e: JsonElement) = e.jsonObject.mapValues { it.value.jsonPrimitive.content }
+        val built = runCatching { parse(readJson("videos.json")) }.getOrDefault(emptyMap())
+        val more = runCatching { videoListText()?.let { parse(Json.parseToJsonElement(it)) } }.getOrNull().orEmpty()
+        built + more
     }
 
     val hasMap: Boolean by lazy { runCatching { open("map.json").close(); true }.getOrDefault(false) }

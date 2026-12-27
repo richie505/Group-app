@@ -1231,10 +1231,14 @@ class Group2Test {
         assertEquals(a0, store.answers.size)
     }
 
-    /** Pilot explainer videos (tools/video): each listed page's video is in the app, and its notes page shows the button. */
+    /** Notes-page videos (tools/video): streamed links, a Watch button on those pages, and the player's speeds. */
     @Test fun notesPageVideos() {
-        assertEquals(10, repo.videos.size)
-        repo.videos.values.forEach { v -> ctx.assets.open(v.removePrefix("asset:")).use { assertTrue(it.available() > 100_000) } }
+        assertTrue("${repo.videos.size}", repo.videos.size > 500)
+        assertTrue(repo.videos.values.all { it.startsWith("https://raw.githubusercontent.com/richie505/videos-for-group2") && it.endsWith(".mp4") })
+        assertEquals(listOf(0.75f, 1f, 1.25f, 1.5f, 2f), com.appsc.prep.ui.components.VIDEO_SPEEDS)
+        // a downloaded list adds videos made after the build
+        val more = Repository({ null }, videoListText = { "{\"9:9:9\":\"https://raw.githubusercontent.com/richie505/videos-for-group2-1/main/videos/g2-9-9-9.mp4\"}" }) { ctx.assets.open(it) }
+        assertEquals(repo.videos.size + 1, more.videos.size)
         val (b, r, s) = repo.videos.keys.first().split(":").map { it.toInt() }
         shot("video_button") { com.appsc.prep.ui.screens.ReaderScreen(b, r, s, nav) }
         rule.waitUntil(20_000) { rule.onAllNodes(androidx.compose.ui.test.hasContentDescription("Watch video")).fetchSemanticsNodes().isNotEmpty() }

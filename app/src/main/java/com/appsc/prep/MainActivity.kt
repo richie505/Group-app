@@ -103,7 +103,8 @@ class MainActivity : ComponentActivity() {
         val store = ProgressStore(PrefsStorage(applicationContext))
         val app = AppState(
             // "One-liners only" is applied as the notes and MCQs are read, so every count matches what practice shows
-            (shared ?: Repository({ com.appsc.prep.platform.CaUpdater.read(applicationContext) }) { applicationContext.assets.open(it) }
+            (shared ?: Repository({ com.appsc.prep.platform.CaUpdater.read(applicationContext) },
+                videoListText = { com.appsc.prep.platform.VideoUpdater.read(applicationContext) }) { applicationContext.assets.open(it) }
                 .also { shared = it }).also { it.oneLinersOnly = store.oneLinersOnly },
             store,
             AndroidPlatform(applicationContext),
@@ -114,6 +115,8 @@ class MainActivity : ComponentActivity() {
         // the One-liners switch: the same notes and MCQs, the screens rebuilt for the other way
         com.appsc.prep.platform.CaUpdater.onSwitch = { runOnUiThread { recreate() } }
         if (app.repo.caUpTo != null) checkCa(fresh = true)
+        // the list of notes-page videos made since this app was built (shown from the next start)
+        if (app.repo.videos.isNotEmpty()) com.appsc.prep.platform.VideoUpdater.check(applicationContext)
         app.repo.mcqNotes = app.store.mcqNotes // APPSC Complete: the MCQ notes, or the full notes
         lifecycleScope.launch {
             val mcq = app.store.mcqNotes
