@@ -59,3 +59,7 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-4-37-11 | Luni called endorheic (usually: drains into the Rann of Kutch) |
 | g2-4-37-5 | Mahanadi listed under Amarkantak radial drainage though its table says Sihawa; a Jhelum (Verinag) bullet on a Peninsular rivers page |
 | g2-4-38-5 | Bhavani Island called one of India's largest river islands (~130 acres) |
+| g2-3-20-10 | programme cell garbled: "Bala Sanjeevani / Plus (earlier Bala Sanjeevani / Plus (earlier YSR Sampoorna Poshana / Plus))" |
+| g2-3-16-0 | CAPART shown as still operating (may be wound up) |
+| g2-3-13-3 | "Parliament passed 23 Aug 2005" may be the Lok Sabha date only |
+| g2-3-20-4 | minority-bride ₹1 lakh and ₹50,000 given without years |
