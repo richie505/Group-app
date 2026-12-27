@@ -83,3 +83,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-1-186-1 | "Virupakshapati and Mahasena" listed as two gods (usually one deity, Virupakshapati-Mahasena) |
 | g2-1-175-3 | "Chulla-Kalinga Jataka: Kharavela defeated by Satakarni" doubtful |
 | g2-1-179-7 | royal-officer immunity tied to Satakarni I (usually cited from Gautamiputra's grants) |
+| g2-4-49-0 | "Visakhapatnam world No. 1 manganese producer until 1929" (doubtful) |
+| g2-4-50-6 | Kakrapar placed in Surat (now Tapi district); thorium may be tied to ilmenite (it comes from monazite) |
