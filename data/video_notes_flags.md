@@ -91,3 +91,6 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-4-51-2 | opium poppy listed as a stimulant crop; cereals called richest energy source; says rajma does not fix nitrogen; maize tied to inferior soils |
 | g2-4-51-8 | groundnut (50-125 cm) called the best dryland crop vs its own <75 cm dryland limit |
 | g2-4-52-3 | tea said to grow below 1,800 m (check; it grows up to ~2,000+ m) |
+| g2-1-195-4 | Draksharama equated with "Bhimarama" (check: Draksharama deity is Bhimeswara; Kumararama is Kumara Bhimarama) |
+| g2-1-196-4 | one village spelled "Mushinikonda" and "Mushikonda" as two grants |
+| g2-1-194-10 | Alampur temples called Nagara yet says the Vesara idiom was carried on (they are Nagara-style Chalukyan) |
