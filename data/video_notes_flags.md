@@ -34,3 +34,6 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-4-21-2 | tornadoes described as "small, violent tropical or sub-tropical cyclones" |
 | g2-4-90-0 | Art. 394A (Hindi translation) cited as a benefit of all scheduled languages; "96.71% of mother tongues" likely share of population |
 | g2-4-84-0 | omits the 2022 AP amendment making Urdu second official language statewide (check) |
+| g2-4-22-7 | India hottest "Ganganagar ~50°C" (record Phalodi 51°C, 2016); Lut 70.7°C (later ~80.8°C) |
+| g2-4-22-1 | Kalmuks grouped with Pamir / Tianshan steppes (they live near lower Volga / Caspian) |
+| g2-4-25-5 | geostationary satellites (~36,000 km) listed under the exosphere (check) |
