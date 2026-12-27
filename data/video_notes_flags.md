@@ -207,3 +207,4 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-2-129-16 | aspirational districts: YSR Kadapa listed but ASR / Manyam omitted (check) |
 | g2-2-124-7 | CBI page sits under the RTI topic |
 | g2-4-88-6 | "84.69 lakh SCs = 17.08% of AP" labelled undivided AP but these are residual AP (2011) figures (video drops "undivided") |
+| g2-2-35-0 | Auto Driver Sevalo limited to self-owned autos (may also cover taxi / maxi-cab owner-drivers) |
