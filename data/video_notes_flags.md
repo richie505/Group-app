@@ -98,3 +98,6 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-1-202-3 | Ganapatideva reign 1199-1262 but the 1263 Muttukur defeat listed among his campaigns |
 | g2-4-52-9 | black pepper called "Black Diamond" (usually "Black Gold") |
 | g2-4-53-0 | muga "Assam only (65.6%)" yet Meghalaya given 16.67% |
+| g2-1-207-7 | Ilyas Shah unified Bengal in 1342 (full unification c. 1352) |
+| g2-1-209-2 | Gangadevi's gurus given as Agastya and Vidyanatha (check) |
+| g2-1-210-0 | heading mentions a Tippalur grant the page never covers |
