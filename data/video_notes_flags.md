@@ -181,3 +181,7 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-2-11-5 | National Tribal Policy "first drafted 2006" (draft 2004?); pre-2022 district names |
 | g2-2-10-6 | Scheduled Areas list may omit Polavaram district |
 | g2-2-12-2 | Shia-Sunni called "intra-ethnic" (it is sectarian / intra-religious) |
+| g2-2-100-4 | 1987 rules named "Terms and Conditions" (they are "Conditions of Service") |
+| g2-2-89-5 | says unstarred questions have no daily limit (Lok Sabha caps them at 230 a day) |
+| g2-2-103-5 | states Art. 143 opinions bind under Art. 141 (debated) |
+| g2-2-105-9 | title promises SAT and other appellate tribunals; only NCLT / NCLAT covered |
