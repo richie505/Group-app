@@ -32,3 +32,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-3-11-2 | no 2001 megacity cut-off; the six listed suggest 50 lakh, not 40 |
 | g2-4-87-0 | head forms swapped (FIXED 27 Dec: Mongoloid mostly brachycephalic; Caucasoid long to medium, dolicho- to mesocephalic) |
 | g2-4-21-2 | tornadoes described as "small, violent tropical or sub-tropical cyclones" |
+| g2-4-90-0 | Art. 394A (Hindi translation) cited as a benefit of all scheduled languages; "96.71% of mother tongues" likely share of population |
+| g2-4-84-0 | omits the 2022 AP amendment making Urdu second official language statewide (check) |
