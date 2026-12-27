@@ -85,3 +85,6 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-1-179-7 | royal-officer immunity tied to Satakarni I (usually cited from Gautamiputra's grants) |
 | g2-4-49-0 | "Visakhapatnam world No. 1 manganese producer until 1929" (doubtful) |
 | g2-4-50-6 | Kakrapar placed in Surat (now Tapi district); thorium may be tied to ilmenite (it comes from monazite) |
+| g2-1-184-4 | "first dated inscriptions (year, month, day)" unqualified (likely first in Andhra) |
+| g2-1-189-9 | Motupalli port linked with Vishnukundin trade (doubtful; Motupalli is Kakatiya era) |
+| g2-1-189-3 | title promises "Original Home" but the page gives none |
