@@ -43,3 +43,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-2-6-7 | caste ranking credited to the 1871-72 Census (usually the 1901 Risley Census; verify) |
 | g2-2-3-4 | titled "...and Family Theories" but has no family theories |
 | g2-2-8-3 | last "Modernity / Hallmarks" bullet looks like a stray table row |
+| g2-4-30-0 | AP highest peak: Arma Konda 1,680 m vs Jindhagada ~1,690 m (sources differ; keep Arma Konda unless verified) |
+| g2-4-29-2 | Mana Pass placed in Nanda Devi BR (doubtful); Zoji La tunnel 14.2 km (often 13.15 km); Bomdi La route loose |
