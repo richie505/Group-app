@@ -51,3 +51,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-2-18-5 | 1972-73 agitation listed under Hyderabad/Telangana (it was the Jai Andhra movement, against the Mulki rules) |
 | g2-4-35-6 | title names Trewartha and Thornthwaite but covers only Koeppen; "AP = Aw" oversimplified (As coast, BShw Rayalaseema) |
 | g2-4-35-0 | "3rd longest coastline in India": true only among states (Gujarat, then Andaman & Nicobar UT, then AP) |
+| g2-4-36-1 | "Kalu hills" for the Ravi source (Kullu?); Indus "only 709 km in India" (often ~1,114 km incl. PoK stretch) |
+| g2-4-36-7 | "rivers not rising in Indian territory" list omits the Indus |
