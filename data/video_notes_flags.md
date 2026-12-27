@@ -195,3 +195,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-2-111-1 | effective devolution 31-32% (check arithmetic); Chairman + 4 members credited to the 1951 Act (Art. 280(1) fixes it; the Act sets qualifications) |
 | g2-2-71-9 | titled Environment cases but includes eclipse / colourable legislation |
 | g2-2-110-11 | content (state executive power) does not match its topic (Centre-state relations) |
+| g2-2-24-5 | Assam listed under secessionist unrest (the Assam Movement was anti-foreigner; ULFA was secessionist) |
+| g2-2-25-3 | PESA placed under Tribal Affairs (nodal ministry is Panchayati Raj) |
