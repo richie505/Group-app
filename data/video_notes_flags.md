@@ -40,3 +40,6 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-4-26-9 | groundwater "1.7% of all water" vs "30% of fresh water" do not match |
 | g2-4-28-3 | India mean sea level said to be from the Chennai tide gauge (check: usually Mumbai) |
 | g2-4-26-3 | Kalahari paired with the Benguela current (debatable; Namib is the classic pair) |
+| g2-2-6-7 | caste ranking credited to the 1871-72 Census (usually the 1901 Risley Census; verify) |
+| g2-2-3-4 | titled "...and Family Theories" but has no family theories |
+| g2-2-8-3 | last "Modernity / Hallmarks" bullet looks like a stray table row |
