@@ -1,0 +1,20 @@
+# Notes pages flagged by the video workers (to fix in the notes, then re-make the page's video)
+
+The videos follow the notes page as written; when a page is fixed, rebuild its video (worker.py build with a new script).
+
+| Page id | Problem reported (unverified unless marked) |
+|---|---|
+| g2-1-40-1 | Xuanzang at Harsha's court dated 631 (he met Harsha c. 643) |
+| g2-1-88-5 | textiles "the dominant industry, second only to diamonds" (contradictory) |
+| g2-1-98-4 | Karaikal "in Tamil Nadu" (it is Puducherry UT; video says Puducherry) |
+| g2-1-101-4 | "Rs 3 crore (330 lakh)" (330 lakh = 3.3 crore; video says 3.3 crore) |
+| g2-1-131-0 | Sir Syed / Aligarh page has a stray "SNDP Yogam, founded 1903" line |
+| g2-1-156-7 | Goa struggle listed as a consequence of Partition |
+| g2-1-157-5 | stray "|" in the Veeresalingam bullet; literal "*" around book titles |
+| g2-1-158-5 | literal "*" around book titles |
+| g2-1-162-6 | title says women but no facts on women |
+| g2-4-9-6 | title says Geosynclines but no content on them |
+| g2-4-10-0 | Mount St. Helens cell ends mid-sentence |
+| g2-4-13-6 | delta density table (arcuate vs cuspate) looks swapped; AP coastline ~974 km vs 1,053 km on g2-4-14-1 |
+| g2-4-30-3 | Chilika put in Odisha-AP (Odisha only); teris put in Kerala (Tamil Nadu) |
+| g2-4-29-5 | marine fossils in the Lesser Himalaya looks doubtful |
