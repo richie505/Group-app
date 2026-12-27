@@ -157,3 +157,7 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-4-88-5 | "Parangiperja" garbled (Parengi Poroja) |
 | g2-4-78-8 | 1981 literacy 29.94% may not be comparable (undivided AP, all ages) |
 | g2-3-11-3 | 54.5% / 56.2% urban figures attributed to World Cities Report 2024 (likely older editions) |
+| g2-2-82-9 | severability credited to State of Bombay v. R.M.D.C. (severability case is R.M.D. Chamarbaugwalla v. UoI, 1957) (video corrected) |
+| g2-2-87-2 | 12th Lok Sabha said to last 1y1m4d but its own dates give 1y1m16d (video corrected) |
+| g2-2-88-1 | FIXED: adjourning for want of quorum is Art. 100(4), not 100(3) |
+| g2-2-81-3 | FIXED: President may withhold assent to a Money Bill (Art. 111) but cannot return it |
