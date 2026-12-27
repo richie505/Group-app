@@ -63,3 +63,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-3-16-0 | CAPART shown as still operating (may be wound up) |
 | g2-3-13-3 | "Parliament passed 23 Aug 2005" may be the Lok Sabha date only |
 | g2-3-20-4 | minority-bride ₹1 lakh and ₹50,000 given without years |
+| g2-4-40-1 | Deccan Trap basalt linked to Prakasam / Palnadu / Guntur (AP outcrops mainly near Rajahmundry) |
+| g2-4-11-4 | "Strongest cause: sheet -> rill -> gully" garbled (these are stages, not a cause) |
