@@ -56,3 +56,6 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-2-26-9 | Rashtriya Mahila Kosh described as still lending (may have been wound up; check) |
 | g2-2-30-3 | National Policy for Senior Citizens 2011 may never have been formally notified (check) |
 | g2-2-23-5 | "over 4.5 lakh cases in 2023" of online CSAM looks like reports, not registered cases |
+| g2-4-37-11 | Luni called endorheic (usually: drains into the Rann of Kutch) |
+| g2-4-37-5 | Mahanadi listed under Amarkantak radial drainage though its table says Sihawa; a Jhelum (Verinag) bullet on a Peninsular rivers page |
+| g2-4-38-5 | Bhavani Island called one of India's largest river islands (~130 acres) |
