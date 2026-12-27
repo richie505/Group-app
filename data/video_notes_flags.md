@@ -155,3 +155,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-4-74-9 | places AP in demographic stage 4 (check) |
 | g2-4-76-5 | MGNREGA "up to 100 days" is loose (guarantees at least 100 days per household) |
 | g2-4-88-5 | "Parangiperja" garbled (Parengi Poroja) |
+| g2-4-78-8 | 1981 literacy 29.94% may not be comparable (undivided AP, all ages) |
+| g2-3-11-3 | 54.5% / 56.2% urban figures attributed to World Cities Report 2024 (likely older editions) |
