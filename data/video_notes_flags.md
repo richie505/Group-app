@@ -168,3 +168,7 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-4-86-1 | "migration is the main cause" of urban growth ignores natural increase and reclassification |
 | g2-4-80-2 | "Dhebar Commission 1973" (it reported in 1961); "about 7 PVTGs in residual AP" but table shows 8 |
 | g2-4-89-1 | "big States" ranking omits Odisha and Chhattisgarh |
+| g2-2-99-5 | K.V. Ranga Reddy first Deputy CM dated 1956 (most sources 1959) |
+| g2-2-95-4 | cites Art. 75 for an ever-present Council of Ministers (it is Art. 74(1)) |
+| g2-2-98-0 | FIXED: only the Chief Election Commissioner is removed through Parliament |
+| g2-2-85-9 | contrasts an RS Minister with the RS Leader of the House, who is usually a Minister |
