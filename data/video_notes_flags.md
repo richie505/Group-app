@@ -140,3 +140,7 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-3-9-2 | Census 2011 under-14 28.67% and 65+ 4.8% look low (about 30.8% and 5.5%) |
 | g2-3-8-0 | "Kerala > Mizoram > Goa > Maharashtra" not the 2011 literacy top four (Kerala, Lakshadweep, Mizoram, Goa / Tripura) |
 | g2-3-8-6 | child sex ratio 918 also quoted as 919 |
+| g2-2-63-4 | says the Constitution "provides" martial law (Art. 34 only covers its effects) |
+| g2-2-61-0 | "Residence periods then and now" table has one row and no "then" figure |
+| g2-2-67-3 | title has Detenus and Golden Triangle but no facts on either |
+| g2-2-64-1 | lists 24 Jan 1950 "signing" without saying who signed (members of the Constituent Assembly) |
