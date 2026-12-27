@@ -96,3 +96,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-1-194-10 | Alampur temples called Nagara yet says the Vesara idiom was carried on (they are Nagara-style Chalukyan) |
 | g2-1-191-10 | under "Vishnukundin Art and Architecture" but the content is all early Pallavas (misfiled?); "Seal/emblem" heading has no seal fact |
 | g2-1-202-3 | Ganapatideva reign 1199-1262 but the 1263 Muttukur defeat listed among his campaigns |
+| g2-4-52-9 | black pepper called "Black Diamond" (usually "Black Gold") |
+| g2-4-53-0 | muga "Assam only (65.6%)" yet Meghalaya given 16.67% |
