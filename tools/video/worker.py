@@ -71,6 +71,7 @@ def build(repo, vid):
 
 if __name__ == "__main__":
     c = sys.argv[1]
+    if c in ("todo", "build"): sys.argv[2] = os.path.abspath(sys.argv[2])  # "." works too (the stores sit next to it)
     if c == "todo": todo(sys.argv[2], int(sys.argv[3]), int(sys.argv[4]))
     elif c == "page": page(sys.argv[2])
     elif c == "build": build(sys.argv[2], sys.argv[3])
