@@ -123,3 +123,6 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-1-226-2 | spells Venkatappayya two ways |
 | g2-4-62-5 | "shallow continental shelf" given as reason for fewer east-coast ports (shelf is narrow there; major ports split about evenly) |
 | g2-4-63-2 | road categories sum to 45,433 km vs the page's total of 45,379 km |
+| g2-1-239-0 | "Andhrula Charitra" credited to Komarraju Lakshmana Rao (Andhrula Charitramu is usually Chilukuri Veerabhadra Rao's; Komarraju began an Andhra history too; check) |
+| g2-1-243-2 | Relli called a tribal-group language (Relli are listed as SC in AP) |
+| g2-1-242-4 | title says "India and the World" but lists only Indian festivals |
