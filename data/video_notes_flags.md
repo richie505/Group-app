@@ -103,3 +103,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-1-210-0 | heading mentions a Tippalur grant the page never covers |
 | g2-4-55-6 | MRF Goa placed at Panjim (plant at Usgao/Ponda); odd pairings Sri Ganganagar-fertiliser, Jamnagar-woollens |
 | g2-4-55-0 | cotton mill growth said to surge after the American Civil War (the boom was during it) |
+| g2-4-56-3 | "SEZ reform (Union Budget 2026)" reads as a standing domestic-sale right (likely a one-time capped measure) |
+| g2-4-58-3 | "Rajiv Centres of the NGO TIMES set up through BEL": obscure, check source |
