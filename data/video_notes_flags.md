@@ -105,3 +105,7 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-4-55-0 | cotton mill growth said to surge after the American Civil War (the boom was during it) |
 | g2-4-56-3 | "SEZ reform (Union Budget 2026)" reads as a standing domestic-sale right (likely a one-time capped measure) |
 | g2-4-58-3 | "Rajiv Centres of the NGO TIMES set up through BEL": obscure, check source |
+| g2-1-217-3 | Ramappa sculptures (1213) said to be carved on Nritta Ratnavali (c. 1253): chronology reversed |
+| g2-1-214-5 | Sultan Quli annexing Rachakonda vs Velama dates ending 1475 (check) |
+| g2-1-204-3 | Pedaganjam coast placed in Prakasam (now Bapatla district) |
+| g2-1-200-4 | 15th-century Kreedabhiramam listed among Kakatiya-court works |
