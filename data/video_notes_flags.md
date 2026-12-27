@@ -190,3 +190,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-2-16-3 | stage 1 of communalism called "still nationalist in outlook" (check: Bipan Chandra's stage 1 is "communal nationalism", so the page may be right) |
 | g2-2-18-6 | "22 official languages" (they are the 22 Eighth Schedule languages) |
 | g2-2-19-4 | labels only Zone III "Coastal Andhra" (Zones I-III were all Andhra region) |
+| g2-2-23-0 | "eight fundamental ILO conventions" outdated (ten since 2022); NCLP merged into Samagra Shiksha 2021 |
+| g2-2-23-6 | title promises AP and the 2016 amendment; page lacks both |
