@@ -188,3 +188,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-2-150-3 | VERIFY (post-cutoff news): "107th Amendment, 12 Dec 2026" (LS cap 850, delimitation on 2011 Census, ends Census wait for Art. 334A) after the 131st Bill was defeated 17 Apr 2026 - consistent across book2 but check against an official source; also "Art. 334A in force since 16 April 2026" looks wrong |
 | g2-2-14-3 | "safe houses in every district" may overstate |
 | g2-2-16-3 | stage 1 of communalism called "still nationalist in outlook" (check: Bipan Chandra's stage 1 is "communal nationalism", so the page may be right) |
+| g2-2-18-6 | "22 official languages" (they are the 22 Eighth Schedule languages) |
+| g2-2-19-4 | labels only Zone III "Coastal Andhra" (Zones I-III were all Andhra region) |
