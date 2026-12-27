@@ -18,3 +18,4 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-4-13-6 | delta density table (arcuate vs cuspate) looks swapped; AP coastline ~974 km vs 1,053 km on g2-4-14-1 |
 | g2-4-30-3 | Chilika put in Odisha-AP (Odisha only); teris put in Kerala (Tamil Nadu) |
 | g2-4-29-5 | marine fossils in the Lesser Himalaya looks doubtful |
+| g2-4-48-1 | nickel listed as both ferrous and non-ferrous |
