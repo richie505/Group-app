@@ -14,8 +14,8 @@ android {
         applicationId = "com.appsc.prep"
         minSdk = 26
         targetSdk = 35
-        versionCode = 318
-        versionName = "4.96"
+        versionCode = 319
+        versionName = "4.97"
     }
 
     signingConfigs {
@@ -168,6 +168,8 @@ dependencies {
     implementation(composeBom)
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.media:media:1.7.0") // MediaStyle notification for read-aloud
+    implementation("androidx.media3:media3-exoplayer:1.4.1") // notes-page videos (streamed)
+    implementation("androidx.media3:media3-ui:1.4.1")
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.browser:browser:1.8.0") // Google in a Chrome tab (signed in)
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")

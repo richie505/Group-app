@@ -137,8 +137,6 @@ fun ReaderScreen(bookId: Int, rowIndex: Int, secIndex: Int, nav: Nav, day: Int =
     var dayI by rememberSaveable { mutableStateOf(day) } // > 0: opened from this plan day
     var tocOpen by rememberSaveable { mutableStateOf(false) }
     var sizeMenu by remember { mutableStateOf(false) }
-    var videoOpen by remember { mutableStateOf<String?>(null) }
-    videoOpen?.let { com.appsc.prep.ui.components.VideoDialog(it) { videoOpen = null } }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
 
@@ -386,7 +384,8 @@ fun ReaderScreen(bookId: Int, rowIndex: Int, secIndex: Int, nav: Nav, day: Int =
             TopBar(sec.title, onBack = ::stopAndBack) {
                 // this page's explainer video (Group 2 pilot), full screen
                 app.repo.videos["$bookId:$rowI:$secI"]?.let { v ->
-                    IconButton(onClick = { speech?.stop(); videoOpen = v }) {
+                    val ctx = androidx.compose.ui.platform.LocalContext.current
+                    IconButton(onClick = { speech?.stop(); com.appsc.prep.VideoActivity.open(ctx, v, sec.title) }) {
                         Icon(Icons.Filled.PlayCircle, "Watch video", tint = C.Accent)
                     }
                 }

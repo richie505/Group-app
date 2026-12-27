@@ -1231,11 +1231,27 @@ class Group2Test {
         assertEquals(a0, store.answers.size)
     }
 
+    /** The video screen opens full screen in landscape with the title, the back button and the five speeds. */
+    @Test fun videoScreenOpens() {
+        val i = android.content.Intent(ctx, VideoActivity::class.java).putExtra("url", "https://example.invalid/v.mp4").putExtra("title", "Indus sites")
+        val a = org.robolectric.Robolectric.buildActivity(VideoActivity::class.java, i).setup().get()
+        val root = a.window.decorView
+        fun texts(v: android.view.View): List<String> = when (v) {
+            is android.widget.TextView -> listOf(v.text.toString())
+            is android.view.ViewGroup -> (0 until v.childCount).flatMap { texts(v.getChildAt(it)) }
+            else -> emptyList()
+        }
+        val all = texts(root)
+        assertTrue(all.toString(), "Indus sites" in all && listOf("0.75x", "1x", "1.25x", "1.5x", "2x").all { it in all })
+        val info = ctx.packageManager.getActivityInfo(android.content.ComponentName(ctx, VideoActivity::class.java), 0)
+        assertEquals(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE, info.screenOrientation)
+    }
+
     /** Notes-page videos (tools/video): streamed links, a Watch button on those pages, and the player's speeds. */
     @Test fun notesPageVideos() {
         assertTrue("${repo.videos.size}", repo.videos.size > 500)
         assertTrue(repo.videos.values.all { it.startsWith("https://raw.githubusercontent.com/richie505/videos-for-group2") && it.endsWith(".mp4") })
-        assertEquals(listOf(0.75f, 1f, 1.25f, 1.5f, 2f), com.appsc.prep.ui.components.VIDEO_SPEEDS)
+        assertEquals(listOf(0.75f, 1f, 1.25f, 1.5f, 2f), com.appsc.prep.VideoActivity.SPEEDS)
         // a downloaded list adds videos made after the build
         val more = Repository({ null }, videoListText = { "{\"9:9:9\":\"https://raw.githubusercontent.com/richie505/videos-for-group2-1/main/videos/g2-9-9-9.mp4\"}" }) { ctx.assets.open(it) }
         assertEquals(repo.videos.size + 1, more.videos.size)
