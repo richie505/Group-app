@@ -20,3 +20,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-4-29-5 | marine fossils in the Lesser Himalaya looks doubtful |
 | g2-4-48-1 | nickel listed as both ferrous and non-ferrous |
 | g2-4-61-4 | NH numbering reversed (FIXED 27 Dec: even = N-S rising E to W, odd = E-W rising N to S; MCQ cpcad092682136 fixed too) |
+| g2-3-6-1 | "non-actionable" listed as a current SCM subsidy class (lapsed end-1999) |
+| g2-4-66-6 | "IP-MPLS ring (over GPON)" unclear |
