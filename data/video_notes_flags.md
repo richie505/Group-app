@@ -172,3 +172,6 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-2-95-4 | cites Art. 75 for an ever-present Council of Ministers (it is Art. 74(1)) |
 | g2-2-98-0 | FIXED: only the Chief Election Commissioner is removed through Parliament |
 | g2-2-85-9 | contrasts an RS Minister with the RS Leader of the House, who is usually a Minister |
+| g2-4-90-1 | Austric "most tribal languages of central/eastern India" overstated (Dravidian Gondi, Kurukh etc. are major too) |
+| g2-4-90-7 | three-language formula credited to Kothari (it predates it: 1961 CM conference) |
+| g2-2-3-5 | "two or more children" incentive may be for the third / fourth child (AP 2025 proposal; check) |
