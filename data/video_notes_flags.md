@@ -115,3 +115,9 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-4-61-5 | Umling La as world's highest motorable road may be outdated (Mig La, 2025) |
 | g2-3-4-5 | Krishnapatnam called "largest private port" (Mundra is India's largest); Ramayapatnam district to check |
 | g2-2-160-8 | "MUDRA refinance" under SIDBI is a simplification |
+| g2-1-205-6 | Motupalli Abhaya Sasanam ruler named "Somaya (Anavota)", unexplained (issued by Ganapatideva, 1244) |
+| g2-1-221-2 | title mentions Bobbili but no Bobbili content |
+| g2-1-226-8 | stops at 1885 though titled to 1905 |
+| g2-1-229-5 | nothing on electoral politics despite the title |
+| g2-1-231-5 | lists 1939 with no event |
+| g2-1-226-2 | spells Venkatappayya two ways |
