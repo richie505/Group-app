@@ -163,3 +163,4 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-2-81-3 | FIXED: President may withhold assent to a Money Bill (Art. 111) but cannot return it |
 | g2-3-17-11 | Tirupati said to be picked in Smart Cities round 3 (June 2017) with Amaravati; Tirupati was round 2 (Sept 2016), Amaravati round 3 |
 | g2-3-11-9 | residuary AP "29.6% urban (1.49 crore)" inconsistent (29.6% of 4.94 crore is ~1.46 crore) |
+| g2-4-82-4 | census town criteria said to be "set in 1981" (they date from the 1961 Census) |
