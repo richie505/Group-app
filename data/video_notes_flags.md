@@ -110,3 +110,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-1-204-3 | Pedaganjam coast placed in Prakasam (now Bapatla district) |
 | g2-1-200-4 | 15th-century Kreedabhiramam listed among Kakatiya-court works |
 | g2-4-41-8 | deciduous forests "65.6%" of forest area but its own dry 39.30% + moist 18.47% = 57.77% |
+| g2-4-56-9 | Maruti Udyog called "Joint (GoI + Suzuki)" (GoI exited by 2007; now Maruti Suzuki) |
+| g2-4-60-3 | JSW Kadapa steel, AM/NS steel, Bulk Drug Park, Kakinada LNG listed without saying they are not yet operating |
