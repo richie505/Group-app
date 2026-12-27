@@ -22,3 +22,8 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-4-61-4 | NH numbering reversed (FIXED 27 Dec: even = N-S rising E to W, odd = E-W rising N to S; MCQ cpcad092682136 fixed too) |
 | g2-3-6-1 | "non-actionable" listed as a current SCM subsidy class (lapsed end-1999) |
 | g2-4-66-6 | "IP-MPLS ring (over GPON)" unclear |
+| g2-4-73-2 | lists China before India though it says India is now the largest |
+| g2-4-73-8 | "least populous units" omits Andaman & Nicobar; UP / Lakshadweep figures look provisional |
+| g2-3-9-1 | fertility defined as both ability and actual performance (fecundity vs fertility) |
+| g2-4-70-3 | "12 indicators" names no index |
+| g2-4-75-7 | topic says sex ratio but content is AP literacy |
