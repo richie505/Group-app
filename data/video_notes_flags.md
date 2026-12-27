@@ -178,3 +178,6 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-2-4-5 | Supriyo 2023: all five judges refused to read same-sex marriage into the SMA; CJI's minority view was on civil unions / adoption, not the SMA |
 | g2-2-6-8 | "Kshatriyaised through the Nayankara system" overstated for all four castes |
 | g2-2-10-0 | jajmani "money is not a feature" is a simplification |
+| g2-2-11-5 | National Tribal Policy "first drafted 2006" (draft 2004?); pre-2022 district names |
+| g2-2-10-6 | Scheduled Areas list may omit Polavaram district |
+| g2-2-12-2 | Shia-Sunni called "intra-ethnic" (it is sectarian / intra-religious) |
