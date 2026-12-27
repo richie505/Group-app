@@ -88,3 +88,6 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-1-184-4 | "first dated inscriptions (year, month, day)" unqualified (likely first in Andhra) |
 | g2-1-189-9 | Motupalli port linked with Vishnukundin trade (doubtful; Motupalli is Kakatiya era) |
 | g2-1-189-3 | title promises "Original Home" but the page gives none |
+| g2-4-51-2 | opium poppy listed as a stimulant crop; cereals called richest energy source; says rajma does not fix nitrogen; maize tied to inferior soils |
+| g2-4-51-8 | groundnut (50-125 cm) called the best dryland crop vs its own <75 cm dryland limit |
+| g2-4-52-3 | tea said to grow below 1,800 m (check; it grows up to ~2,000+ m) |
