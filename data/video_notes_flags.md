@@ -135,3 +135,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-4-67-6 | AP "3rd most visited State in 2024-25" (another source: 4th for 2024; check India Tourism Statistics) |
 | g2-1-251-7 | Ambedkar 25 Nov 1949 quote given as "social and economic democracy" at the base (speech says "social democracy") |
 | g2-2-58-10 | title says "Firsts" but has one unexplained item |
+| g2-3-141-10 | gives 60:40 funding without the 90:10 / full-Centre cases; says West Bengal "joined last" (likely a rejoin) |
+| g2-4-70-10 | title promises social composition / vision targets the page lacks |
