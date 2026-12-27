@@ -15,7 +15,8 @@ VOICE, RATE = "en-IN-PrabhatNeural", "-6%"
 def say(text, out, voice=VOICE, rate=RATE, tries=12):
     for k in range(tries):
         try:
-            asyncio.run(edge_tts.Communicate(text, voice, rate=rate).save(out))
+            # a request the service leaves hanging is dropped after 45 s and tried again
+            asyncio.run(asyncio.wait_for(edge_tts.Communicate(text, voice, rate=rate).save(out), timeout=45))
             if os.path.getsize(out) > 1000:
                 return
         except Exception as e:  # the service drops a connection now and then
