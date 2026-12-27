@@ -65,3 +65,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-3-20-4 | minority-bride ₹1 lakh and ₹50,000 given without years |
 | g2-4-40-1 | Deccan Trap basalt linked to Prakasam / Palnadu / Guntur (AP outcrops mainly near Rajahmundry) |
 | g2-4-11-4 | "Strongest cause: sheet -> rill -> gully" garbled (these are stages, not a cause) |
+| g2-4-8-0 | Mw said to be based on "size of the waves" (it comes from seismic moment); Richter saturation "~M5" (usually ~M6.5-7) |
+| g2-4-41-1 | sandalwood under moist deciduous (usually dry deciduous) |
