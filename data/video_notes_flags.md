@@ -228,3 +228,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-2-11-0 | MP "~21% of India's STs" (MP has ~14.7% of India's STs; 21.1% is ST share of MP's population); Tripura called lowest NE ST share (Assam is lower) (video avoids) |
 | g2-2-2-3 | 122 major languages for Census 2011 (2011: 121; 122 was 2001) (video avoids) |
 | g2-2-150-3 (update) | 107th Amendment assent on 12 Dec 2026 confirmed by a LiveLaw report; whether it ends the Census wait for Art. 334A still to confirm |
+| g2-2-21-2 | omits that Rajesh Sharma (2017) 498A safeguards were modified in Social Action Forum (2018) |
+| g2-2-13-6 | Sarla Mudgal described as "second Hindu marriage" (it was conversion to Islam for a second marriage); Danial Latifi lifelong-maintenance wording to check |
