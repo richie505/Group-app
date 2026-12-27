@@ -175,3 +175,4 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-4-90-1 | Austric "most tribal languages of central/eastern India" overstated (Dravidian Gondi, Kurukh etc. are major too) |
 | g2-4-90-7 | three-language formula credited to Kothari (it predates it: 1961 CM conference) |
 | g2-2-3-5 | "two or more children" incentive may be for the third / fourth child (AP 2025 proposal; check) |
+| g2-2-4-5 | Supriyo 2023: all five judges refused to read same-sex marriage into the SMA; CJI's minority view was on civil unions / adoption, not the SMA |
