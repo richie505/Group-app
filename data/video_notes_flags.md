@@ -219,3 +219,4 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-2-140-3 | AP 175 -> 225 (2014 Act) beside a 50% seat-rise rule (225 is +28.6%; check against the 107th Amendment text) |
 | g2-2-15-6 | shows a joint AP SC/ST Commission (separate SC and ST commissions since c. 2019) |
 | g2-2-15-0 | omits that Art. 331 Anglo-Indian nomination ended (104th Amendment, 2020) |
+| g2-2-66-7 | Indra Sawhney given as origin of the 50% cap (M.R. Balaji, 1963 set it first; Indra Sawhney reaffirmed it) |
