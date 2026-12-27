@@ -197,3 +197,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-2-110-11 | content (state executive power) does not match its topic (Centre-state relations) |
 | g2-2-24-5 | Assam listed under secessionist unrest (the Assam Movement was anti-foreigner; ULFA was secessionist) |
 | g2-2-25-3 | PESA placed under Tribal Affairs (nodal ministry is Panchayati Raj) |
+| g2-2-27-0 | VERIFY: shows MGNREGA as current (may be replaced by a new rural employment law, "VB-G RAM G"); "10 Aug 2026" creamy-layer date may be Aug 2024 |
+| g2-2-30-4 | title promises Elder Abuse; page lacks it |
