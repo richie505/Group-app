@@ -47,3 +47,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-4-29-2 | Mana Pass placed in Nanda Devi BR (doubtful); Zoji La tunnel 14.2 km (often 13.15 km); Bomdi La route loose |
 | g2-4-31-4 | seven mandals "now in Polavaram district" (Kukunoor, Velerupadu likely Eluru; check new districts); "Tamil Nadu" for 1960 (then Madras State) |
 | g2-4-32-4 | Arma Konda as highest (same as g2-4-30-0) |
+| g2-2-22-9 | 1956 law named "Immoral Traffic (Prevention) Act" (it was SITA until 1986) |
+| g2-2-18-5 | 1972-73 agitation listed under Hyderabad/Telangana (it was the Jai Andhra movement, against the Mulki rules) |
