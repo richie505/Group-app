@@ -223,3 +223,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-2-4-6 | "PCM (Amendment) Bill 2025" (the women's marriage age 21 bill is from 2021; lapsed 2024) |
 | g2-2-5-4 | "menarikam" equated mainly with elder sister's daughter (covers cross-cousin / niece marriage) |
 | g2-2-69-6 | Ninth Schedule Acts called immune from FR challenge (I.R. Coelho 2007: post-24 Apr 1973 additions open to basic-structure review) |
+| g2-2-145-7 | Art. 243B(2) population "below" 20 lakh (Constitution: "not exceeding twenty lakhs") (video corrected) |
+| g2-2-145-1 | circles wording (video says "concentric") |
