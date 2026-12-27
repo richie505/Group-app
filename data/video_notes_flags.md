@@ -27,3 +27,6 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-3-9-1 | fertility defined as both ability and actual performance (fecundity vs fertility) |
 | g2-4-70-3 | "12 indicators" names no index |
 | g2-4-75-7 | topic says sex ratio but content is AP literacy |
+| g2-3-11-8 | State grants listed under own revenue |
+| g2-3-17-4 | "million-plus cities (over 60)" looks wrong (about 63 is the mission-city total) |
+| g2-3-11-2 | no 2001 megacity cut-off; the six listed suggest 50 lakh, not 40 |
