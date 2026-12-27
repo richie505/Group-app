@@ -95,3 +95,4 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-1-196-4 | one village spelled "Mushinikonda" and "Mushikonda" as two grants |
 | g2-1-194-10 | Alampur temples called Nagara yet says the Vesara idiom was carried on (they are Nagara-style Chalukyan) |
 | g2-1-191-10 | under "Vishnukundin Art and Architecture" but the content is all early Pallavas (misfiled?); "Seal/emblem" heading has no seal fact |
+| g2-1-202-3 | Ganapatideva reign 1199-1262 but the 1263 Muttukur defeat listed among his campaigns |
