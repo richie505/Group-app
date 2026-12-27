@@ -148,3 +148,7 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-4-75-8 | topic label says sex ratio but content is adult literacy |
 | g2-4-73-3 | "Jharkhand lowest" elderly share looks wrong (Arunachal / NE states lowest; check) |
 | g2-4-74-1 | median age 36 in 2036 looks high (~34.5-35 in projections) |
+| g2-2-120-0 | names garbled: "Ronald Darwin" (Dworkin) and "John Dowski" (Donnelly?) |
+| g2-2-75-7 | Ambedkar's "novel feature" called the only approving remark though Austin's is also approving |
+| g2-2-77-4 | title promises Criticism but has none |
+| g2-2-70-1 | topic names five writs that the page lacks |
