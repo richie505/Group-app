@@ -210,3 +210,4 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-2-35-0 | Auto Driver Sevalo limited to self-owned autos (may also cover taxi / maxi-cab owner-drivers) |
 | g2-3-13-4 | PMEGP said to have "met" 4.02 lakh target (may be a target, not achievement) |
 | g2-3-14-4 | SHGs "started by NABARD" (NABARD began only the 1992 SHG-bank linkage) |
+| g2-3-17-12 | three-capitals 2020 page does not say the laws were repealed (Nov 2021) and Amaravati restored as sole capital; sits under "Urban Programmes" |
