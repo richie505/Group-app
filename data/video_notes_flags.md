@@ -76,3 +76,4 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-2-79-4 | titled "1951-1978" but lists the 1987 58th Amendment |
 | g2-4-47-6 | "AP first in tank irrigation (28-29%), TN over 23%" looks like undivided-AP data |
 | g2-4-47-0 | says AP looks after Srisailam and Pulichintala (Telangana also runs power houses at both) |
+| g2-4-48-2 | "three broad mineral belts" but tabulates five; Gondwana coal share given three ways (98%, 99.54%, ~95%+) |
