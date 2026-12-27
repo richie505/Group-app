@@ -77,3 +77,6 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-4-47-6 | "AP first in tank irrigation (28-29%), TN over 23%" looks like undivided-AP data |
 | g2-4-47-0 | says AP looks after Srisailam and Pulichintala (Telangana also runs power houses at both) |
 | g2-4-48-2 | "three broad mineral belts" but tabulates five; Gondwana coal share given three ways (98%, 99.54%, ~95%+) |
+| g2-1-174-4 | "Borra Caves discovered 1807 by William King (GSI)": anachronistic (GSI from 1851; King surveyed in 1807) |
+| g2-2-38-4 | AP persons with disabilities 11.04 lakh (check; ~12.19 lakh recalled) |
+| g2-1-178-4 | calls Gautamiputra "last of the early Satavahanas" |
