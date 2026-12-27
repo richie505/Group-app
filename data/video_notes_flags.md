@@ -112,3 +112,6 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-4-41-8 | deciduous forests "65.6%" of forest area but its own dry 39.30% + moist 18.47% = 57.77% |
 | g2-4-56-9 | Maruti Udyog called "Joint (GoI + Suzuki)" (GoI exited by 2007; now Maruti Suzuki) |
 | g2-4-60-3 | JSW Kadapa steel, AM/NS steel, Bulk Drug Park, Kakinada LNG listed without saying they are not yet operating |
+| g2-4-61-5 | Umling La as world's highest motorable road may be outdated (Mig La, 2025) |
+| g2-3-4-5 | Krishnapatnam called "largest private port" (Mundra is India's largest); Ramayapatnam district to check |
+| g2-2-160-8 | "MUDRA refinance" under SIDBI is a simplification |
