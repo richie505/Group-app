@@ -80,3 +80,6 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-1-174-4 | "Borra Caves discovered 1807 by William King (GSI)": anachronistic (GSI from 1851; King surveyed in 1807) |
 | g2-2-38-4 | AP persons with disabilities 11.04 lakh (check; ~12.19 lakh recalled) |
 | g2-1-178-4 | calls Gautamiputra "last of the early Satavahanas" |
+| g2-1-186-1 | "Virupakshapati and Mahasena" listed as two gods (usually one deity, Virupakshapati-Mahasena) |
+| g2-1-175-3 | "Chulla-Kalinga Jataka: Kharavela defeated by Satakarni" doubtful |
+| g2-1-179-7 | royal-officer immunity tied to Satakarni I (usually cited from Gautamiputra's grants) |
