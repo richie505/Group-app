@@ -30,3 +30,4 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-3-11-8 | State grants listed under own revenue |
 | g2-3-17-4 | "million-plus cities (over 60)" looks wrong (about 63 is the mission-city total) |
 | g2-3-11-2 | no 2001 megacity cut-off; the six listed suggest 50 lakh, not 40 |
+| g2-4-87-0 | head forms swapped (FIXED 27 Dec: Mongoloid mostly brachycephalic; Caucasoid long to medium, dolicho- to mesocephalic) |
