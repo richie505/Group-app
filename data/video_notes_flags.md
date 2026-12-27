@@ -71,3 +71,4 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-2-151-3 | Araku sports school described as for "tribal (SC/ST) children" |
 | g2-2-148-4 | 1959/1970 Regulation said to bar transfers "between tribals and non-tribals" (it bars transfers to non-tribals) |
 | g2-4-45-0 | EIA mitigation types listed as disaster mitigation; early warning under both mitigation and preparedness; coastal tree planting called structural |
+| g2-3-0-0 | four states with most canal-irrigated area "UP, Haryana, Rajasthan, AP" (recent data likely put MP above Haryana and AP) |
