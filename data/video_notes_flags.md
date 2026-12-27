@@ -164,3 +164,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-3-17-11 | Tirupati said to be picked in Smart Cities round 3 (June 2017) with Amaravati; Tirupati was round 2 (Sept 2016), Amaravati round 3 |
 | g2-3-11-9 | residuary AP "29.6% urban (1.49 crore)" inconsistent (29.6% of 4.94 crore is ~1.46 crore) |
 | g2-4-82-4 | census town criteria said to be "set in 1981" (they date from the 1961 Census) |
+| g2-4-87-1 | Tharu listed among North-East tribes (they live mainly in the Terai: UP, Uttarakhand, Bihar) |
+| g2-4-86-1 | "migration is the main cause" of urban growth ignores natural increase and reclassification |
