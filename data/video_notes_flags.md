@@ -268,3 +268,6 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-3-65-3 | Basel I in India "1999" (1992); Basel III start "1 Jan 2013" (1 Apr 2013) (video corrected) |
 | g2-2-156-10 | says recycled PET not allowed for food contact (FSSAI allowed it in 2025) (video corrected) |
 | g2-3-65-9 | title names Banking Laws Amendment 2025 but text covers only DICGC |
+| g2-1-216-0 | Ibn Battuta listed as first foreign visitor to Vijayanagara (he did not visit the city; Nicolo Conti c. 1420 is usually first) |
+| g2-1-216-6 | "Benabaga" likely "Besabaga" |
+| g2-1-215-0 | skull bowl listed among the Panchamudras (check) |
