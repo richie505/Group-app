@@ -263,3 +263,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-1-210-1 | Rayavachakam listed under Krishnadevaraya's court (written c. 1600, about him) |
 | g2-1-209-3 | Sangama origin stated both as disputed and as Andhra |
 | g2-1-208-7 | Bijapur said to break away first and Golconda last (Berar often dated earlier; Bidar 1528 last) |
+| g2-1-214-0 | "only three of Prataparudra's 75 generals survived" (check) |
+| g2-1-211-0 | says nine departments but names five |
