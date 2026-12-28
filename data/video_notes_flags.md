@@ -326,3 +326,4 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-3-113-1 | "net public debt Rs 30,161.73 cr" looks like one year's borrowing, not the stock |
 | g2-2-94-6 | Kurnool capital given as "before 1956" (1953-56); "Amaravati restored" by the 2021 Repeal Act (simplified) |
 | g2-2-96-2 | pardon called "a judicial power" (Art. 72 clemency is an executive power) |
+| g2-2-16-1 | says Shah Bano "contributed to the spirit of communal harmony" (doubtful: it sparked controversy and the 1986 Act) |
