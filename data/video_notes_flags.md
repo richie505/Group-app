@@ -243,3 +243,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-1-177-3 | names "Rudradamanika" (likely unattested; Rudradaman's daughter is usually unnamed) |
 | g2-1-181-10 | "Maharathi" used for a woman's title (women: Maharathini); Strabo cited for Satavahana sati (doubtful) |
 | g2-1-181-4 | Bhagavata religion said to enter Andhra under Kanha (check) |
+| g2-3-50-0 | excise on medicinal / toilet preparations listed under Art. 268 (removed by the 101st Amendment, GST) (video corrected) |
+| g2-3-46-11 | Third Plan growth 2.2% (usually quoted ~2.4-2.8%) |
