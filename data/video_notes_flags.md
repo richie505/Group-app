@@ -274,3 +274,6 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-1-205-1 | Jaganobbaganda canal credited to Racha Vema (often Pedakomati Vema) |
 | g2-1-217-10 | Biccavolu listed with Vijayaditya II's 108 temples (Biccavolu usually Vijayaditya III / Gunaga) |
 | g2-1-217-4 | Pillalamarri murals said to lead to the Lepakshi style (doubtful link) |
+| g2-1-221-3 | Rayalaseema district list omits Chittoor; Kurnool said ceded 1800 (Kurnool was a Nawabi state, annexed 1839; 1800 ceded: Bellary, Cuddapah, Anantapur area) |
+| g2-1-219-3 | Govindaraja temple credited to Anantaraju (check) |
+| g2-1-222-2 | Uyyalawada Narasimha Reddy listed under Agency risings (his 1846 revolt was in Kurnool / Rayalaseema, a poligar revolt) |
