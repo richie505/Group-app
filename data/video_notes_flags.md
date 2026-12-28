@@ -258,3 +258,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-2-153-1 | NITI state bodies called "SETUs" (check: State Institutions for Transformation, SITs) |
 | g2-1-202-4 | spellings "Juddha Mallajinalaya" (Yuddhamalla Jinalaya?) and "Achitendru" to check |
 | g2-1-203-1 | mother's name "Kupama Devi" spelling to check |
+| g2-1-207-14 | "Tiran Andhra" likely garble of coastal (Kosta) Andhra |
+| g2-1-207-2 | "first to abolish jizya" debatable |
