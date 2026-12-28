@@ -310,3 +310,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-2-70-2 | says only SC and HCs issue writs (Art. 32(3) lets Parliament empower other courts) |
 | g2-2-75-14 | Sanjeev Coke dated 1983 (decided Dec 1982) |
 | g2-2-75-2 | "Arts 36-51 are 16 Articles" (inserted 39A, 43A, 43B, 48A make more) |
+| g2-3-112-0 | AP 2014-15 revenue gap: page Rs 13,776 cr (CAG) vs State Rs 16,078 cr (say which) |
+| g2-3-105-0 | SICA "net worth" wording (video clarified) |
