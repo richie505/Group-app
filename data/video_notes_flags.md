@@ -256,3 +256,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-1-213-0 | Velamas said to be driven out at Karempudi (accounts differ on which side prevailed; check) |
 | g2-3-50-6 | Revenue Deficit Grants to AP listed (16th FC may have ended them; check) |
 | g2-2-153-1 | NITI state bodies called "SETUs" (check: State Institutions for Transformation, SITs) |
+| g2-1-202-4 | spellings "Juddha Mallajinalaya" (Yuddhamalla Jinalaya?) and "Achitendru" to check |
+| g2-1-203-1 | mother's name "Kupama Devi" spelling to check |
