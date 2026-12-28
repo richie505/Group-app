@@ -340,3 +340,6 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-2-71-4 | states M. Nagaraj's backwardness-data test without noting Jarnail Singh (2018) dropped it for SC/ST promotions |
 | g2-2-110-6 | Central Councils of Health and Local Government listed as extra-constitutional (set up under Art. 263); implies the NDC ended with NITI Aayog (not formally abolished) |
 | g2-2-110-0 | "Steel Frame" credited to Patel (phrase is Lloyd George's, 1922; Patel called IAS the steel frame too - check wording) |
+| g2-5-14-5 | Taniguchi at "Tokyo University" (Tokyo University of Science) |
+| g2-5-16-0 | garbled "fastest supercomputer 2007" row |
+| g2-5-21-2 | LiFePO4 grouped as a metal oxide (it is a phosphate) |
