@@ -231,3 +231,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-2-21-2 | omits that Rajesh Sharma (2017) 498A safeguards were modified in Social Action Forum (2018) |
 | g2-2-13-6 | Sarla Mudgal described as "second Hindu marriage" (it was conversion to Islam for a second marriage); Danial Latifi lifelong-maintenance wording to check |
 | g2-2-28-6 | Talliki Vandanam Rs 15,000 "to mothers" (may be Rs 13,000 to mother + Rs 2,000 school upkeep; check) |
+| g2-2-16-10 | Gujarat 2002 toll "1,169" (official figure 1,044 dead) (video avoids) |
+| g2-2-14-4 | ~5% inter-caste marriage figure dated Aug 2025 (likely IHDS 2011-12) (video avoids) |
