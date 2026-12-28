@@ -254,3 +254,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-1-194-11 | page title names topics the content lacks |
 | g2-1-193-5 | page title names topics the content lacks |
 | g2-1-213-0 | Velamas said to be driven out at Karempudi (accounts differ on which side prevailed; check) |
+| g2-3-50-6 | Revenue Deficit Grants to AP listed (16th FC may have ended them; check) |
+| g2-2-153-1 | NITI state bodies called "SETUs" (check: State Institutions for Transformation, SITs) |
