@@ -297,3 +297,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-3-88-2 | "1st in shrimp output and exports" (check which entity: AP is 1st in India; India is among top world exporters) (video says top three) |
 | g2-3-93-0 | AIC said to run NAIS before its 2003 setup (video softened) |
 | g2-3-90-5 | soil health card "every 3 years" vs two-year cycles |
+| g2-3-23-4 | 104th Amendment dated 2020 (Act of 2019, in force 25 Jan 2020) |
+| g2-1-249-3 | title names stage artists the page lacks |
