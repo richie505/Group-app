@@ -253,3 +253,4 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-1-194-5 | filed under Badami Chalukyas but covers Vikramaditya VI (Kalyani Chalukyas) |
 | g2-1-194-11 | page title names topics the content lacks |
 | g2-1-193-5 | page title names topics the content lacks |
+| g2-1-213-0 | Velamas said to be driven out at Karempudi (accounts differ on which side prevailed; check) |
