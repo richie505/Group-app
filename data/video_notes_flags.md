@@ -271,3 +271,4 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-1-216-0 | Ibn Battuta listed as first foreign visitor to Vijayanagara (he did not visit the city; Nicolo Conti c. 1420 is usually first) |
 | g2-1-216-6 | "Benabaga" likely "Besabaga" |
 | g2-1-215-0 | skull bowl listed among the Panchamudras (check) |
+| g2-1-205-1 | Jaganobbaganda canal credited to Racha Vema (often Pedakomati Vema) |
