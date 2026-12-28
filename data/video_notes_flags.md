@@ -265,3 +265,6 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-1-208-7 | Bijapur said to break away first and Golconda last (Berar often dated earlier; Bidar 1528 last) |
 | g2-1-214-0 | "only three of Prataparudra's 75 generals survived" (check) |
 | g2-1-211-0 | says nine departments but names five |
+| g2-3-65-3 | Basel I in India "1999" (1992); Basel III start "1 Jan 2013" (1 Apr 2013) (video corrected) |
+| g2-2-156-10 | says recycled PET not allowed for food contact (FSSAI allowed it in 2025) (video corrected) |
+| g2-3-65-9 | title names Banking Laws Amendment 2025 but text covers only DICGC |
