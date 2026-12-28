@@ -291,3 +291,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-1-237-4 | Vernacular Press Act repeal dated 1882 (usually 1881, Lord Ripon) |
 | g2-1-239-1 | reports a 2019 India-funded Afghan library as fact (check / off-topic) |
 | g2-1-241-0 | Yakshaganam claims shaky: royal-court origin, Sugreeva Vijayam as "first published", Jakkula Purandhri as a character (check) |
+| g2-1-188-3 | title names capital buildings; page lacks them |
+| g2-1-243-3 | title names a definition of Tribe; page lacks it |
