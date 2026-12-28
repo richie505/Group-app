@@ -280,3 +280,6 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-3-76-1 | surcharge cut (37% to 25%) applied above Rs 2 cr (it is above Rs 5 cr) (video corrected) |
 | g2-3-77-5 | GST charity exemption given broadly (covers only specified activities of registered entities) (video corrected) |
 | g2-3-77-11 | GST totals vs +8.3% growth do not match (likely base change) |
+| g2-1-226-9 | Gadicherla Harisarvottama Rao listed as a Moderate (usually Extremist / Vandemataram movement) |
+| g2-1-226-3 | title names topics the content lacks |
+| g2-1-223-2 | title names topics the content lacks |
