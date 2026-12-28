@@ -250,3 +250,6 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-1-184-5 | Ikshvakus "first dated by year, month, day" (same issue as g2-1-184-4) |
 | g2-1-189-4 | Tummalagudem called the first Sanskrit inscription in Telangana (Phanigiri may predate) |
 | g2-1-189-10 | "first Hindu cave temples" true only for Andhra |
+| g2-1-194-5 | filed under Badami Chalukyas but covers Vikramaditya VI (Kalyani Chalukyas) |
+| g2-1-194-11 | page title names topics the content lacks |
+| g2-1-193-5 | page title names topics the content lacks |
