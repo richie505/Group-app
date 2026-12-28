@@ -277,3 +277,6 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-1-221-3 | Rayalaseema district list omits Chittoor; Kurnool said ceded 1800 (Kurnool was a Nawabi state, annexed 1839; 1800 ceded: Bellary, Cuddapah, Anantapur area) |
 | g2-1-219-3 | Govindaraja temple credited to Anantaraju (check) |
 | g2-1-222-2 | Uyyalawada Narasimha Reddy listed under Agency risings (his 1846 revolt was in Kurnool / Rayalaseema, a poligar revolt) |
+| g2-3-76-1 | surcharge cut (37% to 25%) applied above Rs 2 cr (it is above Rs 5 cr) (video corrected) |
+| g2-3-77-5 | GST charity exemption given broadly (covers only specified activities of registered entities) (video corrected) |
+| g2-3-77-11 | GST totals vs +8.3% growth do not match (likely base change) |
