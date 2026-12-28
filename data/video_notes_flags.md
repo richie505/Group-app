@@ -308,3 +308,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-2-65-7 | case years: Naresh Mirajkar given 1967 (decided 1966), Ajay Hasia given 1981 (decided 1980) |
 | g2-2-67-4 | bullet overstates Art. 19 suspension (Art. 358: only during war / external aggression emergency) |
 | g2-2-70-2 | says only SC and HCs issue writs (Art. 32(3) lets Parliament empower other courts) |
+| g2-2-75-14 | Sanjeev Coke dated 1983 (decided Dec 1982) |
+| g2-2-75-2 | "Arts 36-51 are 16 Articles" (inserted 39A, 43A, 43B, 48A make more) |
