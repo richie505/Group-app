@@ -312,3 +312,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-2-75-2 | "Arts 36-51 are 16 Articles" (inserted 39A, 43A, 43B, 48A make more) |
 | g2-3-112-0 | AP 2014-15 revenue gap: page Rs 13,776 cr (CAG) vs State Rs 16,078 cr (say which) |
 | g2-3-105-0 | SICA "net worth" wording (video clarified) |
+| g2-2-78-5 | Raj Narain as first basic-structure strike-down (that is correct: 39th Amdt, 1975); "FRs" listed as a basic feature (better: essence of FRs / harmony of FRs and DPSPs) |
+| g2-2-82-4 | omits that Minerva Mills struck down the 42nd Amendment's widening of Art. 31C |
