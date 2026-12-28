@@ -320,3 +320,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-2-87-3 | 530+20 credited to the 31st Amdt (31st made it 525+20; 530 came with the 1987 Goa Act); 107th Amdt / 850 claim (a 132nd Amdt Bill also reported; verify) |
 | g2-2-87-9 | repeats the 850 / 107th claim; Barmer area 55,074 sq km looks wrong (~28,387) |
 | g2-2-88-2 | cites Art. 97 for charged salaries (list is Art. 112(3); Art. 97 is Speaker / Chairman salaries) |
+| g2-2-93-7 | 60 days' absence treated as automatic vacation of seat (Art. 190(4): the House "may declare" it vacant) |
+| g2-2-93-1 | Money Bill "only by a Minister" (a convention / rule, not in Art. 207(1) text) |
