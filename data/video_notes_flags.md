@@ -294,3 +294,6 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-1-188-3 | title names capital buildings; page lacks them |
 | g2-1-243-3 | title names a definition of Tribe; page lacks it |
 | g2-1-248-3 | Veyi Padagalu (1930s) placed under the "after 1956" topic |
+| g2-3-88-2 | "1st in shrimp output and exports" (check which entity: AP is 1st in India; India is among top world exporters) (video says top three) |
+| g2-3-93-0 | AIC said to run NAIS before its 2003 setup (video softened) |
+| g2-3-90-5 | soil health card "every 3 years" vs two-year cycles |
