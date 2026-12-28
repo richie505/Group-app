@@ -233,3 +233,6 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-2-28-6 | Talliki Vandanam Rs 15,000 "to mothers" (may be Rs 13,000 to mother + Rs 2,000 school upkeep; check) |
 | g2-2-16-10 | Gujarat 2002 toll "1,169" (official figure 1,044 dead) (video avoids) |
 | g2-2-14-4 | ~5% inter-caste marriage figure dated Aug 2025 (likely IHDS 2011-12) (video avoids) |
+| g2-3-27-2 | Naoroji's "Poverty and Un-British Rule in India" dated 1876 (book is 1901; 1876 was his paper "Poverty of India") (video corrected) |
+| g2-3-30-3 | LFPR / WPR denominators wrong (both use the same population) (video corrected) |
+| g2-3-24-2 | labelled National Income Concepts but covers consumption / multiplier |
