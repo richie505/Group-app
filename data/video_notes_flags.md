@@ -288,3 +288,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-1-232-2 | Jashuva titled "Madhurakavi" (usually "Madhura Srinatha"; also Kavi Kokila, Navayuga Kavi Chakravarthi) |
 | g2-1-233-1 | Sri Sri born "2 Jan 1910" (30 April 1910) |
 | g2-3-80-4 | title promises services trade but text covers goods trade only |
+| g2-1-237-4 | Vernacular Press Act repeal dated 1882 (usually 1881, Lord Ripon) |
+| g2-1-239-1 | reports a 2019 India-funded Afghan library as fact (check / off-topic) |
