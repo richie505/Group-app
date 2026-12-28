@@ -237,3 +237,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-3-30-3 | LFPR / WPR denominators wrong (both use the same population) (video corrected) |
 | g2-3-24-2 | labelled National Income Concepts but covers consumption / multiplier |
 | g2-2-29-4 | JSY Rs 1,400 rural given as universal (applies to low-performing states; high-performing get Rs 700) |
+| g2-2-74-5 | Child Labour Act stated as pre-2016 (since 2016: no employment of under-14s in any occupation, family enterprise exception) |
+| g2-3-21-5 | Balamrutham age range (may be 7 months - 3 years) |
