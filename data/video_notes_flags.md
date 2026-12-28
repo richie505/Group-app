@@ -285,3 +285,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-1-223-2 | title names topics the content lacks |
 | g2-1-231-0 | Sahajanand said to preside at Palasa 1940 (check: N.G. Ranga / Rahul Sankrityayan accounts differ) |
 | g2-1-231-6 | "first anti-zamindari conference" 1931 and a possibly duplicated Nellore sangam |
+| g2-1-232-2 | Jashuva titled "Madhurakavi" (usually "Madhura Srinatha"; also Kavi Kokila, Navayuga Kavi Chakravarthi) |
+| g2-1-233-1 | Sri Sri born "2 Jan 1910" (30 April 1910) |
