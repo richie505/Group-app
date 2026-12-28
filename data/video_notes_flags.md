@@ -230,3 +230,4 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-2-150-3 (update) | 107th Amendment assent on 12 Dec 2026 confirmed by a LiveLaw report; whether it ends the Census wait for Art. 334A still to confirm |
 | g2-2-21-2 | omits that Rajesh Sharma (2017) 498A safeguards were modified in Social Action Forum (2018) |
 | g2-2-13-6 | Sarla Mudgal described as "second Hindu marriage" (it was conversion to Islam for a second marriage); Danial Latifi lifelong-maintenance wording to check |
+| g2-2-28-6 | Talliki Vandanam Rs 15,000 "to mothers" (may be Rs 13,000 to mother + Rs 2,000 school upkeep; check) |
