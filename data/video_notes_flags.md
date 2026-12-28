@@ -236,3 +236,4 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-3-27-2 | Naoroji's "Poverty and Un-British Rule in India" dated 1876 (book is 1901; 1876 was his paper "Poverty of India") (video corrected) |
 | g2-3-30-3 | LFPR / WPR denominators wrong (both use the same population) (video corrected) |
 | g2-3-24-2 | labelled National Income Concepts but covers consumption / multiplier |
+| g2-2-29-4 | JSY Rs 1,400 rural given as universal (applies to low-performing states; high-performing get Rs 700) |
