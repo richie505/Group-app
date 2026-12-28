@@ -283,3 +283,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-1-226-9 | Gadicherla Harisarvottama Rao listed as a Moderate (usually Extremist / Vandemataram movement) |
 | g2-1-226-3 | title names topics the content lacks |
 | g2-1-223-2 | title names topics the content lacks |
+| g2-1-231-0 | Sahajanand said to preside at Palasa 1940 (check: N.G. Ranga / Rahul Sankrityayan accounts differ) |
+| g2-1-231-6 | "first anti-zamindari conference" 1931 and a possibly duplicated Nellore sangam |
