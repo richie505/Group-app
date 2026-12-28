@@ -305,3 +305,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-2-61-1 | Art. 30 among citizen-only rights (standard texts list 15, 16, 19, 29, 30 as citizen-only; likely fine) |
 | g2-3-86-2 | 1996 World Food Summit food security definition: "food preferences" is part of it (page omits / denies) (video corrected) |
 | g2-3-100-2 | 1948 Industrial Policy Resolution had four categories, not three (video corrected) |
+| g2-2-65-7 | case years: Naresh Mirajkar given 1967 (decided 1966), Ajay Hasia given 1981 (decided 1980) |
+| g2-2-67-4 | bullet overstates Art. 19 suspension (Art. 358: only during war / external aggression emergency) |
