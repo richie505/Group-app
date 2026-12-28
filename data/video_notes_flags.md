@@ -329,3 +329,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-2-16-1 | says Shah Bano "contributed to the spirit of communal harmony" (doubtful: it sparked controversy and the 1986 Act) |
 | g2-2-98-1 | cites Sec. 10 of the AP Reorganisation Act for the common Governor (it is Sec. 7) |
 | g2-2-99-0 | explains Jagan as "17th CM" by tenures from 1953 (count is by persons from 1956; check) |
+| g2-2-89-0 | Question Hour said to open "every sitting" (some sittings have none, e.g. budget / special sessions) |
+| g2-2-89-12 | content (AP Budget Session 2026) barely matches its "Parliamentary Devices" topic |
