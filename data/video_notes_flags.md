@@ -272,3 +272,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-1-216-6 | "Benabaga" likely "Besabaga" |
 | g2-1-215-0 | skull bowl listed among the Panchamudras (check) |
 | g2-1-205-1 | Jaganobbaganda canal credited to Racha Vema (often Pedakomati Vema) |
+| g2-1-217-10 | Biccavolu listed with Vijayaditya II's 108 temples (Biccavolu usually Vijayaditya III / Gunaga) |
+| g2-1-217-4 | Pillalamarri murals said to lead to the Lepakshi style (doubtful link) |
