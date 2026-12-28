@@ -301,3 +301,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-1-249-3 | title names stage artists the page lacks |
 | g2-2-58-5 | Finance Minister list skips K.C. Neogy (1948) between Shanmukham Chetty and John Mathai |
 | g2-2-55-5 | "federal in form, unitary in spirit" credited to Wheare (Wheare said "quasi-federal") |
+| g2-2-60-3 | "25 Parts" table omits Part XII and lists repealed Part VII |
+| g2-2-61-1 | Art. 30 among citizen-only rights (standard texts list 15, 16, 19, 29, 30 as citizen-only; likely fine) |
