@@ -246,3 +246,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-3-50-0 | excise on medicinal / toilet preparations listed under Art. 268 (removed by the 101st Amendment, GST) (video corrected) |
 | g2-3-46-11 | Third Plan growth 2.2% (usually quoted ~2.4-2.8%) |
 | g2-1-175-4 | says no later ruler issued ship-motif coins (Pallava ship coins exist) |
+| g2-1-186-8 | Jaggayyapeta Mandhata (Chakravartin) relief dated to Ikshvakus (usually c. 1st century BCE) |
+| g2-1-184-5 | Ikshvakus "first dated by year, month, day" (same issue as g2-1-184-4) |
