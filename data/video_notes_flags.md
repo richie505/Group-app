@@ -337,3 +337,4 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-3-136-2 | Udyam Abhilasha dated 2021 (launched 2018) |
 | g2-5-10-1 | GSAT-N2 called "first" (check what it was first in) |
 | g2-2-103-6 | "except on a removal motion" exception applied to State Legislatures (Art. 211 has no such exception; only Art. 121 does) (video correct) |
+| g2-2-71-4 | states M. Nagaraj's backwardness-data test without noting Jarnail Singh (2018) dropped it for SC/ST promotions |
