@@ -338,3 +338,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-5-10-1 | GSAT-N2 called "first" (check what it was first in) |
 | g2-2-103-6 | "except on a removal motion" exception applied to State Legislatures (Art. 211 has no such exception; only Art. 121 does) (video correct) |
 | g2-2-71-4 | states M. Nagaraj's backwardness-data test without noting Jarnail Singh (2018) dropped it for SC/ST promotions |
+| g2-2-110-6 | Central Councils of Health and Local Government listed as extra-constitutional (set up under Art. 263); implies the NDC ended with NITI Aayog (not formally abolished) |
+| g2-2-110-0 | "Steel Frame" credited to Patel (phrase is Lloyd George's, 1922; Patel called IAS the steel frame too - check wording) |
