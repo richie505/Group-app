@@ -314,3 +314,6 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-3-105-0 | SICA "net worth" wording (video clarified) |
 | g2-2-78-5 | Raj Narain as first basic-structure strike-down (that is correct: 39th Amdt, 1975); "FRs" listed as a basic feature (better: essence of FRs / harmony of FRs and DPSPs) |
 | g2-2-82-4 | omits that Minerva Mills struck down the 42nd Amendment's widening of Art. 31C |
+| g2-2-81-4 | says pending motions / resolutions lapse on prorogation (standard: pending notices other than bill notices lapse; bills do not) |
+| g2-2-56-4 | oversimplifies when an Ordinance can be issued |
+| g2-2-82-10 | Ambica Mills listed under eclipse of pre-Constitution law (it extended eclipse to post-Constitution law vs non-citizens) |
