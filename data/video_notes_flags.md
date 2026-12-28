@@ -241,3 +241,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-3-21-5 | Balamrutham age range (may be 7 months - 3 years) |
 | g2-1-179-2 | Brihatkatha "seven stories" (tradition: seven lakh verses) |
 | g2-1-177-3 | names "Rudradamanika" (likely unattested; Rudradaman's daughter is usually unnamed) |
+| g2-1-181-10 | "Maharathi" used for a woman's title (women: Maharathini); Strabo cited for Satavahana sati (doubtful) |
+| g2-1-181-4 | Bhagavata religion said to enter Andhra under Kanha (check) |
