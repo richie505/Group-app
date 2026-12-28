@@ -332,3 +332,7 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-2-89-0 | Question Hour said to open "every sitting" (some sittings have none, e.g. budget / special sessions) |
 | g2-2-89-12 | content (AP Budget Session 2026) barely matches its "Parliamentary Devices" topic |
 | g2-2-103-0 | VERIFY: SC full strength given as 34; a 2026 increase (to 38?) may have happened |
+| g2-3-128-11 | "record" exports claim (check) |
+| g2-3-135-2 | IT Act "last amended 2008" (check later amendments / rules) |
+| g2-3-136-2 | Udyam Abhilasha dated 2021 (launched 2018) |
+| g2-5-10-1 | GSAT-N2 called "first" (check what it was first in) |
