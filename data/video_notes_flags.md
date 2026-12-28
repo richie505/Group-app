@@ -322,3 +322,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-2-88-2 | cites Art. 97 for charged salaries (list is Art. 112(3); Art. 97 is Speaker / Chairman salaries) |
 | g2-2-93-7 | 60 days' absence treated as automatic vacation of seat (Art. 190(4): the House "may declare" it vacant) |
 | g2-2-93-1 | Money Bill "only by a Minister" (a convention / rule, not in Art. 207(1) text) |
+| g2-3-123-5 | "17.81 lakh t palm oil" (2017-18) looks like fresh fruit bunches, not oil (video says FFB) |
+| g2-3-113-1 | "net public debt Rs 30,161.73 cr" looks like one year's borrowing, not the stock |
