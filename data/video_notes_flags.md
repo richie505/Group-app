@@ -293,3 +293,4 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-1-241-0 | Yakshaganam claims shaky: royal-court origin, Sugreeva Vijayam as "first published", Jakkula Purandhri as a character (check) |
 | g2-1-188-3 | title names capital buildings; page lacks them |
 | g2-1-243-3 | title names a definition of Tribe; page lacks it |
+| g2-1-248-3 | Veyi Padagalu (1930s) placed under the "after 1956" topic |
