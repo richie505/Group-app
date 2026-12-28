@@ -248,3 +248,5 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-1-175-4 | says no later ruler issued ship-motif coins (Pallava ship coins exist) |
 | g2-1-186-8 | Jaggayyapeta Mandhata (Chakravartin) relief dated to Ikshvakus (usually c. 1st century BCE) |
 | g2-1-184-5 | Ikshvakus "first dated by year, month, day" (same issue as g2-1-184-4) |
+| g2-1-189-4 | Tummalagudem called the first Sanskrit inscription in Telangana (Phanigiri may predate) |
+| g2-1-189-10 | "first Hindu cave temples" true only for Andhra |
