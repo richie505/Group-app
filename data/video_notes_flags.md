@@ -307,3 +307,4 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-3-100-2 | 1948 Industrial Policy Resolution had four categories, not three (video corrected) |
 | g2-2-65-7 | case years: Naresh Mirajkar given 1967 (decided 1966), Ajay Hasia given 1981 (decided 1980) |
 | g2-2-67-4 | bullet overstates Art. 19 suspension (Art. 358: only during war / external aggression emergency) |
+| g2-2-70-2 | says only SC and HCs issue writs (Art. 32(3) lets Parliament empower other courts) |
