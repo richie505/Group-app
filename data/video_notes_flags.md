@@ -245,3 +245,4 @@ The videos follow the notes page as written; when a page is fixed, rebuild its v
 | g2-1-181-4 | Bhagavata religion said to enter Andhra under Kanha (check) |
 | g2-3-50-0 | excise on medicinal / toilet preparations listed under Art. 268 (removed by the 101st Amendment, GST) (video corrected) |
 | g2-3-46-11 | Third Plan growth 2.2% (usually quoted ~2.4-2.8%) |
+| g2-1-175-4 | says no later ruler issued ship-motif coins (Pallava ship coins exist) |
