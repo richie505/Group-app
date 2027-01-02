@@ -1,0 +1,53 @@
+diff --git a/app/src/testGroup2/java/com/appsc/prep/Group2Test.kt b/app/src/testGroup2/java/com/appsc/prep/Group2Test.kt
+index e1141496..bae60d7a 100644
+--- a/app/src/testGroup2/java/com/appsc/prep/Group2Test.kt
++++ b/app/src/testGroup2/java/com/appsc/prep/Group2Test.kt
+@@ -112,7 +112,7 @@ class Group2Test {
+                 qs.forEach { q -> assertTrue(q.answer in -1 until q.options.size && q.options.size >= 2) }
+             }
+         }
+-        assertEquals(69060, mcqs) // switch off (tests' default): every MCQ
++        assertEquals(69176, mcqs) // switch off (tests' default): every MCQ
+         assertEquals(mcqs, repo.planIds.size)
+     }
+ 
+@@ -370,7 +370,7 @@ class Group2Test {
+              "links":{"ndtest0000001":["6:48:10:9.0"]}},
+             {"row":48,"sub":"A brand new topic","b":[{"k":"b","x":[["A new fact.",0]]}],"mcqs":[]}]}]}"""
+         val base = Repository { ctx.assets.open(it) }
+-        val top = Repository({ pack("2027-01-01") }) { ctx.assets.open(it) }
++        val top = Repository({ pack("2027-02-01") }) { ctx.assets.open(it) }
+         val chess = base.book(6).rows[48].secs.indexOfFirst { it.title == "Chess" }
+         assertTrue(chess >= 0)
+         assertEquals(base.book(6).rows[48].secs[chess].blocks.size + 2, top.book(6).rows[48].secs[chess].blocks.size)
+@@ -558,7 +558,7 @@ class Group2Test {
+     }
+ 
+     /** A downloaded round after this build's notes (4.71 built every earlier round into the topic pages). */
+-    private val caPack = """{"rounds":[{"to":"2027-01-01","label":"1 Jan 2027","adds":[{"row":48,"sub":"Chess","b":[{"k":"h","x":[["Update: 31 Dec 2026 - 1 Jan 2027",0]]},{"k":"b","x":[["A new fact.",0]]}],
++    private val caPack = """{"rounds":[{"to":"2027-02-01","label":"1 Jan 2027","adds":[{"row":48,"sub":"Chess","b":[{"k":"h","x":[["Update: 31 Jan - 1 Feb 2027",0]]},{"k":"b","x":[["A new fact.",0]]}],
+             "mcqs":[{"id":"ndtest0000002","s":"Q?","o":["a","b","c","d"],"a":0,"x":"x."},{"id":"ndtest0000003","s":"Q2?","o":["a","b","c","d"],"a":1,"x":"x."}]}]}]}"""
+     private val caRepo by lazy { Repository({ caPack }) { ctx.assets.open(it) } }
+ 
+@@ -569,10 +569,10 @@ class Group2Test {
+         assertTrue(repo.caUpdates().all { it.end != null && it.end!! > cut })
+         // a downloaded round is listed, and its own MCQs are its set
+         val u2 = caRepo.caUpdates()
+-        assertEquals("31 Dec 2026 - 1 Jan 2027", u2[0].label)
++        assertEquals("31 Jan - 1 Feb 2027", u2[0].label)
+         assertEquals(listOf("ndtest0000002", "ndtest0000003"), caRepo.caUpdateMcqs(u2[0]).map { it.id })
+         // an old pack (rounds this build already holds) adds nothing
+-        val old = Repository({ caPack.replace("2027-01-01", "2026-12-22") }) { ctx.assets.open(it) }
++        val old = Repository({ caPack.replace("2027-02-01", "2026-12-22") }) { ctx.assets.open(it) }
+         assertEquals(repo.caUpdates().map { it.label }, old.caUpdates().map { it.label })
+     }
+ 
+@@ -1293,7 +1293,7 @@ class Group2Test {
+                 assertEquals(leaf.code, (1..6).sumOf { b -> r.mcqWhere(b) { it.leaf == leaf.code }.size }, leaf.q)
+             }
+         }
+-        assertEquals(69060 - on.longPyqs.size, on.planIds.size)
++        assertEquals(69176 - on.longPyqs.size, on.planIds.size)
+         // switching while the app runs: the same repository gives each way's counts and MCQs, kept for each way
+         val one = Repository({ null }, false) { ctx.assets.open(it) }
+         val all1 = one.mcq(1).rows.values.sumOf { it.size }
